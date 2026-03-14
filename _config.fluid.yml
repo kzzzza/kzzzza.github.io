@@ -500,7 +500,7 @@ footer:
 index:
   # 首页 Banner 头图，可以是相对路径或绝对路径，以下相同
   # Path of Banner image, can be a relative path or an absolute path, the same on other pages
-  banner_img: /img/wallpaper2.png
+  banner_img: /img/wallpaper1.png
 
   # 头图高度，屏幕百分比
   # Height ratio of banner image
@@ -944,7 +944,7 @@ discuss:
 # Archive Page
 #---------------------------
 archive:
-  banner_img: /img/wallpaper1.png
+  banner_img: /img/wallpaper03.png
   banner_img_height: 60
   banner_mask_alpha: 0.3
 
@@ -984,7 +984,7 @@ category:
 #---------------------------
 tag:
   enable: true
-  banner_img: 
+  banner_img: /img/wallpaper01.png
   banner_img_height: 80
   banner_mask_alpha: 0.3
   tagcloud:
@@ -1001,7 +1001,7 @@ tag:
 #---------------------------
 about:
   enable: true
-  banner_img: /img/wallpaper3.png
+  banner_img: /img/wallpaper2.png
   banner_img_height: 60
   banner_mask_alpha: 0.3
   avatar: /img/tx.jpg
