@@ -1,6 +1,6 @@
 ---
 title: RL个人入门路径分享           
-tags: [Note,RL,Sumarry]                        
+tags: [Note,RL,Summary]                        
 index_img: /img/wallpaper01.png         #文章在首页的封面图
 banner_img: /img/wallpaper01.png        #文章页顶部大图
 date: 2026-3-14 14:21:00
