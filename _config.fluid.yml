@@ -227,7 +227,7 @@ color:
 # Font
 font:
   font_size: 20px
-  font_family:
+  font_family: "'KaiTi', 'STKaiti', '楷体', serif"
   letter_spacing: 0.02em
   code_font_size: 85%
 
@@ -238,6 +238,7 @@ custom_js:
 # 指定自定义 .css 文件路径，用法和 custom_js 相同
 # The usage is the same as custom_js
 custom_css:
+  - /css/fonts.css
 
 # 网页访问统计
 # Analysis of website visitors
@@ -519,7 +520,7 @@ index:
 
     # 为空则按 hexo config.subtitle 显示，支持列表格式来实现随机选择一行文字显示
     # If empty, text based on `subtitle` in hexo config, support list format to random selection of a row for display
-    text: "Kzzzza's Personal Blog"
+    text: ["Kzzzza's Personal Blog","少熬夜多睡觉(0/1)","./sleep_after_code"]
 
     # 通过 API 接口作为首页副标题的内容，必须返回的是 JSON 格式，如果请求失败则按 text 字段显示，该功能必须先开启 typing 打字机功能
     # Subtitle of the homepage through the API, must be returned a JSON. If the request fails, it will be displayed in `text` value. This feature must first enable the typing animation
@@ -578,7 +579,7 @@ post:
 
   # 文章在首页的默认封面图，当没有指定 index_img 时会使用该图片，若两者都为空则不显示任何图片
   # Path of the default post cover when `index_img` is not set. If both are empty, no image will be displayed
-  default_index_img:
+  default_index_img: /img/default.png
 
   # 文章标题下方的元信息
   # Meta information below title
@@ -947,6 +948,8 @@ archive:
   banner_img: /img/wallpaper03.png
   banner_img_height: 60
   banner_mask_alpha: 0.3
+  title: 'Timeline'
+  subtitle: "沙砾不可计数，叠压成沉积物，成为岩石"
 
 
 #---------------------------
@@ -993,7 +996,8 @@ tag:
     unit: px
     start_color: "#FFD700"
     end_color: "#337ab7"
-
+  title: 'Tag'
+  subtitle: 'Time tries truth'
 
 #---------------------------
 # 关于页
