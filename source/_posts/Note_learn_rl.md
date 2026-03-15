@@ -10,6 +10,8 @@ archive: false                       # 只在首页隐藏
 sticky: 10                           # 文章优先级，数字越大在首页越靠前
 ---
 
+<div class="lang-content" data-lang="zh">
+
 > 个人强化学习的学习路径参考（使用RL解决机器人控制问题的学习导向）
 >
 > 建议学习之前需要有的基础：
@@ -90,5 +92,87 @@ sticky: 10                           # 文章优先级，数字越大在首页�
         8. 置信域策略梯度
         9. PPO 算法
 
+</div>
 
+<div class="lang-content" data-lang="en">
 
+# Personal Learning Path Reference for Reinforcement Learning (Learning Orientation for Solving Robot Control Problems with RL)
+
+Prerequisites recommended before learning:
+
+- Basic linear algebra
+- Basic calculus
+- Basics of probability theory and stochastic processes
+- Basic Python programming skills
+- Understanding of fundamental machine learning algorithms
+- Basic knowledge of deep learning
+- Familiarity with basic Linux operations (if code engineering practice is required)
+
+This article includes:
+
+- Recommendations for learning materials and courses
+- Personal learning path (specific content learned)
+
+**Note: This article does not provide electronic versions of textbooks. Please purchase genuine books on your own if needed.**
+
+# I. Recommended Books and Reference Materials for Learning Basic Theories:
+## 1. Mathematical Principles of Traditional Reinforcement Learning: Starting from MDP to Understand the Underlying Mathematical Principles of Algorithms:
+
+Recommended textbooks and courses: *Mathematical Principles of Reinforcement Learning* by Professor Shiyu Zhao from Westlake University
+
+- Textbook:
+**Mathematical Principles of Reinforcement Learning (Zhao Shiyu)**
+
+- Course on Bilibili: [Mathematical Principles of Reinforcement Learning Online Course](https://player.bilibili.com/player.html?bvid=BV1sd4y167NS&autoplay=0)
+
+## 2. Deep Reinforcement Learning: DeepMind's AlphaGo, PPO (Proximal Policy Optimization) (the most commonly used algorithm for robots), and high-dimensional state spaces
+
+- Recommended reference textbook: "Cat Book" - *Deep Reinforcement Learning (Wang Shusen)*
+
+- Supporting code repository: [https://github.com/DeepRLChinese/DeepRL-Chinese.git](https://github.com/DeepRLChinese/DeepRL-Chinese.git) (seems incomplete with some code missing)
+
+- Reference course video on Bilibili: [Deep Reinforcement Learning Online Course](https://player.bilibili.com/player.html?bvid=BV12o4y197US&autoplay=0)
+
+- A classic RL textbook, but due to its extensive content (most of which is not applicable), it is only recommended as a theoretical reference: **Reinforcement Learning: An Introduction (Sutton)**
+
+- An excellent RL survey paper—even just reading the table of contents will greatly help you understand the overall context of reinforcement learning:
+**《Reinforcement Learning: An Overview》      ——arxiv 2412.05265**
+
+# II. Recommended Code Practice Materials:
+- For basic code practice, it is recommended to use *Hands-On Reinforcement Learning*
+  - [Hands-On Reinforcement Learning Learning Website](https://hrl.boyuai.com/)
+
+# III. Suggested Quick Start Learning Route:
+> Robot control is a special application problem of reinforcement learning (continuous action and state spaces)
+> Currently, the reinforcement learning methods for WBC (Whole-Body Motion Control of humanoid robots) mainly use the PPO algorithm
+> For a quick start, it is recommended to learn according to the following path in combination with the above materials:
+
+1. Basic Theory:
+    1. Step 1: **<font style="color:#DF2A3F;">Mathematical Principles of Reinforcement Learning</font>**:
+        1. Simply reading through the textbook is sufficient
+        2. It covers most of the theoretical fundamentals
+        3. Chapters 1 to 10 are progressive, and the textbook is clearly written. It also indicates which parts are extended mathematical derivations that can be skipped
+    2. Step 2: PPO Extension
+        1. *Mathematical Principles of Reinforcement Learning* only covers the A2C algorithm; PPO and TPRO are improvements of A2C, so additional knowledge points need to be supplemented
+        2. For the basic idea (Trust Region Policy Optimization) of this part, refer to **<font style="color:#DF2A3F;">Section 9.1 of Deep Reinforcement Learning</font>**
+        3. For TPRO, only the basic idea needs to be understood—there is no need to focus on code implementation or specific mathematical derivations (it is too complex to solve)
+        4. For PPO, it is necessary to understand the derivation of mathematical formulas and be able to write the code; refer to **<font style="color:#DF2A3F;">Chapter 12 of Hands-On Reinforcement Learning</font>**
+2. Code Implementation:
+
+Most reinforcement learning implementations in current project code use encapsulated packages (e.g., Beyondmimic uses RSL-RL), so the code practice here is only to help understand algorithm principles:
+
+Refer to **<font style="color:#DF2A3F;">Chapters 9, 10, and 12 of Hands-On Reinforcement Learning</font>**—this is sufficient.
+
+If you can fully understand this code, you will at least grasp:
+
+        1. Monte Carlo (MC) methods
+        2. Temporal Difference (TD) algorithms
+        3. Value functions
+        4. REINFORCE policy gradient
+        5. QAC
+        6. A2C (Actor-Critic with baseline)
+        7. SA (Stochastic Approximation theory)
+        8. Trust Region Policy Gradient
+        9. PPO algorithm
+
+</div>

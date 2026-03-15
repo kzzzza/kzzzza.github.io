@@ -1,5 +1,5 @@
 ---
-title: 关于Blog的介绍           
+title: 关于Blog          
 tags: []                        
 index_img: /img/tx.jpg         #文章在首页的封面图
 banner_img: /img/tx.jpg    #文章页顶部大图
@@ -10,7 +10,9 @@ archive: false                       # 只在首页隐藏
 sticky: 100                          # 文章优先级，数字越大在首页越靠前
 ---
 
-# An introduce of this blog
+<div class="lang-content" data-lang="zh">
+
+# 关于Blog
 {% note success %}
 **关于我为什么要整理一个Blog**，由于之前（大概从大一开始），习惯开始使用电子笔记记录各种东西，最一开始是在语雀上记录 ~~并不是由于学生认证有免费会员可以用~~ ，根据现有的数据来看（截至2026.3.15），已经在929天中有414天保持记录，大概产生了55w字的良莠不齐的笔记，包括但不限于课程笔记、Debug记录、工具学习记录等，其中有一些质量较高，但是没有良好的组织形式，同一主题的内容分散在不同文档，也有相当一部分是实验 or debug 过程中记录的，难免存在错误，所以为了将这些记录整理归档，提炼总结一些确实有用的东西，同时分享给感兴趣和有需要的人，决定将其整理归纳到一个blog下
 
@@ -21,11 +23,11 @@ sticky: 100                          # 文章优先级，数字越大在首页�
 
 参考了一些优秀的Blog，发现文章的整理归纳大概会分以下几种方法：
 
-- 分类页/Category Page：把不同的文章放在不同的分组
-- 标签页/Tags Page: 每篇文章有多个标签，标签页按照词云的方法展示标签，选择感兴趣的标签阅读相关文章
-- 归档页/Archive Page：按照时间顺序展示文章
+- 分类页：把不同的文章放在不同的分组
+- 标签页: 每篇文章有多个标签，标签页按照词云的方法展示标签，选择感兴趣的标签阅读相关文章
+- 归档页：按照时间顺序展示文章
 
-由于同一个文章可能会同时分到几类中，所以Blog只选用的**标签/Tags**和**归档/Archive**的方法组织文章
+由于同一个文章可能会同时分到几类中，所以Blog只选用的**标签**和**归档**的方法组织文章
 
 初步的标签分类如下：
 
@@ -43,3 +45,46 @@ sticky: 100                          # 文章优先级，数字越大在首页�
   - **Summary**：总结类文章
   - **Focus**：关注一些细节知识点，或者小的bug修复记录
 
+</div>
+
+<div class="lang-content" data-lang="en">
+
+# About This Blog
+{% note success %}
+**Why I decided to build a blog**  
+Since my first year of university, I have gotten into the habit of taking digital notes. I started out on Yuque ~~not because of the free student membership~~. According to current statistics (as of March 15, 2026), I have written notes on 414 days out of 929 total days, producing about 550,000 words of notes of varying quality. These include but are not limited to course notes, debugging logs, and tool-learning records.
+
+Some content is decent but poorly organized: topics are scattered across different documents, and many entries were written during experiments or debugging, so they inevitably contain errors. To **organize and archive these notes**, extract genuinely useful content, and share it with those who are interested or in need, I decided to compile them into a blog.
+
+I originally planned to write on Zhihu, ~~but I felt like tinkering with something in my free time~~. Also, I want posts on public platforms like Zhihu to be more polished. So I will first organize and refine drafts on this blog, then select and publish higher-quality articles on Zhihu.
+{% endnote %}
+
+## Organization of Blog Posts
+
+After referring to many excellent blogs, I found that articles are usually organized in these ways:
+
+- **Categories**: Group different articles into separate sections
+- **Tags**: Each article has multiple tags; tags are displayed in a tag cloud, allowing readers to browse by topic
+- **Archive**: Display articles in chronological order
+
+Since one article can belong to multiple categories, this blog uses only **tags** and **archive** for organization.
+
+The preliminary tag system is as follows:
+
+- **Level-1 Tags: Post Type**
+  - **Note**: Study notes on theoretical knowledge, paper reading notes, etc.
+  - **Exp**: Experiment logs, project reproduction records, etc.
+  - **Tool**: Learning records, usage guides, or tips for practical tools
+  - **Bug**: Solutions and summaries for bugs I have encountered
+
+- **Level-2 Tags: Field**
+  - **RL**: Reinforcement Learning
+  - **ML**: Machine Learning
+  - **Robot**: Robotics
+  - ......
+
+- **Level-3 Tags: Perspective**
+  - **Summary**: Summary-style articles
+  - **Focus**: In-depth looks at specific details or small bug fixes
+
+</div>
