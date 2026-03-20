@@ -40,11 +40,19 @@ sticky: 100                          # 文章优先级，数字越大在首页�
   - **RL**：强化学习相关
   - **ML**：机器学习相关
   - **Robot**:机器人相关
-  - ......
+  - **Linux**:linux系统相关
+  - **Others**：其他话题
 - 三类标签：视角
   - **Summary**：总结类文章
   - **Focus**：关注一些细节知识点，或者小的bug修复记录
+  
+## Blog的开发与二次开发记录
 
+- blog基于Hexo框架和Fluid主题开发（链接点击每个页面底部的“Power by Hexo & Fluid”可以查看）
+- 在Claude Code辅助下完成：
+  - [x] gallery/相册功能
+  - [x] 文章双语功能（PS.没有接入自动翻译，目前只是人工翻译并分开显示）
+  
 </div>
 
 <div class="lang-content" data-lang="en">
@@ -81,10 +89,18 @@ The preliminary tag system is as follows:
   - **RL**: Reinforcement Learning
   - **ML**: Machine Learning
   - **Robot**: Robotics
-  - ......
+  - **Linux**：about linux
+  - **Others**: another topics
 
 - **Level-3 Tags: Perspective**
   - **Summary**: Summary-style articles
   - **Focus**: In-depth looks at specific details or small bug fixes
+
+## Blog Development & Customization Log
+
+- This blog is built with the **Hexo framework** and **Fluid theme** (you can verify via the “Powered by Hexo & Fluid” link at the bottom of each page).
+- Completed with assistance from **Claude Code**:
+  - [x] Gallery / photo album feature
+  - [x] Bilingual article support (P.S. No auto-translation integrated; all translations are done manually and displayed separately)
 
 </div>

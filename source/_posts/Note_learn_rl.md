@@ -7,7 +7,7 @@ date: 2026-3-14 14:21:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章
 archive: false                       # 只在首页隐藏
-sticky: 10                           # 文章优先级，数字越大在首页越靠前
+sticky: 0                           # 文章优先级，数字越大在首页越靠前
 ---
 
 <div class="lang-content" data-lang="zh">
