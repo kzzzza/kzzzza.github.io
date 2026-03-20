@@ -1,7 +1,7 @@
 ---
 title: Gallery
 layout: page
-banner_img: /img/wallpaper2.png
+banner_img: /img/gallery/wallpaper002.jpg
 banner_img_height: 60
 banner_mask_alpha: 0.3
 ---
