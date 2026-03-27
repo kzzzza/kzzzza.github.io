@@ -70,6 +70,12 @@ var galleryAlbums = [
       { src: "/img/gallery/wallpaper003.jpg", caption: "仙林校区西门的柏油马路", watermark: true },
       { src: "/img/gallery/wallpaper004.jpg", caption: "晚饭后，回实验室的路上", watermark: true },
       { src: "/img/gallery/rx1.jpg", caption: "从学校的课程展示图片发现的大一实验课记录", watermark: true },
+      { src: "/img/gallery/sy_26328_1.jpg", caption: "2026.3.28鸡鸣寺樱花1", watermark: true },
+      { src: "/img/gallery/sy_26328_2.jpg", caption: "2026.3.28鸡鸣寺樱花2", watermark: true },
+      { src: "/img/gallery/sy_26328_3.jpg", caption: "2026.3.28鸡鸣寺樱花3", watermark: true },
+      { src: "/img/gallery/sy_26328_4.jpg", caption: "玄武湖", watermark: true },
+      { src: "/img/gallery/sy_26328_5.jpg", caption: "2026.3.28,回仙林在方肇周体育馆外抓拍", watermark: true },
+      
     ]
   },
 ];
