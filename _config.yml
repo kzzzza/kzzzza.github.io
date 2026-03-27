@@ -98,6 +98,21 @@ ignore:
 ## Themes: https://hexo.io/themes/
 theme: fluid
 
+# Markdown-it renderer config
+markdown:
+  render:
+    html: true
+    xhtmlOut: false
+    breaks: true
+    linkify: true
+    typographer: false
+  plugins:
+    - markdown-it-mathjax3
+  anchors:
+    level: 2
+    collisionSuffix: ''
+    permalink: false
+
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
