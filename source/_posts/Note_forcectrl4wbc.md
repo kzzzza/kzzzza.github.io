@@ -10,7 +10,11 @@ sticky: 50                         # 文章优先级，数字越大在首页越�
 
 <div class="lang-content" data-lang="zh">
 
-**摘要**: 人形机器人在家庭、医院、办公室等人类环境中部署时，面临一个共同的控制挑战：它需要既施加精确的接触力（擦拭白板、开启柜门），又在碰撞时柔顺退让（避免损坏物体或伤害人类）。实现这一切的前提，是机器人必须同时感知和控制"力"与"位置"——即力位混合控制。然而，力传感器成本高、易损坏、难以覆盖多接触点，使得"无力传感器的力估计"成为该领域的核心基础设施。本文梳理 2024–2026 年力位混合控制从分治走向统一的技术演进，聚焦三条核心脉络：(1) 阻抗方程 $F = K\Delta x$ 如何成为通用控制接口，在 18 个月内完成从二进制模式切换到连续柔顺调节的跃迁；(2) 力估计的四条技术路线——MLP 状态估计、PINN 物理约束、关节柔性模型、动力学结构网络——各自的精度边界与适用场景；(3) 从四足到人形的跨形态泛化，以及在柔顺交互、静音行走、极端力自适应等场景中的实际部署。最后，我们指出尚未解决的关键挑战：多点力协调、全三维力/力矩建模、统一评测基准、以及物理约束与学习策略深度融合这一最令人兴奋的研究方向。
+> 十六篇论文，五条技术路线，一个通用方程
+
+---
+
+**摘要**: 人形机器人在家庭、医院、办公室等人类环境中部署时，面临一个共同的控制挑战：它需要既施加精确的接触力（擦拭白板、开启柜门），又在碰撞时柔顺退让（避免损坏物体或伤害人类）。实现这一切的前提，是机器人必须同时感知和控制"力"与"位置"——即力位混合控制。然而，力传感器成本高、易损坏、难以覆盖多接触点，使得"无力传感器的力估计"成为该领域的核心基础设施。本文梳理 2024–2026 年力位混合控制从分治走向统一的技术演进，聚焦三条核心脉络：(1) 阻抗方程 $F = K\Delta x$ 如何成为通用控制接口，在 18 个月内完成从二进制模式切换到连续柔顺调节的跃迁；(2) 力估计的五条技术路线——MLP 状态估计、PINN 物理约束、关节柔性模型、动力学结构网络、CFM 生成式概率推断——各自的精度边界与适用场景；(3) 从四足到人形的跨形态泛化，以及在柔顺交互、静音行走、极端力自适应等场景中的实际部署。最后，我们指出尚未解决的关键挑战：多点力协调、全三维力/力矩建模、统一评测基准、以及物理约束与学习策略深度融合这一最令人兴奋的研究方向。
 
 ---
 
@@ -95,7 +99,7 @@ $$
 
 ## 3. 不用力传感器，如何"感知"力？
 
-力位混合控制的前提是获取力信息。既然不依赖力传感器，力估计的质量就成为整个系统的精度天花板。现有方法可以分为四条技术路线。
+力位混合控制的前提是获取力信息。既然不依赖力传感器，力估计的质量就成为整个系统的精度天花板。现有方法可以分为五条技术路线。
 
 ### 3.1 路线一：MLP 状态估计器（Portela → Zhi → FACET）
 
@@ -141,7 +145,40 @@ SEIKO [Rouxel2024] 代表了模型驱动路线。其核心思想是：真实的�
 
 ABD-NET [Shin2026] 从网络架构层面提供了一种全新思路：不显式估计力，而是让策略网络本身的结构反映前向动力学的计算图。具体地，采用 Articulated Body Algorithm (ABA) 的叶到根惯性传播模式：每个连杆 $i$ 从子连杆聚合贡献 $\mathbf{v}_j^a$，形成自己的连杆表征 $\mathbf{v}_i = \text{softplus}(\mathbf{z}_i + \mathbf{B}_i) + \sum_{j\in CH(i)} \mathbf{v}_j^a$，动作从父连杆表征解码。这一设计不是显式估计力，但使网络天然理解"力矩如何沿运动链传播"——在动力学偏移（50% 质量增加）下保留 85% 性能，而 Transformer 基线仅保留 60%。
 
-### 3.5 四条路线的精度光谱
+### 3.5 路线五：CFM 生成式概率推断（SixthSense）
+
+![SixthSense Fig.1](/img/image_blog/fp/sixthsense-fig1-concept.jpg)
+*图：SixthSense 概念总览。通过本体感知推断全身接触力场，为下游控制和决策提供通用感知基础。[Chen2026]*
+
+前四条路线有一个共同局限：它们仅处理足底接触（QuietWalk/ABD-NET）、已知末端接触（MLP 估计器/SEIKO），或间接建模力而非直接估计（ABD-NET）。Chen 等人的 SixthSense [Chen2026] 提出了一条全新路线：将全身力估计建模为**生成式概率推断问题**，输出机器人表面所有 30 个连杆的概率接触掩码和六维力/力矩。
+
+**核心方法**。SixthSense 将机器人表面离散化为 N 个子区域（Unitree G1 上 N=30），每步预测接触掩码 $\mathbf{M}_t \in [0,1]^N$ 和力场 $\mathbf{F}_t \in \mathbb{R}^{N \times 6}$，最终估计通过掩码门控 $\tilde{\mathbf{F}}_t^{(i)} = \mathbb{1}[\mathbf{M}_t^{(i)} > \delta] \odot \mathbf{F}_t^{(i)}$ 得到。观测输入与前四条路线一致：仅使用关节位置、速度、力矩和 IMU 信号，完全不依赖力传感器。
+
+关键创新在于使用**条件流匹配（Conditional Flow Matching, CFM）**替代确定性回归。CFM 学习一个时变速度场 $\mathbf{v}_\theta$，将高斯噪声逐步演化为目标接触分布：
+
+$$
+\hat{\mathbf{x}}_{k+1} = \hat{\mathbf{x}}_k + \Delta t \mathbf{v}_\theta(\mathbf{x}_k, t_k; \mathbf{c}), \quad k = 0, \dots, K-1
+$$
+
+其中 $\mathbf{x}$ 为接触块（H×N×6），$\mathbf{c}$ 为 50 帧本体感知历史。这一演化过程可解释为 $\mathbf{v}_\theta$ 反复度量当前 $(\mathbf{x}, \mathbf{c})$ 对的不一致性并给出修正方向——收敛时 $\mathbf{v}_\theta \to 0$，接触估计与本体感知达成局部物理相容。
+
+![SixthSense Fig.3](/img/image_blog/fp/sixthsense-fig3-architecture.jpg)
+*图：SixthSense 架构。CFM 主干 + 双头解码器（接触掩码头 + 力场头），从本体感知观测窗口渐进推断全身接触掩码和外部力场。[Chen2026]*
+
+模型采用共享主干 + 双头解码器设计：一个 CFM 编码器捕获共享的接触语义，两个轻量注意力头分别解码接触概率和力场。训练损失联合优化四项：$\mathcal{L} = \mathcal{L}_{mask} + \mathcal{L}_{wrench} + \mathcal{L}_{consistency} + \mathcal{L}_{sparsity}$，其中 consistency 项抑制非接触区的虚假力信号，sparsity 项鼓励稀疏接触。
+
+框架还包含一个深刻洞察：**控制器鲁棒性决定接触可观测性**。接触鲁棒的策略（通过域随机化训练）对外部扰动的本体感知响应更一致、信息量更大——反之，不鲁棒的策略产生的数据在训练力估计器时会导致更高的误报率。消融实验定量验证了这一双向耦合。
+
+**关键结果**。在 Unitree G1 上的实验覆盖站立、行走和全身运动跟踪三类任务。力估计精度：大小误差 1.7–2.1 N，方向误差 17–29°，力矩大小误差 0.3–0.7 N·m（表见 3.6 节）。接触检测：站立下检测率 84.2% 且误报仅 0.4%，±0.1s 时间容差下命中率 85–98%。
+
+最令人印象深刻的发现是**零样本多点接触泛化**。仅在单点接触数据上训练的 CFM 模型，在多点同时接触场景下检测率达 89.3%——而同等容量的确定性 MLP 骤降至 17.2%。MLP 在单点接触上可达 99.7% 的检测率，但在多点模糊下完全崩溃，因为其确定性映射无法表示多模态后验。CFM 通过基于流的采样自然维护多样假设。与模型基方法（GMO [Haddadin2017]、CPF [Manuelli2016]）的对比同样突出：CPF 的误报率随接触点数指数增长（5 点时达 85.8%），SixthSense 仅 17.0%。
+
+![SixthSense Fig.12](/img/image_blog/fp/sixthsense-fig12-real-results.jpg)
+*图：真实 Unitree G1 上的接触力场估计。(a) 预测接触掩码 M ∈ [0,1]^{50×30}；(b) 预测力场量级 ‖W‖；(c) 最终估计的接触位置和力大小。[Chen2026]*
+
+**在五条路线中的定位**。SixthSense 是唯一实现全身多点力估计的路线。其概率输出天然提供不确定性量化，适合与贝叶斯决策或风险感知 MPC 结合。主要局限是推理延迟（~500ms vs MLP 的 <1ms）和连杆级空间分辨率。将 CFM 条件从纯本体感知扩展到视觉、语言等模态，并加速推理至实时水平，是该路线的关键下一步。
+
+### 3.6 五条路线的精度光谱
 
 | 方法 | 力估计精度 | 物理一致性 | 计算开销 | 适用场景 |
 |------|----------|----------|---------|---------|
@@ -149,8 +186,9 @@ ABD-NET [Shin2026] 从网络架构层面提供了一种全新思路：不显式�
 | PINN + 逆动力学 | $R^2$=0.99 | 强（动力学残差约束） | 中（离线训练 + 冻结推理） | 精密力控、安全关键 |
 | 关节柔性 + QP | 依赖模型精度 | 强（显式物理模型） | 极低（0.4 ms/QP） | 准静态多接触 |
 | 动力学结构 GNN | 不直接估计力 | 中等（软正则化） | 中（GNN 推理） | 策略学习效率提升 |
+| CFM 生成式 | 1.7–2.1 N（大小） | 中等（CFM 收敛隐式约束） | 较高（~500ms/步） | 全身多点感知、pHRI |
 
-目前尚未出现将这四条路线的优势结合的工作——例如用 PINN 级精度的力估计器为 RL 策略提供奖励信号（QuietWalk 已做到），同时让策略网络本身采用 ABD-NET 式的动力学结构（两者的融合是完全可行的）。
+目前尚未出现将这五条路线的优势结合的工作——例如用 PINN 级精度的力估计器为 RL 策略提供奖励信号（QuietWalk 已做到），同时用 CFM 的全身感知覆盖非足底接触（SixthSense 已做到），再让策略网络采用 ABD-NET 式的动力学结构（三者的融合将产生一个既精确又全面的力感知 + 力控制框架）。
 
 ---
 
@@ -255,13 +293,13 @@ FALCON [Zhang2025] 在移动操作方向上推进了类似目标：单一策略�
 
 ## 7. 挑战与展望
 
-综合上述 15 篇论文的集体研究发现，以下挑战构成了未来 2–3 年的研究前沿。
+综合上述 16 篇论文的集体研究发现，以下挑战构成了未来 2–3 年的研究前沿。
 
 ### 已识别的研究空白
 
-1. **多点力协调**: 当前所有方法处理单点力交互。需要同时用身体支撑、手臂推门的场景——多点力估计 + 全身力分配优化——尚无有效方案。Zhi 等人 [Zhi2025] 和 SEIKO [Rouxel2024] 均将此列为明确的未来工作方向。
+1. **多点力协调**: SixthSense [Chen2026] 已将多点力估计推进到零样本泛化阶段，但多点力的全身协调分配优化仍是开放问题。需要同时用身体支撑、手臂推门的场景——多点力估计 + 全身力分配优化——尚无完整方案。Zhi 等人 [Zhi2025] 和 SEIKO [Rouxel2024] 均将此列为明确的未来工作方向。
 
-2. **全三维力/力矩建模**: QuietWalk 只建模法向 GRF 分量。大多数 RL 方法只跟踪笛卡尔 3D 力。切向摩擦力、力矩——对开门、拧螺丝等任务至关重要——尚未被集成到学习型力控框架中。
+2. **全三维力/力矩建模**: QuietWalk 只建模法向 GRF 分量。大多数 RL 方法只跟踪笛卡尔 3D 力。SixthSense 的六维力场是该方向的重要突破，但其力矩精度（17–35° 方向误差）仍有较大提升空间。切向摩擦力、力矩——对开门、拧螺丝等任务至关重要——有待更深入集成到学习型力控框架中。
 
 3. **统一评测基准**: 每篇论文自定任务、自定指标（擦拭成功率、力误差 N、降噪 dBA）。该领域迫切需要标准化的力位控制 benchmark——类似 ImageNet 之于计算机视觉的作用。
 
@@ -275,7 +313,7 @@ FALCON [Zhang2025] 在移动操作方向上推进了类似目标：单一策略�
 
 我们认为，未来 2–3 年最有前景的方向是**物理信息力估计与学习型全身控制的深度融合**。具体而言：
 
-- **力估计层**：采用 QuietWalk 式的 PINN 或 ABD-NET 式的动力学结构化网络，提供 $R^2 \approx 0.99$ 精度的力估计
+- **力估计层**：采用 QuietWalk 式的 PINN、ABD-NET 式的动力学结构化网络、或 SixthSense 式的 CFM 生成式推断，分别提供 $R^2 \approx 0.99$ 的足底力精度或全身多点概率力估计
 - **控制层**：采用 Zhi/FACET/CHIP 式的统一阻抗框架，将力估计转化为连续柔顺调节和全身协调
 - **规划层**：将上述闭环力估计集成到逆动力学 MPC 框架中，实现力感知的长时域预测控制
 
@@ -304,14 +342,23 @@ FALCON [Zhang2025] 在移动操作方向上推进了类似目标：单一策略�
 - [Liu2024] Liu, F., Gu, Z., Cai, Y., et al. (2024). Opt2Skill: Imitating Dynamically-feasible Whole-Body Trajectories for Versatile Humanoid Loco-Manipulation. arXiv:2409.20514.
 - [Sombolestan2023] Sombolestan, M. & Nguyen, Q. (2023). Adaptive Force-Based Control of Dynamic Legged Locomotion over Uneven Terrain. *IEEE/RSJ IROS*. arXiv:2307.04030.
 - [Murooka2025] Murooka, M., Fukumitsu, K., Hamze, M., et al. (2025). Whole-body Multi-contact Motion Control for Humanoid Robots Based on Distributed Tactile Sensors. arXiv:2505.19580.
+- [Chen2026] Chen, X., Xu, X., Ning, Y., Shi, L., Yu, J., Zhang, Y., Qian, S., Xiang, L., Chen, J., Wan, Y., & Zhang, H. (2026). SixthSense: Task-Agnostic Proprioception-Only Whole-Body Wrench Estimation for Humanoids. arXiv.
+- [Haddadin2017] Haddadin, S., De Luca, A., & Albu-Schäffer, A. (2017). Robot Collisions: A Survey on Detection, Isolation, and Identification. *IEEE Transactions on Robotics*, 33(6):1292–1312.
+- [Manuelli2016] Manuelli, L. & Tedrake, R. (2016). Localizing External Contact Using Proprioceptive Sensors: The Contact Particle Filter. *IEEE/RSJ IROS*.
 
 ---
+
+> **字数统计**: ~5500 字（含参考文献） · **引用论文**: 16 篇 · **覆盖时间范围**: 1981–2026
 
 </div>
 
 <div class="lang-content" data-lang="en">
 
-**Abstract**: When deployed in homes, hospitals, and offices, humanoid robots face a shared control challenge: they must exert precise contact forces (wiping whiteboards, opening cabinets) while yielding compliantly upon unexpected collisions (to avoid damaging objects or injuring humans). The prerequisite for achieving both is simultaneous perception and control of *force* and *position* — i.e., hybrid force-position control. However, force/torque sensors are costly, fragile, and difficult to distribute across multiple contact points, making "force estimation without dedicated sensors" a foundational infrastructure problem for the field. This survey traces the technical evolution of hybrid force-position control from partitioned to unified approaches during 2024–2026, focusing on three threads: (1) how the impedance equation $F = K\Delta x$ became a universal control interface, transitioning from binary mode-switching to continuous compliance modulation within 18 months; (2) four force estimation paradigms — MLP state estimation, PINN-based physics constraints, joint flexibility models, and dynamics-structured networks — their respective precision boundaries and application domains; (3) cross-embodiment generalization from quadrupeds to humanoids, and real-world deployments in compliant interaction, quiet locomotion, and extreme-force adaptation. We conclude by identifying unresolved challenges: multi-point force coordination, full 3D force/torque modeling, unified evaluation benchmarks, and — most excitingly — the deep integration of physics-constrained learning with learned control policies.
+> Sixteen Papers, Five Technical Routes, One Universal Equation
+
+---
+
+**Abstract**: When deployed in homes, hospitals, and offices, humanoid robots face a shared control challenge: they must exert precise contact forces (wiping whiteboards, opening cabinets) while yielding compliantly upon unexpected collisions (to avoid damaging objects or injuring humans). The prerequisite for achieving both is simultaneous perception and control of *force* and *position* — i.e., hybrid force-position control. However, force/torque sensors are costly, fragile, and difficult to distribute across multiple contact points, making "force estimation without dedicated sensors" a foundational infrastructure problem for the field. This survey traces the technical evolution of hybrid force-position control from partitioned to unified approaches during 2024–2026, focusing on three threads: (1) how the impedance equation $F = K\Delta x$ became a universal control interface, transitioning from binary mode-switching to continuous compliance modulation within 18 months; (2) five force estimation paradigms — MLP state estimation, PINN-based physics constraints, joint flexibility models, dynamics-structured networks, and CFM generative probabilistic inference — their respective precision boundaries and application domains; (3) cross-embodiment generalization from quadrupeds to humanoids, and real-world deployments in compliant interaction, quiet locomotion, and extreme-force adaptation. We conclude by identifying unresolved challenges: multi-point force coordination, full 3D force/torque modeling, unified evaluation benchmarks, and — most excitingly — the deep integration of physics-constrained learning with learned control policies.
 
 ---
 
@@ -396,7 +443,7 @@ Reviewing the 18-month evolution: the control interface went from "two buttons" 
 
 ## 3. How to "Sense" Force Without Force Sensors?
 
-The prerequisite for hybrid force-position control is access to force information. Since force sensors are not relied upon, the quality of force estimation becomes the precision ceiling for the entire system. Existing methods can be categorized into four technical approaches.
+The prerequisite for hybrid force-position control is access to force information. Since force sensors are not relied upon, the quality of force estimation becomes the precision ceiling for the entire system. Existing methods can be categorized into five technical approaches.
 
 ### 3.1 Approach 1: MLP State Estimator (Portela → Zhi → FACET)
 
@@ -442,7 +489,40 @@ The method's strengths lie in its extremely high computational efficiency, clear
 
 ABD-NET [Shin2026] offers a fundamentally new perspective at the network architecture level: rather than explicitly estimating forces, it makes the policy network's structure itself reflect the computational graph of forward dynamics. Concretely, it adopts the leaf-to-root inertial propagation pattern of the Articulated Body Algorithm (ABA): each link $i$ aggregates contributions $\mathbf{v}_j^a$ from child links to form its own link representation $\mathbf{v}_i = \text{softplus}(\mathbf{z}_i + \mathbf{B}_i) + \sum_{j\in CH(i)} \mathbf{v}_j^a$, with actions decoded from parent link representations. This design does not explicitly estimate forces, but makes the network inherently understand "how torques propagate along kinematic chains" — retaining 85% performance under dynamics shift (50% mass increase), compared to 60% for a Transformer baseline.
 
-### 3.5 The Precision Spectrum of the Four Approaches
+### 3.5 Approach 5: CFM Generative Probabilistic Inference (SixthSense)
+
+![SixthSense Fig.1](/img/image_blog/fp/sixthsense-fig1-concept.jpg)
+*Figure: SixthSense concept overview. Inferring whole-body contact wrench fields from proprioception, providing a universal perception foundation for downstream control and decision-making. [Chen2026]*
+
+The first four approaches share a common limitation: they only handle foot contact (QuietWalk/ABD-NET), known end-effector contact (MLP estimator/SEIKO), or model forces indirectly rather than directly estimate them (ABD-NET). Chen et al.'s SixthSense [Chen2026] proposes an entirely new route: casting whole-body force estimation as a **generative probabilistic inference problem**, outputting probabilistic contact masks and 6D wrench for all 30 links across the robot's surface.
+
+**Core method**. SixthSense discretizes the robot surface into N sub-regions (N=30 on Unitree G1), predicting per-step contact masks $\mathbf{M}_t \in [0,1]^N$ and wrench fields $\mathbf{F}_t \in \mathbb{R}^{N \times 6}$, with the final estimate gated by the mask: $\tilde{\mathbf{F}}_t^{(i)} = \mathbb{1}[\mathbf{M}_t^{(i)} > \delta] \odot \mathbf{F}_t^{(i)}$. The observation inputs are consistent with the first four approaches: only joint positions, velocities, torques, and IMU signals — no force sensors whatsoever.
+
+The key innovation is using **Conditional Flow Matching (CFM)** in place of deterministic regression. CFM learns a time-varying velocity field $\mathbf{v}_\theta$ that gradually evolves Gaussian noise into the target contact distribution:
+
+$$
+\hat{\mathbf{x}}_{k+1} = \hat{\mathbf{x}}_k + \Delta t \mathbf{v}_\theta(\mathbf{x}_k, t_k; \mathbf{c}), \quad k = 0, \dots, K-1
+$$
+
+where $\mathbf{x}$ is the contact block (H×N×6) and $\mathbf{c}$ is a 50-frame proprioceptive history. This evolution process can be interpreted as $\mathbf{v}_\theta$ repeatedly measuring the inconsistency of the current $(\mathbf{x}, \mathbf{c})$ pair and providing a correction direction — at convergence, $\mathbf{v}_\theta \to 0$, and the contact estimate achieves local physical compatibility with the proprioceptive observations.
+
+![SixthSense Fig.3](/img/image_blog/fp/sixthsense-fig3-architecture.jpg)
+*Figure: SixthSense architecture. CFM backbone + dual-head decoder (contact mask head + wrench field head), progressively inferring whole-body contact masks and external wrench fields from proprioceptive observation windows. [Chen2026]*
+
+The model adopts a shared backbone + dual-head decoder design: a CFM encoder captures shared contact semantics, and two lightweight attention heads decode contact probability and wrench field respectively. The training loss jointly optimizes four terms: $\mathcal{L} = \mathcal{L}_{mask} + \mathcal{L}_{wrench} + \mathcal{L}_{consistency} + \mathcal{L}_{sparsity}$, where the consistency term suppresses spurious force signals in non-contact regions, and the sparsity term encourages sparse contacts.
+
+The framework also contains a profound insight: **controller robustness determines contact observability**. Contact-robust policies (trained via domain randomization) produce more consistent and informative proprioceptive responses to external disturbances — conversely, non-robust policies generate data that lead to higher false positive rates when training the force estimator. Ablation experiments quantitatively verify this bidirectional coupling.
+
+**Key results**. Experiments on Unitree G1 cover standing, walking, and whole-body motion tracking. Force estimation accuracy: magnitude error 1.7–2.1 N, direction error 17–29°, torque magnitude error 0.3–0.7 N·m (see table in Section 3.6). Contact detection: 84.2% detection rate with only 0.4% false positives during standing, 85–98% hit rate within ±0.1s temporal tolerance.
+
+The most impressive finding is **zero-shot multi-contact generalization**. A CFM model trained exclusively on single-contact data achieves 89.3% detection in multi-point simultaneous contact scenarios — while an equivalent-capacity deterministic MLP collapses to 17.2%. MLPs can reach 99.7% detection on single contacts but completely break down under multi-contact ambiguity because their deterministic mapping cannot represent multimodal posteriors. CFM naturally maintains diverse hypotheses through flow-based sampling. Comparisons with model-based methods (GMO [Haddadin2017], CPF [Manuelli2016]) are similarly striking: CPF's false positive rate grows exponentially with contact points (85.8% at 5 points), while SixthSense remains at only 17.0%.
+
+![SixthSense Fig.12](/img/image_blog/fp/sixthsense-fig12-real-results.jpg)
+*Figure: Contact wrench field estimation on the real Unitree G1. (a) Predicted contact mask M ∈ [0,1]^{50×30}; (b) Predicted wrench field magnitude ‖W‖; (c) Final estimated contact positions and force magnitudes. [Chen2026]*
+
+**Positioning among the five approaches**. SixthSense is the only route achieving whole-body multi-point force estimation. Its probabilistic output naturally provides uncertainty quantification, suitable for integration with Bayesian decision-making or risk-aware MPC. Key limitations are inference latency (~500ms vs. MLP's <1ms) and link-level spatial resolution. Extending CFM conditioning from pure proprioception to visual, linguistic, and other modalities, and accelerating inference to real-time, are the critical next steps for this route.
+
+### 3.6 The Precision Spectrum of the Five Approaches
 
 | Method | Force Estimation Accuracy | Physics Consistency | Computational Cost | Suitable Scenarios |
 |------|----------|----------|---------|---------|
@@ -450,8 +530,9 @@ ABD-NET [Shin2026] offers a fundamentally new perspective at the network archite
 | PINN + Inverse Dynamics | $R^2$=0.99 | Strong (dynamics residual constraint) | Medium (offline training + frozen inference) | Precision force control, safety-critical |
 | Joint Flexibility + QP | Model-dependent | Strong (explicit physics model) | Very low (0.4 ms/QP) | Quasi-static multi-contact |
 | Dynamics-Structured GNN | No direct force estimation | Moderate (soft regularization) | Medium (GNN inference) | Policy learning efficiency |
+| CFM Generative | 1.7–2.1 N (magnitude) | Moderate (CFM convergence implicit constraint) | High (~500ms/step) | Whole-body multi-point sensing, pHRI |
 
-No work to date combines the strengths of all four approaches — for example, using a PINN-grade force estimator to provide reward signals for an RL policy (which QuietWalk already does), while simultaneously endowing the policy network with ABD-NET-style dynamics structure (a fusion that is entirely feasible).
+No work to date combines the strengths of all five approaches — for example, using a PINN-grade force estimator to provide reward signals for an RL policy (which QuietWalk already does), while simultaneously using CFM's whole-body perception to cover non-foot contacts (which SixthSense already does), and endowing the policy network with ABD-NET-style dynamics structure (the fusion of all three would yield a force perception + control framework that is both precise and comprehensive).
 
 ---
 
@@ -556,13 +637,13 @@ A critical observation: **no successful "model prediction + learned residual" hy
 
 ## 7. Challenges and Outlook
 
-Synthesizing the collective findings of the 15 papers surveyed above, the following challenges constitute the research frontier for the coming 2–3 years.
+Synthesizing the collective findings of the 16 papers surveyed above, the following challenges constitute the research frontier for the coming 2–3 years.
 
 ### Identified Research Gaps
 
-1. **Multi-point force coordination**: All current methods handle single-point force interaction. Scenarios requiring simultaneous body support and arm door-pushing — multi-point force estimation + whole-body force distribution optimization — have no effective solution yet. Zhi et al. [Zhi2025] and SEIKO [Rouxel2024] both list this as an explicit future work direction.
+1. **Multi-point force coordination**: SixthSense [Chen2026] has advanced multi-point force estimation to the zero-shot generalization stage, but whole-body coordinated distribution optimization for multiple contact forces remains an open problem. Scenarios requiring simultaneous body support and arm door-pushing — multi-point force estimation + whole-body force distribution optimization — have no complete solution yet. Zhi et al. [Zhi2025] and SEIKO [Rouxel2024] both list this as an explicit future work direction.
 
-2. **Full 3D force/torque modeling**: QuietWalk models only the normal GRF component. Most RL methods track only Cartesian 3D forces. Tangential friction forces and torques — critical for tasks like door opening and screw turning — have yet to be integrated into learned force control frameworks.
+2. **Full 3D force/torque modeling**: QuietWalk models only the normal GRF component. Most RL methods track only Cartesian 3D forces. SixthSense's 6D wrench field is an important breakthrough in this direction, but its torque accuracy (17–35° direction error) still has significant room for improvement. Tangential friction forces and torques — critical for tasks like door opening and screw turning — await deeper integration into learned force control frameworks.
 
 3. **Unified evaluation benchmark**: Each paper defines its own tasks and metrics (wiping success rate, force error N, noise reduction dBA). The field urgently needs a standardized force-position control benchmark — analogous to the role ImageNet played for computer vision.
 
@@ -576,7 +657,7 @@ Synthesizing the collective findings of the 15 papers surveyed above, the follow
 
 We believe the most promising direction for the next 2–3 years is the **deep integration of physics-informed force estimation with learned whole-body control**. Specifically:
 
-- **Force estimation layer**: adopt QuietWalk-style PINNs or ABD-NET-style dynamics-structured networks, providing force estimates at $R^2 \approx 0.99$ precision
+- **Force estimation layer**: adopt QuietWalk-style PINNs, ABD-NET-style dynamics-structured networks, or SixthSense-style CFM generative inference, providing either foot force accuracy at $R^2 \approx 0.99$ or whole-body multi-point probabilistic force estimation
 - **Control layer**: adopt Zhi/FACET/CHIP-style unified impedance frameworks, converting force estimates into continuous compliance modulation and whole-body coordination
 - **Planning layer**: integrate the above closed-loop force estimation into inverse dynamics MPC frameworks, enabling force-aware long-horizon predictive control
 
@@ -605,5 +686,12 @@ The integration of these three layers will enable humanoid robots to perform con
 - [Liu2024] Liu, F., Gu, Z., Cai, Y., et al. (2024). Opt2Skill: Imitating Dynamically-feasible Whole-Body Trajectories for Versatile Humanoid Loco-Manipulation. arXiv:2409.20514.
 - [Sombolestan2023] Sombolestan, M. & Nguyen, Q. (2023). Adaptive Force-Based Control of Dynamic Legged Locomotion over Uneven Terrain. *IEEE/RSJ IROS*. arXiv:2307.04030.
 - [Murooka2025] Murooka, M., Fukumitsu, K., Hamze, M., et al. (2025). Whole-body Multi-contact Motion Control for Humanoid Robots Based on Distributed Tactile Sensors. arXiv:2505.19580.
+- [Chen2026] Chen, X., Xu, X., Ning, Y., Shi, L., Yu, J., Zhang, Y., Qian, S., Xiang, L., Chen, J., Wan, Y., & Zhang, H. (2026). SixthSense: Task-Agnostic Proprioception-Only Whole-Body Wrench Estimation for Humanoids. arXiv.
+- [Haddadin2017] Haddadin, S., De Luca, A., & Albu-Schäffer, A. (2017). Robot Collisions: A Survey on Detection, Isolation, and Identification. *IEEE Transactions on Robotics*, 33(6):1292–1312.
+- [Manuelli2016] Manuelli, L. & Tedrake, R. (2016). Localizing External Contact Using Proprioceptive Sensors: The Contact Particle Filter. *IEEE/RSJ IROS*.
+
+---
+
+> **Word count**: ~5,500 characters (including references) · **Papers cited**: 16 · **Time span**: 1981–2026
 
 </div>
