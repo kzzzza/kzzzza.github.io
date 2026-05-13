@@ -8,6 +8,8 @@ archive: false                       # 只在首页隐藏
 sticky: 50                         # 文章优先级，数字越大在首页越靠前
 ---
 
+<div class="lang-content" data-lang="zh">
+
 **摘要**: 人形机器人在家庭、医院、办公室等人类环境中部署时，面临一个共同的控制挑战：它需要既施加精确的接触力（擦拭白板、开启柜门），又在碰撞时柔顺退让（避免损坏物体或伤害人类）。实现这一切的前提，是机器人必须同时感知和控制"力"与"位置"——即力位混合控制。然而，力传感器成本高、易损坏、难以覆盖多接触点，使得"无力传感器的力估计"成为该领域的核心基础设施。本文梳理 2024–2026 年力位混合控制从分治走向统一的技术演进，聚焦三条核心脉络：(1) 阻抗方程 $F = K\Delta x$ 如何成为通用控制接口，在 18 个月内完成从二进制模式切换到连续柔顺调节的跃迁；(2) 力估计的四条技术路线——MLP 状态估计、PINN 物理约束、关节柔性模型、动力学结构网络——各自的精度边界与适用场景；(3) 从四足到人形的跨形态泛化，以及在柔顺交互、静音行走、极端力自适应等场景中的实际部署。最后，我们指出尚未解决的关键挑战：多点力协调、全三维力/力矩建模、统一评测基准、以及物理约束与学习策略深度融合这一最令人兴奋的研究方向。
 
 ---
@@ -304,3 +306,304 @@ FALCON [Zhang2025] 在移动操作方向上推进了类似目标：单一策略�
 - [Murooka2025] Murooka, M., Fukumitsu, K., Hamze, M., et al. (2025). Whole-body Multi-contact Motion Control for Humanoid Robots Based on Distributed Tactile Sensors. arXiv:2505.19580.
 
 ---
+
+</div>
+
+<div class="lang-content" data-lang="en">
+
+**Abstract**: When deployed in homes, hospitals, and offices, humanoid robots face a shared control challenge: they must exert precise contact forces (wiping whiteboards, opening cabinets) while yielding compliantly upon unexpected collisions (to avoid damaging objects or injuring humans). The prerequisite for achieving both is simultaneous perception and control of *force* and *position* — i.e., hybrid force-position control. However, force/torque sensors are costly, fragile, and difficult to distribute across multiple contact points, making "force estimation without dedicated sensors" a foundational infrastructure problem for the field. This survey traces the technical evolution of hybrid force-position control from partitioned to unified approaches during 2024–2026, focusing on three threads: (1) how the impedance equation $F = K\Delta x$ became a universal control interface, transitioning from binary mode-switching to continuous compliance modulation within 18 months; (2) four force estimation paradigms — MLP state estimation, PINN-based physics constraints, joint flexibility models, and dynamics-structured networks — their respective precision boundaries and application domains; (3) cross-embodiment generalization from quadrupeds to humanoids, and real-world deployments in compliant interaction, quiet locomotion, and extreme-force adaptation. We conclude by identifying unresolved challenges: multi-point force coordination, full 3D force/torque modeling, unified evaluation benchmarks, and — most excitingly — the deep integration of physics-constrained learning with learned control policies.
+
+---
+
+## 1. Why Humanoid Robots Need Hybrid Force-Position Control
+
+Humanoid robots differ from fixed-base manipulators in essential ways: floating base, high center of mass, multiple contacts, and severe underactuation. These characteristics cause pure position control strategies to fail across a wide range of real-world scenarios.
+
+Consider three representative tasks. **Whiteboard wiping**: the end-effector must maintain a stable normal contact force — too light and it fails to erase; too heavy and it may damage the board surface or robot joints. **Opening a push-latch cabinet**: the latch travel is only about 3 mm, nearly invisible to vision; the robot must sense the buildup of reaction force and continue applying force until the latch triggers. **Physical human-robot interaction**: when an operator pushes the robot's arm for kinesthetic teaching, the robot must yield with predictable compliance rather than resisting with maximum torque.
+
+What these tasks share is the need to **control both position and force simultaneously**.
+
+Classical robotics provided the theoretical framework over forty years ago. Raibert and Craig (1981) proposed hybrid position/force control [Raibert1981], decomposing task space into position-controlled and force-controlled subspaces. Hogan (1984) proposed impedance control [Hogan1984], which does not directly control force or position, but rather regulates the dynamic relationship between them:
+
+$$
+\pmb{F} = K(\mathbf{x} - \mathbf{x}^{des}) + D(\dot{\mathbf{x}} - \dot{\mathbf{x}}^{des}) + M(\ddot{\mathbf{x}} - \ddot{\mathbf{x}}^{des})
+$$
+
+This equation has served as the theoretical cornerstone of hybrid force-position control for four decades. However, classical methods face three practical bottlenecks: (1) they require accurate robot dynamics models, which are notoriously difficult to identify for humanoid robots; (2) they depend on force/torque sensors that are expensive, suffer from low signal-to-noise ratios, are fragile under impact, and cannot cover all possible contact points; (3) multi-contact force distribution involves a redundancy nullspace, and heuristic single-effector admittance schemes [Kajita2010, Murooka2022] cannot coordinate whole-body force allocation.
+
+The turning point arrived in 2024. Portela et al. [Portela2024] demonstrated for the first time at CoRL 2024 that a reinforcement learning (RL) policy can, **without using any force sensors**, learn to exert precise end-effector forces (error 5–10 N) on a legged manipulator using only proprioceptive signals such as joint encoders and IMU. This work launched a wave of research on learned hybrid force-position control. Over the subsequent 18 months, the field underwent rapid evolution from "partitioned" to "unified" approaches, culminating in a concentrated burst of results on humanoid robots in 2025–2026.
+
+---
+
+## 2. One Equation to Unify Everything: From Mode Switching to Continuous Compliance
+
+Between 2024 and 2025, the control interface for hybrid force-position control underwent three critical abstraction upgrades. Understanding these three leaps is key to grasping the core methodological progress in the field.
+
+### 2.1 Portela2024 — Breaking the Ice: First Learned Whole-Body Force Control
+
+![Portela2024 Fig.1](/img/image_blog/fp/portela2024-fig1-force-control-demo.jpg)
+*Figure: Whole-body force control policy of Portela et al. Top: compliant interaction; Middle: whole-body force exertion; Bottom: impedance-controlled teleoperation. [Portela2024]*
+
+Portela et al. [Portela2024] trained a PPO policy on a Unitree B1 quadruped + Z1 arm platform. The policy receives four types of commands: end-effector position $p_{ee}^{cmd}$ (spherical coordinates), end-effector force $F^{cmd}$ (Cartesian, $\pm 70\text{N}$), base velocity $v_{base}^{cmd}$, and a **binary mode flag** $C^f \in \{0,1\}$. When $C^f = 0$, the policy performs position tracking (navigating to a grasp point); when $C^f = 1$, it switches to force tracking (pushing, pulling, pressing).
+
+The key innovation in force training lies in not modeling realistic contact geometry in simulation. Instead, a spring-damper potential field $F_e = K_p^{ext}(\mathbf{x}_s - \mathbf{x}_g) + K_d^{ext}(\dot{\mathbf{x}}_s - \dot{\mathbf{x}}_g)$ applies virtual external forces at the end-effector, creating diverse force-interaction scenarios. The policy internally contains an MLP state estimator that predicts external forces, end-effector position, and base velocity from a 30-step observation history.
+
+The experimental results are landmark: force tracking error of 5–10 N, whole-body coordination expanding workspace volume by 59%, and a maximum pulling force of 90 N (far exceeding the arm's rated payload of 36 N). By setting the end-effector force command to zero, the policy exhibits a gravity-compensated compliant mode — an operator can drag the robot arm as if swinging a physical spring.
+
+However, the limitation is equally clear: the user must **explicitly switch** between position mode and force mode. This means the policy cannot simultaneously track motion direction and regulate normal force when wiping a whiteboard — which is precisely the classical requirement of hybrid force-position control.
+
+### 2.2 Zhi2025 — Unification: One Equation, Four Modes
+
+![Zhi2025 Fig.1](/img/image_blog/fp/zhi2025-fig1-unified-policy.jpg)
+*Figure: Zhi et al.'s unified force-position policy. Top: force-position control behaviors (position tracking, force exertion, compliant interaction); Middle: force-aware imitation learning; Bottom: validation on quadruped and humanoid robots. [Zhi2025]*
+
+Zhi et al. [Zhi2025], at CoRL 2025, fundamentally resolved the mode-switching problem. Their core insight: all control modes — position control, force control, impedance control, hybrid force-position control — can be derived from a single impedance control framework.
+
+Given a position command $\mathbf{x}^{cmd}$ and force command $F^{cmd}$, under external disturbance $F^{ext}$ and passive reaction force $F^{react}$, the end-effector target position is:
+
+$$
+\mathbf{x}^{target} = \mathbf{x}^{cmd} + \frac{\mathbf{F}^{ext} + (\mathbf{F}^{cmd} - \mathbf{F}^{react})}{K}
+$$
+
+This compact formula unifies four fundamental behaviors:
+
+- **Position control**: $F^{ext}=0, F^{cmd}=0 \implies \mathbf{x}^{target} = \mathbf{x}^{cmd}$ (directly track the commanded position)
+- **Force control**: $F^{cmd}$ applied to the environment, $F^{react}$ gradually increases until balancing $F^{cmd}$, with $\mathbf{x}^{target} \to \mathbf{x}^{cmd}$
+- **Impedance control**: under external force $F^{ext}$ only, the end-effector yields compliantly with stiffness $K$
+- **Hybrid force-position control**: track position along the motion tangent while applying force command $F_{\perp}^{cmd}$ along the normal
+
+The formula is likewise generalized to base velocity control: $\mathbf{v}_{base}^{target} = \mathbf{v}_{base}^{cmd} + \frac{\mathbf{F}_{base}^{ext} + (\mathbf{F}_{base}^{cmd} - \mathbf{F}_{base}^{react})}{D}$. On the humanoid robot, when external forces cancel the velocity command, the robot stops walking and maintains balance through body leaning.
+
+Zhi et al.'s policy was validated on both the Unitree B2-Z1 legged manipulator and the Unitree G1 humanoid — the first cross-embodiment deployment in this direction. More critically, they demonstrated the value of force information for imitation learning: using the policy's built-in force estimator to collect force-aware demonstration data, they trained a Diffusion Policy that improved average success rates by 39.5% across four tasks — whiteboard wiping (0.22→0.58), cabinet opening/closing (0.36→0.70), drawer occlusion (0.30→0.72), and another drawer variant (0.30→0.76). In the visually occluded drawer task, the pure vision baseline achieved only 0.30 success, while adding force estimation raised it to 0.76 — compelling evidence for the irreplaceability of force information in vision-degraded scenarios.
+
+### 2.3 FACET2025 — Continuity: Compliance Becomes a "Knob"
+
+FACET [Xu2025] pushes the abstraction one step further: the control interface is no longer force/position commands, but the impedance parameters themselves — $(x_{des}, K, D)$. The policy is trained to imitate the dynamic behavior of a virtual mass-spring-damper system, $F_{ext} = K(x - x_{des}) + D(\dot{x} - \dot{x}_{des})$. By adjusting stiffness $K$ and damping $D$, a single policy covers the entire spectrum from "string-pulling" compliance (guidance for teaching) to "10 kg payload" stiffness.
+
+The key technical contribution is mixed-timescale reference target integration:
+
+$$
+x_{ref}(t) = x_{des} + \int_0^t \frac{1}{D}(F_{ext} - K(x - x_{des}))dt
+$$
+
+By blending open-loop (setpoint only), closed-loop (full impedance), and intermediate integration scales, FACET finds a balance between compliance and tracking stability. Experimental validation spans three embodiments (Unitree Go2 quadruped, G1 humanoid, B1+Z1 arm), achieving 80% collision impulse reduction in compliant mode and withstanding 200 Ns external impulses without instability.
+
+### 2.4 The Logic of the Three Leaps
+
+Reviewing the 18-month evolution: the control interface went from "two buttons" → "one equation" → "one knob." Each abstraction reduced dimensionality while increasing functional expressiveness. The driving force behind this evolution is the **universality of the impedance control formula** — the same $F = K\Delta x$ serves as the reward target in Portela, the command transformation rule in Zhi, and the reference dynamics the policy must imitate in FACET. The impedance equation is the *lingua franca* of the field.
+
+---
+
+## 3. How to "Sense" Force Without Force Sensors?
+
+The prerequisite for hybrid force-position control is access to force information. Since force sensors are not relied upon, the quality of force estimation becomes the precision ceiling for the entire system. Existing methods can be categorized into four technical approaches.
+
+### 3.1 Approach 1: MLP State Estimator (Portela → Zhi → FACET)
+
+This is the mainstream approach in learned force control. Within the RL training loop, the policy includes an MLP state estimator that predicts external forces $\hat{F}_{ext}$ from the observation history $o_{t-H:t}$, using ground-truth external forces from simulation as supervision (MSE loss). The estimator is trained jointly with the Actor-Critic.
+
+The advantage of this approach is its simplicity: it integrates seamlessly with RL training, requiring no additional network design or physics knowledge. Zhi et al. [Zhi2025]'s estimator also jointly predicts end-effector position and base velocity, achieving "end-effector position estimation in world coordinates," enabling the policy to naturally trigger whole-body coordination near workspace boundaries.
+
+However, pure MLP estimation has a precision ceiling. Both Portela and Zhi report 5–10 N estimation errors, and the Sim-to-Real gap is significant — force estimation on real hardware shows particularly pronounced deviations along the Y-axis. One contributing factor is the lack of physics consistency constraints in MLPs: what they learn may be statistical correlations of "joint angle patterns → force" rather than causal dynamic relationships, limiting out-of-distribution generalization.
+
+### 3.2 Approach 2: Physics-Informed Constraints (QuietWalk)
+
+![QuietWalk Fig.3](/img/image_blog/fp/quietwalk2026-fig3-pinn-structure.jpg)
+*Figure: QuietWalk's PINN architecture. DynamicsKAN learns $M(q)$, PotentialKAN learns $V(q)$, Sequence-Net learns $\tau_{eff}$. GRF is estimated through inverse dynamics constraints and damped least-squares inversion. [Hu2026]*
+
+QuietWalk [Hu2026] represents the opposite pole of force estimation: embedding inverse dynamics consistency into the loss function via Physics-Informed Neural Networks (PINNs), fundamentally altering estimation reliability.
+
+The core design of its GRF predictor is as follows. The input is a proprioceptive history $[q; \dot{q}; \ddot{q}] \in \mathbb{R}^{3n}$ ($n=29$, 6 frames at 50 Hz), and the output is bilateral normal ground reaction forces $f_z = [f_z^{(L)}, f_z^{(R)}]^T$. The network architecture avoids pure black-box fitting: DynamicsKAN learns the inertia matrix $M(q)$ (guaranteeing symmetry and positive definiteness through factorization), PotentialKAN learns the scalar potential energy $V(q)$ with $G(q) = \nabla_q V(q)$, and Sequence-Net learns the effective generalized actuation force $\tau_{eff}$. From these structured outputs, contact forces are solved via damped least-squares:
+
+$$
+\tau_c = M(q)\ddot{q} + C(q,\dot{q})\dot{q} + G(q) - \tau_{eff},\quad f_{raw} = (J_n J_n^T + \lambda^2 I)^{-1} J_n \tau_c
+$$
+
+The training loss jointly optimizes four terms:
+
+$$
+\mathcal{L} = \lambda_{grf}\mathcal{L}_{grf} + \lambda_{dyn}\mathcal{L}_{dyn} + \lambda_{swing}\mathcal{L}_{swing} + \lambda_{smooth}\mathcal{L}_{smooth}
+$$
+
+where $\mathcal{L}_{dyn} = \|\tau_c - J_n^\top f_z^{pred}\|^2$ is the critical inverse dynamics residual. **The ablation results are compelling**: removing $\mathcal{L}_{dyn}$ (i.e., degenerating to pure supervised learning) causes RMSE to surge from 14.49/14.00 N to 106.29/79.44 N (6–7× degradation), and $R^2$ to plummet from 0.9887/0.9899 to 0.3899/0.6747. Removing $\mathcal{L}_{grf}$ (retaining only dynamics constraints) causes force magnitude calibration to drift, though temporal waveforms still match ground truth well.
+
+These results establish an important principle: **data-driven methods can capture force patterns, but only physics constraints can guarantee force accuracy**. Both are indispensable.
+
+### 3.3 Approach 3: Analytical Model + Complementary Filtering (SEIKO)
+
+SEIKO [Rouxel2024] represents the model-driven approach. Its core idea: real joint position control is not perfectly rigid — structural compliance and the internal impedance of PD control introduce modelable flexibility. By explicitly modeling each joint as a spring $\tau^{flex} = K(\theta^{cmd} - \theta^{flex})$, the relationship between joint position commands and contact forces becomes a deterministic linear mapping. Combined with complementary filtering of force sensor readings $\tilde{\lambda}^{read}(t+\Delta t) = \alpha(\tilde{\lambda}^{read}(t) + \Delta\lambda^{flex}) + (1-\alpha)\lambda^{read}$, SEIKO achieves multi-contact force tracking at 500 Hz (QP solve time of only 0.40 ms) on the Talos humanoid robot.
+
+The method's strengths lie in its extremely high computational efficiency, clear physical semantics, and robustness (insensitive to model errors, since the QP relies only on approximate derivative directions). The limitation is that the quasi-static assumption restricts its applicability to dynamic motions.
+
+### 3.4 Approach 4: Dynamics-Structured Networks (ABD-NET)
+
+![ABD-NET Fig.2](/img/image_blog/fp/abdnet2026-fig2-architecture.jpg)
+*Figure: Architecture schematic of ABD-NET on a quadruped robot. (a) Per-link observation encoding; (b) Dynamics message passing (leaf-to-root, mimicking ABA inertial aggregation); (c) Action decoding. [Shin2026]*
+
+ABD-NET [Shin2026] offers a fundamentally new perspective at the network architecture level: rather than explicitly estimating forces, it makes the policy network's structure itself reflect the computational graph of forward dynamics. Concretely, it adopts the leaf-to-root inertial propagation pattern of the Articulated Body Algorithm (ABA): each link $i$ aggregates contributions $\mathbf{v}_j^a$ from child links to form its own link representation $\mathbf{v}_i = \text{softplus}(\mathbf{z}_i + \mathbf{B}_i) + \sum_{j\in CH(i)} \mathbf{v}_j^a$, with actions decoded from parent link representations. This design does not explicitly estimate forces, but makes the network inherently understand "how torques propagate along kinematic chains" — retaining 85% performance under dynamics shift (50% mass increase), compared to 60% for a Transformer baseline.
+
+### 3.5 The Precision Spectrum of the Four Approaches
+
+| Method | Force Estimation Accuracy | Physics Consistency | Computational Cost | Suitable Scenarios |
+|------|----------|----------|---------|---------|
+| MLP State Estimation | 5–10 N | None | Low (inference embedded in RL) | Coarse manipulation |
+| PINN + Inverse Dynamics | $R^2$=0.99 | Strong (dynamics residual constraint) | Medium (offline training + frozen inference) | Precision force control, safety-critical |
+| Joint Flexibility + QP | Model-dependent | Strong (explicit physics model) | Very low (0.4 ms/QP) | Quasi-static multi-contact |
+| Dynamics-Structured GNN | No direct force estimation | Moderate (soft regularization) | Medium (GNN inference) | Policy learning efficiency |
+
+No work to date combines the strengths of all four approaches — for example, using a PINN-grade force estimator to provide reward signals for an RL policy (which QuietWalk already does), while simultaneously endowing the policy network with ABD-NET-style dynamics structure (a fusion that is entirely feasible).
+
+---
+
+## 4. Application I — Compliant Interaction: From Rigid Tracking to Controllable Compliance
+
+Force estimation is the infrastructure that enables compliant control. In 2025, two sharply contrasting technical approaches emerged in this direction.
+
+### 4.1 SoftMimic — Learning Compliance from Examples
+
+![SoftMimic Fig.2](/img/image_blog/fp/softmimic2025-fig2-cma-framework.jpg)
+*Figure: SoftMimic's compliant whole-body control framework. Left: offline IK solver generates an augmented compliant dataset $D_{aug}$ from original reference motions with external force/stiffness parameters; Right: RL policy observes the original reference but is rewarded for matching the augmented compliant target. [Margolis2025]*
+
+Margolis et al. [Margolis2025]'s SoftMimic addresses a specific problem: RL-based humanoid motion tracking policies are inherently "stiff" — any deviation from the reference motion is treated by the reward function as an error to be forcefully corrected, causing the robot to exert uncontrolled large forces during unexpected contacts.
+
+SoftMimic's approach has two steps. First, **Compliant Motion Augmentation (CMA)**: an augmented dataset $D_{aug}$ is generated offline using a differential IK solver. For each motion clip, external force events are sampled with velocity-weighted probability, and whole-body poses satisfying compliant end-effector behavior ($\mathbf{p}_{i,des} = \mathbf{p}_{i,ref} + \frac{1}{K_{cmd}^t}\mathbf{F}_i$) are solved while maintaining foot placement, CoM stability, and motion style. Infeasible force commands are filtered out. Second, **RL training**: the policy observes the original reference motion $q_{ref}$, but is rewarded for matching the augmented compliant target $q_{aug}$ — this forces the policy to infer external forces from proprioception and select appropriate compliance strategies.
+
+The key insight of this design: **the degree of compliance is determined by high-level incentives (the reward function), not by low-level PD gains**. Even with fixed moderate PD gains, the policy can modulate force output by intentionally creating position errors. SoftMimic achieves a stiffness range of 40–1000 N/m on the Unitree G1, demonstrating controllable compliance in standing, walking, object retrieval, pouring, and dancing. Using the same 20 cm box-grasping motion as a reference, the policy successfully generalizes to boxes of varying widths while maintaining consistently gentle squeezing forces.
+
+### 4.2 CHIP — Hindsight: One-Line Modification, No Augmentation Needed
+
+![CHIP Fig.3](/img/image_blog/fp/chip2025-fig3-comparison.jpg)
+*Figure: Comparison of three compliant tracking policy training schemes. (a) CHIP — modifies sparse tracking targets in input space (hindsight perturbation), reward computed against original reference; (b) GentleHumanoid — modifies keypoint targets in reward computation; (c) SoftMimic — edits the full kinematic reference trajectory to account for end-effector disturbances. [Chen2025]*
+
+CHIP [Chen2025] (NVIDIA) elegantly reduces SoftMimic's complexity by a large margin. Its core insight comes from re-examining the training process:
+
+- SoftMimic's approach: modify the reference motion $q_{ref}$ (dense, must preserve feasibility) → used for reward computation
+- CHIP's approach: **modify the tracking target** $g$ (sparse, no feasibility constraint) → used only as policy input
+
+Specifically, random perturbation forces $f_i$ are applied at end-effectors during training, and tracking targets are modified as $g_{hind-ptb} = g - f/k$. The policy perceives targets that have been "counter-offset" by the perturbation, but the reward is still computed against the original reference. The behavior the policy learns is: "If I see targets offset, it means forces are acting; I should yield compliantly so that my motion matches the original reference for reward." At deployment, no perturbations are applied — the policy receives a compliance coefficient $1/k$ and proprioception, autonomously inferring external forces and producing compliant motion.
+
+The primary strength of this method is **scalability**: no offline IK solver, no augmented data generation per motion clip, no modification of the reward function. It integrates as a plug-and-play module into any keypoint-based motion tracking framework. CHIP maintains compliant control quality comparable to SoftMimic on tasks including wiping, door opening, box carrying, cart pushing, and writing, while additionally supporting multi-robot cooperative grasping (global 3-point tracking + compliant grasp planning).
+
+### 4.3 Lessons from Two Paradigms
+
+SoftMimic and CHIP represent two philosophies of data-driven compliant control: **offline meticulous preparation** vs. **online intelligent perturbation**. The former trades computation for precision; the latter trades design for efficiency. From a practical perspective, CHIP's scalability advantage makes it more likely to become the default approach for training compliant humanoid policies on large-scale motion datasets.
+
+---
+
+## 5. Application II — Quiet Locomotion: Force-Aware Low-Noise Motion
+
+Foot-ground impact is the dominant noise source when humanoid and quadruped robots are deployed indoors. QuietWalk [Hu2026] and MUTE [Cao2025] address this problem at different levels of precision, and their comparison clearly illustrates the upgrade path from kinematic proxies to direct dynamics modeling.
+
+### 5.1 MUTE — A Kinematic Proxy Approach
+
+MUTE [Cao2025] introduces a "quietness factor" $\beta \in [0,1]$ on the Unitree Go1 quadruped, penalizing the squared foot contact velocity: $r_{quiet} = -\beta \cdot \|v_{foot}^{contact}\|^2$. Combined with an LSTM gait-cycle optimization network, MUTE achieves approximately 8 dBA noise reduction on tile floor (MNL 64.80 dBA vs. DreamWaQ 72.58 dBA).
+
+However, penalizing foot velocity is an **indirect proxy**: it assumes that low contact velocity necessarily implies low impact force. This assumption holds in some cases but is imprecise — a fast light tap and a slow heavy stomp can produce entirely different forces and noise levels, and a velocity proxy cannot distinguish between them.
+
+### 5.2 QuietWalk — A Physics-Informed Direct Approach
+
+![QuietWalk Fig.1](/img/image_blog/fp/quietwalk2026-fig1-footwear.jpg)
+*Figure: QuietWalk's cross-footwear validation in simulation and on a real Unitree G1 humanoid: barefoot, skate shoes, athletic shoes, and high heels. [Hu2026]*
+
+QuietWalk [Hu2026] replaces the velocity proxy with its PINN GRF predictor. Specifically, the frozen GRF predictor serves as a "physics reward critic" inside the RL training loop, directly penalizing predicted impact forces:
+
+$$
+r_{impact} = -\alpha((f_z^{(L)})^2 + (f_z^{(R)})^2)
+$$
+
+Walking at 1.2 m/s on the Unitree G1 humanoid (barefoot, averaged across four surfaces), QuietWalk achieves a mean noise level (MNL) reduction of 7.17 dB (89.47→82.30 dBA) and a peak noise level (PNL) reduction of 4.98 dB. The noise reduction is surface-dependent — greater improvement on concrete and carpet, smaller on wood and yoga mat (the latter having inherently higher damping).
+
+A more important finding comes from the cross-footwear experiments. QuietWalk systematically tested barefoot, skate shoes, athletic shoes, and high heels on four surfaces. Results show: high-cushioning/high-damping footwear (skate shoes, athletic shoes) tends to reduce noise, while high heels, due to high contact stiffness and short contact duration, significantly increase noise — the noise difference between the worst combination (high heels × wood floor) and the best combination (athletic shoes × yoga mat) approaches **20 dB**. This order-of-magnitude difference indicates that footwear-surface contact dynamics is a critical variable for quiet locomotion, and current force control policies still face challenges under high-stiffness/low-damping contact conditions.
+
+### 5.3 From Proxies to Direct Modeling
+
+The evolution from MUTE (foot velocity penalty) to QuietWalk (direct GRF penalty) is a paradigm shift with broad significance for hybrid force-position control: **kinematic proxies can only indirectly approximate force effects, whereas physics-informed force estimation can directly optimize force itself**. QuietWalk's ablation experiments powerfully support this view — once inverse dynamics constraints are removed, GRF prediction $R^2$ drops from 0.99 to 0.39, meaning a data-driven model deprived of physics constraints produces unreliable force signals, which in turn contaminate RL rewards and cause training instability.
+
+---
+
+## 6. Frontiers — Force Adaptation and Extreme Conditions
+
+### 6.1 Whole-Body Control Under Extreme Force Disturbances
+
+![HAFO Fig.1](/img/image_blog/fp/hafo2025-fig1-overview.jpg)
+*Figure: HAFO dual-agent force-adaptive framework. (a) Policy training — dual-agent RL with decoupled upper and lower body, introducing diverse explicit dynamics disturbances; (b) Policy deployment — teleoperation-based humanoid control system. [Dong2025]*
+
+Most current learned force control methods are trained and evaluated under mild force disturbances (<70 N, quasi-static). HAFO [Dong2025] pushes the boundary of force adaptation to extreme conditions.
+
+HAFO employs a dual-agent architecture: the lower-level policy handles robust locomotion (velocity-command driven), while the upper-level policy handles precise upper-body manipulation (reference trajectory tracking). Both share the state space to maintain coordination. The key technical innovation is using a **virtual spring-damper system** to explicitly model external pulling forces:
+
+$$
+m\ddot{x} = K_p(x_{des} - x) + K_d(\dot{x}_{des} - \dot{x}) + f_{ext}
+$$
+
+By gradually adjusting the desired pelvis position $x_{des}^{pelvis}$, the system precisely regulates cable tension. A constrained residual action space ($\theta_t^{target} = \theta_t^{ref} + a_t^u$, $|a_t^u| \le \Delta$) prevents adversarial training collapse of the dual agents.
+
+Experimental results demonstrate the framework's robustness: (1) maintaining upper-body motion tracking error of 0.41 rad vs. 0.74 rad baseline under 30 N external force per hand; (2) rapid balance recovery under lateral 250 N pushes (0.2 s impulse); (3) **first-ever stable control of a humanoid robot in a cable-suspended state** — the policy autonomously transitions between ground locomotion and suspended states without an explicit state machine. This capability has pioneering significance for deploying humanoid robots in hazardous environments such as high-altitude operations.
+
+FALCON [Zhang2025] advances a similar goal in the mobile manipulation direction: a single policy maintains walking stability while exerting 60 N end-effector forces. Force feedback is critical for balance maintenance — ablation experiments show that without the force estimation module, the robot topples under large-force contact.
+
+### 6.2 The Full Spectrum: Model-Based to Learning-Based Methods
+
+Arranging all methods in this survey along the "model-driven vs. data-driven" axis reveals a complete spectrum from pure model-based to pure learning-based:
+
+- **Pure model-based**: SEIKO (QP, 500 Hz, quasi-static) → adaptive force-control MPC (L1 + NMPC, 200 Hz) → whole-body inverse dynamics MPC (torque-level optimization, 80 Hz, Fatrop solver [Molnar2025])
+- **Hybrid**: Opt2Skill (trajectory optimization generates references + IL distillation to real-time policy [Liu2024])
+- **Pure learning-based**: Portela (binary switching) → Zhi (unified equation) → FACET (impedance reference) → SoftMimic (IK-augmented learning) → CHIP (online perturbation, plug-and-play)
+
+A critical observation: **no successful "model prediction + learned residual" hybrid scheme currently exists** for force control. That is, no one has combined model predictive control (providing constraint satisfaction and long-horizon planning) with learned residual policies (handling model uncertainty and unstructured environments) for hybrid force-position control. Given the respective limitations of the two endpoints — model-based methods constrained by quasi-static assumptions and known contact sequences, learning-based methods limited by ~5–10 N force estimation accuracy — this gap represents a high-value research opportunity.
+
+---
+
+## 7. Challenges and Outlook
+
+Synthesizing the collective findings of the 15 papers surveyed above, the following challenges constitute the research frontier for the coming 2–3 years.
+
+### Identified Research Gaps
+
+1. **Multi-point force coordination**: All current methods handle single-point force interaction. Scenarios requiring simultaneous body support and arm door-pushing — multi-point force estimation + whole-body force distribution optimization — have no effective solution yet. Zhi et al. [Zhi2025] and SEIKO [Rouxel2024] both list this as an explicit future work direction.
+
+2. **Full 3D force/torque modeling**: QuietWalk models only the normal GRF component. Most RL methods track only Cartesian 3D forces. Tangential friction forces and torques — critical for tasks like door opening and screw turning — have yet to be integrated into learned force control frameworks.
+
+3. **Unified evaluation benchmark**: Each paper defines its own tasks and metrics (wiping success rate, force error N, noise reduction dBA). The field urgently needs a standardized force-position control benchmark — analogous to the role ImageNet played for computer vision.
+
+4. **Safety guarantees**: FACET/SoftMimic/CHIP's compliance modulation is empirical. Robots may still exert dangerous forces when policy estimation fails. Formal force bounds and passivity guarantees — especially in physical human-robot interaction scenarios — are prerequisites for deployment.
+
+5. **High-frequency force control**: 50 Hz control loops filter out impact transients above 100 Hz. Applications requiring high-frequency force modulation, such as precision assembly and polishing, are currently infeasible.
+
+6. **Force-aware long-horizon planning**: All current methods are reactive — estimate force → immediately compensate. No work integrates force estimation into long-horizon model predictive control. Molnar et al.'s [Molnar2025] inverse dynamics MPC provides the closest foundation for this fusion, but its end-effector force constraints are currently open-loop commands rather than estimated feedback.
+
+### The Most Exciting Fusion Direction
+
+We believe the most promising direction for the next 2–3 years is the **deep integration of physics-informed force estimation with learned whole-body control**. Specifically:
+
+- **Force estimation layer**: adopt QuietWalk-style PINNs or ABD-NET-style dynamics-structured networks, providing force estimates at $R^2 \approx 0.99$ precision
+- **Control layer**: adopt Zhi/FACET/CHIP-style unified impedance frameworks, converting force estimates into continuous compliance modulation and whole-body coordination
+- **Planning layer**: integrate the above closed-loop force estimation into inverse dynamics MPC frameworks, enabling force-aware long-horizon predictive control
+
+The integration of these three layers will enable humanoid robots to perform contact-intensive tasks safely, precisely, and autonomously in unstructured human environments — from wiping desks to assisting with carrying — thereby truly entering human workspaces and living spaces.
+
+---
+
+## References
+
+- [Raibert1981] Raibert, M.H. & Craig, J.J. (1981). Hybrid Position/Force Control of Manipulators. *ASME Journal of Dynamic Systems, Measurement, and Control*.
+- [Hogan1984] Hogan, N. (1984). Impedance Control: An Approach to Manipulation. *American Control Conference*.
+- [Kajita2010] Kajita, S. et al. (2010). Biped Walking Stabilization Based on Linear Inverted Pendulum Tracking. *IEEE/RSJ IROS*.
+- [Murooka2022] Murooka, M., Morisawa, M., & Kanehiro, F. (2022). Centroidal Trajectory Generation and Stabilization Based on Preview Control for Humanoid Multi-Contact Motion. *IEEE RA-L*.
+- [Portela2024] Portela, T., Margolis, G.B., Ji, Y., & Agrawal, P. (2024). Learning Force Control for Legged Manipulation. *CoRL 2024*. arXiv:2405.01402.
+- [Zhi2025] Zhi, P., Li, P., Yin, J., Jia, B., & Huang, S. (2025). Learning a Unified Policy for Position and Force Control in Legged Loco-Manipulation. *CoRL 2025*. arXiv:2505.20829.
+- [Xu2025] Xu, B., Weng, H., Lu, Q., Gao, Y., & Xu, H. (2025). FACET: Force-Adaptive Control via Impedance Reference Tracking for Legged Robots. arXiv:2505.06883.
+- [Rouxel2024] Rouxel, Q., Ivaldi, S., & Mouret, J.-B. (2024). Multi-Contact Whole-Body Force Control for Position-Controlled Robots. *IEEE RA-L*. arXiv:2312.16465.
+- [Hu2026] Hu, H., Feng, L., Chen, S., et al. (2026). QuietWalk: Physics-Informed RL for GRF-Aware Humanoid Locomotion Under Diverse Footwear. arXiv:2604.23702.
+- [Shin2026] Shin, S., Ren, K., Xiong, X., & Hanna, J.P. (2026). Articulated-Body Dynamics Network: Dynamics-Grounded Prior for Robot Learning. arXiv:2603.19078.
+- [Margolis2025] Margolis, G.B., Wang, M., Fey, N., & Agrawal, P. (2025). SoftMimic: Learning Compliant Whole-body Control from Examples. arXiv:2510.17792.
+- [Chen2025] Chen, S., Cao, Z., Luo, Z., et al. (2025). CHIP: Adaptive Compliance for Humanoid Control through Hindsight Perturbation. arXiv:2512.14689.
+- [Cao2025] Cao, Z., Nie, B., Zhang, Y., & Gao, Y. (2025). Minimizing Acoustic Noise: Enhancing Quiet Locomotion for Quadruped Robots in Indoor Applications. arXiv:2506.23114.
+- [Dong2025] Dong, C., Xu, H., Feng, W., et al. (2025). HAFO: A Force-Adaptive Control Framework for Humanoid Robots in Intense Interaction Environments. arXiv:2511.20275.
+- [Zhang2025] Zhang, Y., Yuan, Y., Gurunath, P., et al. (2025). FALCON: Learning Force-Adaptive Humanoid Loco-Manipulation. arXiv:2505.06776.
+- [Molnar2025] Molnar, L., Cheng, J., Fadini, G., et al. (2025). Whole-Body Inverse Dynamics MPC for Legged Loco-Manipulation. arXiv:2511.19709.
+- [Liu2024] Liu, F., Gu, Z., Cai, Y., et al. (2024). Opt2Skill: Imitating Dynamically-feasible Whole-Body Trajectories for Versatile Humanoid Loco-Manipulation. arXiv:2409.20514.
+- [Sombolestan2023] Sombolestan, M. & Nguyen, Q. (2023). Adaptive Force-Based Control of Dynamic Legged Locomotion over Uneven Terrain. *IEEE/RSJ IROS*. arXiv:2307.04030.
+- [Murooka2025] Murooka, M., Fukumitsu, K., Hamze, M., et al. (2025). Whole-body Multi-contact Motion Control for Humanoid Robots Based on Distributed Tactile Sensors. arXiv:2505.19580.
+
+</div>
