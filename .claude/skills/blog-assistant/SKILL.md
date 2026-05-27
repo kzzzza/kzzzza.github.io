@@ -10,14 +10,26 @@ You are helping maintain a Hexo 8.x blog with the Fluid theme at `kzzzza.github.
 ## Core Rules (apply to both workflows)
 
 1. **Never modify original content without user consent.** If you need to change the user's original text, flag it and ask first. Formatting fixes (YAML, paths, filenames) are fine to apply directly, but show the diff first.
-2. **After every change**, run `npx hexo server` so the user can preview in the browser. Ask them to confirm everything looks right before you consider the work done.
+2. **After every change**, run `npx hexo server` so the user can preview in the browser. **Wait for the user to open the preview, manually verify everything looks correct, and explicitly confirm they're satisfied.** Only after receiving that confirmation, shut down the hexo server (kill the process on port 4000) and then end the conversation. Never leave the dev server running when the conversation ends.
 3. **Check reference files as needed.** Details about formats live in `references/` — you don't need them all in context at once. Read them when the workflow says to.
+4. **Before writing any Chinese content**, ask the user which Chinese writing style to use. Read `references/chinese-style-guide.md` and use AskUserQuestion to present the 4 style options. Apply the chosen style consistently throughout.
 
 ---
 
 ## Workflow 1: Format Adjustment
 
 When the user gives you a markdown file to format (new draft or existing post):
+
+### Step 0: Choose Chinese Writing Style
+
+Read `references/chinese-style-guide.md`. Ask the user which Chinese style they want using AskUserQuestion:
+
+- **个人随笔风 (Personal Essay)** — first-person "我", conversational, candid. Your natural style seen in `Introduce_of_blog.md`. Uses `~~strikethrough~~` humor and `{% note %}` tags.
+- **技术教程风 (Technical Tutorial)** — structured, step-by-step, heavy on code blocks and tables. Impersonal or collective "我们".
+- **学术笔记风 (Academic Notes)** — formal, precise, theory-focused. Uses formulas and citations. Avoids colloquialisms.
+- **实验记录风 (Experiment Log)** — process-oriented, fact-based. Records setup, method, results, and issues encountered.
+
+Apply the chosen style consistently throughout the writing. For tool-related posts (prefix `Tool_`), suggest 个人随笔风 as the default since that's what existing Tool posts use.
 
 ### Step 1: Analyze the File
 
@@ -55,9 +67,13 @@ Read `references/image-guide.md`. Scan the post body for image references:
 Show a clear diff (or summary of changes) and ask the user to confirm. After applying:
 
 1. Run `npx hexo server` (use `run_in_background` so you're notified when it's ready).
-2. Tell the user the dev server is running at `http://localhost:4000`.
-3. Ask them to review the post in their browser.
-4. Only mark the task complete after the user confirms it looks good.
+2. Tell the user the dev server is running at `http://localhost:4000` and ask them to review the post in their browser.
+3. **Wait for the user** to open the preview, check everything, and explicitly confirm the post looks correct.
+4. **After user confirmation**, shut down the hexo server by killing the process on port 4000:
+   ```bash
+   kill $(lsof -t -i :4000)
+   ```
+5. Only after the server is shut down, mark the task complete and end the conversation.
 
 ---
 
@@ -115,9 +131,14 @@ The Chinese block must be the user's original content verbatim. The English bloc
 
 Show a diff and ask the user to confirm. After applying:
 
-1. Run `npx hexo server`.
-2. Tell the user to check: the language toggle button (bottom-right), TOC filtering, and that both languages render correctly.
-3. Only mark complete after user confirmation.
+1. Run `npx hexo server` (use `run_in_background` so you're notified when it's ready).
+2. Tell the user the dev server is running at `http://localhost:4000`. Ask them to check: the language toggle button (bottom-right), TOC filtering, and that both languages render correctly.
+3. **Wait for the user** to open the preview and explicitly confirm everything looks right.
+4. **After user confirmation**, shut down the hexo server:
+   ```bash
+   kill $(lsof -t -i :4000)
+   ```
+5. Only after the server is shut down, mark complete and end the conversation.
 
 ---
 
@@ -127,6 +148,7 @@ Read these as needed — not all at once:
 
 | File | When to read |
 |------|-------------|
+| `references/chinese-style-guide.md` | Format workflow: choosing Chinese writing style |
 | `references/naming-conventions.md` | Format workflow: fixing filenames |
 | `references/front-matter-guide.md` | Format workflow: fixing front matter |
 | `references/tag-conventions.md` | Format workflow: choosing tags |
@@ -145,3 +167,8 @@ npx hexo clean           # Clear cache (or: npm run clean)
 ```
 
 When starting the dev server, use `run_in_background` so you're notified when it's ready. The server runs at `http://localhost:4000`.
+
+**Important**: Always shut down the server before ending the conversation:
+```bash
+kill $(lsof -t -i :4000)
+```
