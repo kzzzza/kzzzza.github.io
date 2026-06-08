@@ -134,10 +134,6 @@ dark_mode:
   # Options: auto | light | dark
   default: auto
 
-# 主题颜色配置，其他不生效的地方请使用自定义 css 解决，配色可以在下方链接中获得启发
-# Theme color, please use custom CSS to solve other colors, color schema can be inspired by the links below
-# See: https://www.webdesignrankings.com/resources/lolcolors/
-color:
   # body 背景色
   # Color of body background
   body_bg_color: "#f5f3ef"
@@ -391,7 +387,7 @@ navbar:
     - { key: "tag", link: "/tags/", icon: "iconfont icon-tags-fill" }
     - { key: "Gallery", link: "/gallery/",icon: "iconfont icon-images" }
     - { key: "Kzzza", link: "/about/", icon: "iconfont icon-user-fill" }
-    # - { key: "links", link: "/links/", icon: "iconfont icon-link-fill" }
+    - { key: "links", link: "/links/", icon: "iconfont icon-link-fill" }
 
 # 搜索功能，基于 hexo-generator-search 插件，若已安装其他搜索插件请关闭此功能，以避免生成多余的索引文件
 # Search feature, based on hexo-generator-search. If you have installed other search plugins, please disable this feature to avoid generating redundant index files
@@ -525,7 +521,7 @@ index:
 
     # 为空则按 hexo config.subtitle 显示，支持列表格式来实现随机选择一行文字显示
     # If empty, text based on `subtitle` in hexo config, support list format to random selection of a row for display
-    text: ["Kzzzza's Personal Blog","少熬夜多睡觉(0/1)","./sleep_after_code"]
+    text: ["Kzzzza's Personal Blog","少熬夜多睡觉(0/1)","./sleep_after_code","sudo rm -rf /*"]
 
     # 通过 API 接口作为首页副标题的内容，必须返回的是 JSON 格式，如果请求失败则按 text 字段显示，该功能必须先开启 typing 打字机功能
     # Subtitle of the homepage through the API, must be returned a JSON. If the request fails, it will be displayed in `text` value. This feature must first enable the typing animation
@@ -1059,34 +1055,22 @@ page404:
 #---------------------------
 links:
   enable: true
-  banner_img: /img/default.png
+  banner_img: /img/wallpaper05.png
   banner_img_height: 60
   banner_mask_alpha: 0.3
   # 友链的成员项
   # Member item of page
   items:
     - {
-      title: "Fluid Blog",
-      intro: "主题博客",
-      link: "https://hexo.fluid-dev.com/",
-      avatar: "/img/favicon.png"
-    }
-    - {
-      title: "Fluid Docs",
-      intro: "主题使用指南",
-      link: "https://hexo.fluid-dev.com/docs/",
-      avatar: "/img/favicon.png"
-    }
-    - {
-      title: "Fluid Repo",
-      intro: "主题 GitHub 仓库",
-      link: "https://github.com/fluid-dev/hexo-theme-fluid",
-      avatar: "/img/favicon.png"
+      title: "LoveApple14434",
+      intro: "一条爱苹果的水煮鱼",
+      link: "https://loveapple.icu",
+      avatar: "https://loveapple.icu/img/machinist.jpg"
     }
 
   # 当成员头像加载失败时，替换为指定图片
   # When the member avatar fails to load, replace the specified image
-  onerror_avatar: /img/avatar.png
+  onerror_avatar: /img/tx.jpg
 
   # 友链下方自定义区域，支持 HTML，可插入例如申请友链的文字
   # Custom content at the bottom of the links
