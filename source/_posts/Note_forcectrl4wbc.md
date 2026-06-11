@@ -7,7 +7,6 @@ date: 2026-5-12 19:00:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章
 archive: false                       # 只在首页隐藏
-sticky: 50                         # 文章优先级，数字越大在首页越靠前
 ---
 
 <div class="lang-content" data-lang="zh">
