@@ -1,8 +1,8 @@
 ---
 title: 使用 Hexo + Fluid 搭建个人博客并托管到 GitHub Pages
 tags: [Tool, Summary]
-index_img: 
-banner_img: 
+index_img: /img/wallpaper05.png
+banner_img: /img/wallpaper05.png
 date: 2026-03-21 00:52:00
 author: kzzzza
 ---

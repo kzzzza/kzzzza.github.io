@@ -1,8 +1,8 @@
 ---
 title: Mac 开发工具流配置记录
 tags: [Tool, Others, Summary]
-index_img: /img/wallpaper01.png
-banner_img: /img/wallpaper01.png
+index_img: /img/wallpaper05.png
+banner_img: /img/wallpaper05.png
 date: 2026-05-31 12:00:00
 author: kzzzza
 ---
