@@ -19,6 +19,16 @@ build does not.
 | `translated_at` | Date of the run. |
 | `reviewed` | **Set to `true` once you have proof-read the file.** The translator then never overwrites it, even when the source changes. |
 
+## Updating after editing a post
+
+Just `npm run translate`. Unchanged posts are skipped on their `source_hash`;
+within a changed post, only chunks whose text moved miss the cache. Run
+`npm run translate:status` first if you want to see what it will do.
+
+A file with `reviewed: true` is never overwritten — but if its source has
+changed since you reviewed it, `--status` reports it as **stale** so it cannot
+quietly drift out of date.
+
 ## Reviewing
 
 Machine translation is the draft; you are the editor. Fix a file in place, set

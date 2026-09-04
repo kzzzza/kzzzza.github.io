@@ -18,10 +18,15 @@
  *
  * Usage:
  *   cp .env.example .env && $EDITOR .env   # set DEEPSEEK_API_KEY
- *   node tools/translate.mjs --dry-run     # plan only, no API calls
+ *   node tools/translate.mjs --status      # what is translated / stale / frozen
+ *   node tools/translate.mjs --dry-run     # plan + cost estimate, no API calls
  *   node tools/translate.mjs               # translate what changed
  *   node tools/translate.mjs --force       # ignore the cache/hash
  *   node tools/translate.mjs --only rl     # filename substring filter
+ *
+ * Updating after editing a post is just `npm run translate`: unchanged posts
+ * are skipped by their `source_hash`, and within a changed post only the
+ * chunks whose text actually moved miss the cache and cost anything.
  */
 
 import fs from 'node:fs/promises';
@@ -33,7 +38,7 @@ import frontMatter from 'hexo-front-matter';
 
 import { protect, restore, verify } from './lib/protect.mjs';
 import { chunk } from './lib/chunk.mjs';
-import { DeepSeek, isPeak } from './lib/deepseek.mjs';
+import { DeepSeek, isPeak, priceOf } from './lib/deepseek.mjs';
 import { loadEnv } from './lib/env.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -56,7 +61,8 @@ const opt = (n, d) => {
   return i === -1 ? d : args[i + 1];
 };
 
-const DRY = flag('--dry-run');
+const DRY = flag('--dry-run') || flag('--status');
+const STATUS = flag('--status');
 const FORCE = flag('--force');
 const FORCE_REVIEWED = flag('--force-reviewed');
 const ONLY = opt('--only', null);
@@ -142,6 +148,22 @@ async function translateChunk(client, system, text, label) {
 
 /* ---------------------------------------------------------------- */
 
+/** Is this chunk already translated? Used by --status / --dry-run. */
+async function isCached(key) {
+  try {
+    await fs.access(path.join(CACHE, key + '.txt'));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Rough token count: one per CJK char, one per four other chars. */
+function estimateTokens(text) {
+  const cjk = (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
+  return cjk + Math.ceil((String(text).length - cjk) / 4);
+}
+
 async function cached(key, produce) {
   const file = path.join(CACHE, key + '.txt');
   try {
@@ -216,7 +238,8 @@ async function main() {
     `${DRY ? '' : `  ·  ${model}  ·  ${isPeak() ? 'PEAK' : 'off-peak'} pricing`}\n`
   );
 
-  let translated = 0, skipped = 0, failed = 0, chunkTotal = 0, chunkCached = 0;
+  let translated = 0, skipped = 0, failed = 0, chunkTotal = 0, chunkCached = 0, estCost = 0;
+  const reviewedStale = [];
 
   for (const name of names) {
     const srcPath = path.join(POSTS, name);
@@ -238,12 +261,22 @@ async function main() {
       existing = frontMatter.parse(await fs.readFile(outPath, 'utf8'));
     } catch { /* not translated yet */ }
 
+    const sourceMoved = existing ? existing.source_hash !== hash : true;
+
     if (existing && existing.reviewed === true && !FORCE_REVIEWED) {
-      console.log(`— ${name}  (reviewed — frozen; use --force-reviewed to override)`);
+      if (sourceMoved) {
+        // The important case: a proof-read translation whose source has since
+        // been edited. Freezing it is correct — silently letting it look
+        // current is not.
+        console.log(`⚠ ${name}  (reviewed, but THE SOURCE HAS CHANGED — translation is stale)`);
+        reviewedStale.push(name);
+      } else {
+        console.log(`— ${name}  (reviewed, up to date)`);
+      }
       skipped++;
       continue;
     }
-    if (existing && existing.source_hash === hash && !FORCE) {
+    if (existing && !sourceMoved && !FORCE) {
       console.log(`— ${name}  (unchanged)`);
       skipped++;
       continue;
@@ -251,9 +284,30 @@ async function main() {
 
     const { text: protectedBody, slots } = protect(body);
     const chunks = chunk(protectedBody, { maxChars: MAX_CHARS });
-    chunkTotal += chunks.length + 1; // +1 for the title
 
-    console.log(`▸ ${name}  ${body.length} chars → ${chunks.length} chunk(s), ${slots.length} protected span(s)`);
+    // Work out what will actually cost money: chunks already in the cache are
+    // free, so a one-paragraph edit is one request, not a whole document.
+    const titleKey = parsed.title ? sha(promptKey + '|title|' + parsed.title) : null;
+    const chunkKeys = chunks.map(c => sha(promptKey + '|' + c));
+    const allKeys = titleKey ? [titleKey, ...chunkKeys] : chunkKeys;
+    const cachedFlags = await Promise.all(allKeys.map(isCached));
+    const cachedNow = cachedFlags.filter(Boolean).length;
+    const todo = allKeys.length - cachedNow;
+
+    chunkTotal += todo;
+    if (DRY) {
+      const pending = chunks.filter((_, i) => !cachedFlags[titleKey ? i + 1 : i]);
+      const inTok = pending.reduce((n, c) => n + estimateTokens(system) + estimateTokens(c), 0);
+      const outTok = pending.reduce((n, c) => n + estimateTokens(c), 0);
+      estCost += priceOf(model, { prompt_tokens: inTok, completion_tokens: outTok });
+    }
+
+    const verdict = existing ? 'source changed' : 'not translated yet';
+    console.log(
+      `▸ ${name}  (${verdict})  ${body.length} chars → ` +
+      `${chunks.length} chunk(s)${titleKey ? ' + title' : ''}, ` +
+      `${cachedNow}/${allKeys.length} cached, ${todo} to translate`
+    );
 
     if (DRY) continue;
 
@@ -303,8 +357,26 @@ async function main() {
   }
 
   console.log('');
+  if (reviewedStale.length) {
+    console.log(
+      `${reviewedStale.length} reviewed translation(s) are stale: ${reviewedStale.join(', ')}`
+    );
+    console.log('  Re-review by hand, or re-translate with --force-reviewed (discards your edits).\n');
+  }
+
+  if (STATUS) {
+    console.log(
+      `${names.length - skipped} need work · ${skipped} up to date/frozen/hidden · ` +
+      `${reviewedStale.length} reviewed-but-stale`
+    );
+    return;
+  }
   if (DRY) {
-    console.log(`Would translate ${names.length - skipped} post(s) in ~${chunkTotal} request(s).`);
+    console.log(
+      `Would translate ${names.length - skipped} post(s) in ${chunkTotal} request(s) ` +
+      `(cached chunks are free).`
+    );
+    console.log(`Estimated cost ≈ $${estCost.toFixed(4)} at ${isPeak() ? 'peak' : 'off-peak'} rates.`);
     console.log('Re-run without --dry-run to execute.');
     return;
   }

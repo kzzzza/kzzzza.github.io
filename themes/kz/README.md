@@ -113,9 +113,27 @@ works. To generate them:
 ```sh
 cp .env.example .env                  # then fill in DEEPSEEK_API_KEY
 npm run translate:check               # placeholder round-trip tests, no API calls
-npm run translate:dry                 # plan only
+npm run translate:status              # what is translated / stale / frozen
+npm run translate:dry                 # plan + cost estimate, no API calls
 npm run translate                     # translate what changed
 ```
+
+### Keeping translations in sync
+
+`npm run translate` *is* the update command — there is no separate full/
+incremental mode. Editing one post and re-running touches only that post, and
+inside it only the paragraphs that actually moved:
+
+- **Post level.** Each translation records a `source_hash`. Posts whose source
+  is unchanged are skipped without a single API call.
+- **Chunk level.** Chunks are cached under `.cache/translate/`, keyed by their
+  own text. A one-paragraph edit re-translates one chunk; the rest are free.
+
+`--status` shows where every post stands, including the case worth watching:
+a translation you marked `reviewed: true` whose Chinese source has since been
+edited. Those stay frozen — your edits are never overwritten — but they are
+reported as **stale** rather than quietly passing as current. Re-review by
+hand, or re-translate with `--force-reviewed` (which discards your edits).
 
 `.env` is gitignored; `.env.example` is the committed template listing every
 variable the tooling reads. An already-exported shell variable or a CI secret
