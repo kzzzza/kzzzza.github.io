@@ -34,6 +34,9 @@
   flex-wrap wrap
 
 // ---- Body + optional TOC column ------------------------------
+// Three columns: equal gutters either side of the text, so the text
+// stays centred on the page and the TOC lives in the right gutter.
+// The head and the post nav use the same measure, so they line up.
 .post-body
   display grid
   grid-template-columns minmax(0, var(--measure))
@@ -43,23 +46,36 @@
   min-width 0
   max-width var(--measure)
 
-.post.has-toc .post-body
-  @media (min-width 1180px)
-    grid-template-columns 13rem minmax(0, var(--measure))
-    gap 4rem
+.post.has-toc
+  @media (min-width 1300px)
+    .wrap
+      max-width 80rem
+
+    .post-body
+      grid-template-columns minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr)
+      justify-content stretch
+
+    .content
+      grid-column 2
+
+    .toc
+      grid-column 3
 
 .toc
   display none
   font-family var(--font-mono)
   font-size 0.75rem
 
-  @media (min-width 1180px)
+  @media (min-width 1300px)
     display block
     position sticky
     top 2rem
     align-self start
+    width 15rem
+    padding-left 2.5rem
     max-height calc(100vh - 4rem)
     overflow-y auto
+    overscroll-behavior contain
     scrollbar-width none
 
     &::-webkit-scrollbar

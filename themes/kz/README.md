@@ -12,8 +12,10 @@ Four things make it what it is:
    from the same `<img>` the page already loads. Hover brings the ASCII
    back.
 3. **A Sa(x) scroll indicator.** The main lobe of a sinc curve tracks
-   scroll position; its amplitude tracks scroll velocity and rings down
-   when you stop. Draggable, so it is still a scrollbar.
+   scroll position; amplitude is `A(v) + A_0`, so the waveform is
+   legible at rest and opens up with scroll speed, ringing down when you
+   stop. No thumb — the main lobe is the indicator. Draggable, so it is
+   still a scrollbar.
 4. **`kz-sh`, a simulated shell.** Press `` ` `` or `Ctrl+K` anywhere.
    Real pipes, globs, tab completion and ghost suggestions over a
    build-time snapshot of the site's content.
@@ -53,10 +55,11 @@ See `_config.yml`; every key is commented. The ones worth knowing:
 | Key | What it does |
 | --- | --- |
 | `accent` | The single accent colour. Used sparingly by design. |
-| `font.measure` | Content column width. `36em` is tuned for CJK. |
+| `font.measure` | Content column width. `43.2em` is tuned for CJK. |
 | `ascii.cols` | ASCII avatar resolution. Fewer columns = larger, clearer glyphs. |
 | `ascii.charset` | Darkest → lightest. Try `█▓▒░ ` for a harder look. |
-| `scrollbar.lobe` | λ in the sinc. Smaller = tighter side lobes. |
+| `scrollbar.lobe` | λ in the sinc. Smaller = tighter side lobes (higher frequency). |
+| `scrollbar.rest_amplitude` | A_0 — how open the waveform is when nothing is scrolling. |
 | `scrollbar.ring_decay` | Closer to 1 = the curve rings longer after you stop. |
 | `terminal.enable` | The shell. `hint` shows the "press \`" line on the landing page. |
 | `post.words_per_minute` | Reading estimate; counts CJK characters as words. |
@@ -94,7 +97,7 @@ source/js/         ES modules; terminal.js is loaded on demand only
 
 - `prefers-reduced-motion` is honoured throughout: the entrance
   choreography resolves to its end state, the ASCII paint-in is skipped,
-  and the scroll indicator becomes a straight track.
+  and the scroll indicator keeps its resting waveform but stops ringing.
 - Without JavaScript the landing page shows the photo and every link
   works. Only the ASCII, the decode reveal, the indicator and the shell
   need JS.
@@ -104,7 +107,8 @@ source/js/         ES modules; terminal.js is loaded on demand only
 
 - Fonts are system stacks. Self-hosted, subsetted CJK webfonts are the
   single biggest remaining typography win — see `font.serif`.
-- The TOC is desktop-only (≥1180px); narrow viewports get no TOC.
+- The TOC is desktop-only (≥1300px, right-hand column); narrow
+  viewports get no TOC.
 - Mixed CJK/Latin spacing is not adjusted. `text-spacing-trim` or a
   build-time filter would tighten it.
 - `markdown-it-mathjax3` inlines its stylesheet once per formula, which

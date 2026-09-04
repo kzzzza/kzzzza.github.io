@@ -65,6 +65,11 @@
   &.is-active
     color var(--accent)
 
+// The language toggle (injected by source/js/lang-toggle.js on
+// bilingual posts) and the scheme toggle read as one pair.
+.header-inner .lang-toggle + .scheme-toggle
+  margin-left -0.9rem
+
 .scheme-toggle
   flex none
   width 1.6rem

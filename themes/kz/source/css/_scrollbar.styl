@@ -1,7 +1,8 @@
 // =============================================================
 // Sa(x) scroll indicator.
-// Main lobe centre = scroll position. Amplitude = scroll speed,
-// ringing down to rest when you stop.
+// Main lobe centre = scroll position. Amplitude = A(v) + A_0, so the
+// waveform is visible at rest and opens up with scroll speed. There is
+// no thumb: the main lobe *is* the position indicator.
 // =============================================================
 
 .sa-scrollbar
@@ -34,12 +35,6 @@
   overflow visible
 
 .sa-curve
-  vector-effect non-scaling-stroke
-
-.sa-thumb
-  color var(--accent)
-
-.sa-thumb-tick
   vector-effect non-scaling-stroke
 
 .sa-readout

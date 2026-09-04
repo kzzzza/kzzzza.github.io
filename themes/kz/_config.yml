@@ -33,7 +33,7 @@ font:
   # Monospace stack for UI, ASCII art, code and the terminal.
   mono: '"JetBrains Mono", "SF Mono", "Menlo", "DejaVu Sans Mono", monospace'
   # Content column width. `em` so it scales with font-size.
-  measure: '36em'
+  measure: '43.2em'
 
 # ---- Colour --------------------------------------------------
 # Only one accent is used site-wide. Keep it rare.
@@ -69,12 +69,12 @@ ascii:
 scrollbar:
   enable: true
   width: 48               # px, the fixed strip on the right edge
-  lobe: 62                # px, lambda — smaller means tighter side lobes
-  rest_amplitude: 3       # px, bulge at rest so the thumb stays visible
-  max_amplitude: 20       # px, clamp
+  lobe: 31                # px, lambda — smaller means tighter side lobes
+  rest_amplitude: 12      # px, A_0 — the waveform is legible even when static
+  max_amplitude: 30       # px, clamp on A(v) + A_0
   velocity_gain: 0.55     # how hard velocity opens the curve
   ring_decay: 0.92        # per-frame amplitude decay (closer to 1 = longer ring)
-  samples: 140            # path resolution
+  samples: 220            # path resolution (raised to match the tighter lobes)
   draggable: true
 
 # ---- Terminal easter egg -------------------------------------

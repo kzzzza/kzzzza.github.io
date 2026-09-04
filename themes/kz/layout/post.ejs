@@ -25,16 +25,16 @@
     </header>
 
     <div class="post-body">
+      <div class="content markdown-body" id="post-content">
+        <%- page.content %>
+      </div>
+
       <% if (hasToc) { %>
         <aside class="toc" aria-label="Table of contents">
           <p class="toc-title">contents</p>
           <div class="toc-body"><%- tocHtml %></div>
         </aside>
       <% } %>
-
-      <div class="content markdown-body" id="post-content">
-        <%- page.content %>
-      </div>
     </div>
 
     <nav class="post-nav" aria-label="Adjacent posts">

@@ -2,31 +2,31 @@
  * Sa(x) scroll indicator.
  *
  *   x(y) = baseX - A · sinc((y - yc) / λ)
+ *   A    = A(v) + A_0
  *
- * where yc (the main lobe centre) tracks scroll position and A
- * (amplitude) tracks scroll velocity, ringing down to a resting
- * bulge when you stop. Side lobes are the tail of the impulse.
+ * yc (the main lobe centre) tracks scroll position. A_0 is a constant
+ * resting amplitude, so the waveform stays legible when nothing is
+ * moving; A(v) is the velocity term, which rings down to zero after
+ * you stop. There is no separate thumb — the main lobe is the
+ * position indicator.
  *
  * The scroll listener only records target values; all DOM writes
  * happen inside one requestAnimationFrame loop, and the loop parks
  * itself when nothing is moving.
  */
 
-const TICK = 11; // px, half-length of the thumb tick
-
 export function mountSaScrollbar(root, reduceMotion) {
   const curve = root.querySelector('.sa-curve');
-  const thumb = root.querySelector('.sa-thumb-tick');
   const readout = root.querySelector('.sa-readout');
-  if (!curve || !thumb) return;
+  if (!curve) return;
 
   const cfg = {
-    lobe: num(root.dataset.lobe, 62),
-    rest: num(root.dataset.rest, 3),
-    max: num(root.dataset.max, 20),
+    lobe: num(root.dataset.lobe, 31),
+    rest: num(root.dataset.rest, 12),
+    max: num(root.dataset.max, 30),
     gain: num(root.dataset.gain, 0.55),
     decay: num(root.dataset.decay, 0.92),
-    samples: num(root.dataset.samples, 140),
+    samples: num(root.dataset.samples, 220),
     draggable: root.dataset.draggable === '1'
   };
 
@@ -78,12 +78,7 @@ export function mountSaScrollbar(root, reduceMotion) {
 
   function paint() {
     const yc = current * H;
-    const x = baseX - amp;
     curve.setAttribute('d', buildPath(yc, amp));
-    thumb.setAttribute('x1', (x - TICK).toFixed(2));
-    thumb.setAttribute('x2', (x + TICK).toFixed(2));
-    thumb.setAttribute('y1', yc.toFixed(2));
-    thumb.setAttribute('y2', yc.toFixed(2));
     if (readout) {
       readout.textContent = Math.round(current * 100) + '%';
       readout.style.top = yc.toFixed(1) + 'px';
@@ -188,11 +183,10 @@ export function mountSaScrollbar(root, reduceMotion) {
   }
 
   if (reduceMotion) {
-    // Straight track, no ringing.
-    cfg.rest = 0;
-    cfg.max = 0;
-    amp = 0;
-    ampTarget = 0;
+    // Keep the resting waveform; drop only the velocity ringing.
+    cfg.max = cfg.rest;
+    amp = cfg.rest;
+    ampTarget = cfg.rest;
   }
 
   target = current = scrollable ? Math.min(1, window.scrollY / scrollable) : 0;

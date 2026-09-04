@@ -1,24 +1,40 @@
-.lang-toggle-btn {
-  position: fixed;
-  right: 20px;
-  bottom: 80px;
-  z-index: 1000;
-  padding: 8px 16px;
-  border: none;
-  border-radius: 20px;
-  background: #2f4154;
-  color: #fff;
+/* Bilingual post toggle.
+   Styled from the theme's tokens so it reads as part of the header
+   chrome rather than something dropped on top of the page. */
+
+.lang-toggle {
+  flex: none;
+  height: 1.6rem;
+  min-width: 1.9rem;
+  padding: 0 0.4em;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
   cursor: pointer;
-  font-size: 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  transition: background 0.3s;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 
-.lang-toggle-btn:hover {
-  background: #1a6fa8;
+.lang-toggle:hover,
+.lang-toggle:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
-.lang-content[data-lang="en"] {
+/* Fallback for pages without the site header. */
+.lang-toggle.is-floating {
+  position: fixed;
+  right: calc(var(--sa-width, 48px) + 0.75rem);
+  bottom: 1.5rem;
+  z-index: 50;
+  height: 1.9rem;
+  background: var(--paper);
+}
+
+/* English is hidden until the script decides, so there is no flash. */
+.lang-content[data-lang='en'] {
   display: none;
 }
-
