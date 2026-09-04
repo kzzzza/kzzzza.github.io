@@ -239,18 +239,20 @@ html[data-scheme='dark'] .scheme-toggle-mark
       display none
 
 // ---- Taxonomy index (/tags/, /categories/) --------------------
+// Namespaced `tax-`, NOT `term-`: the terminal owns `term-*` and already
+// has a `.term-bar` (its title bar). The two collided the first time round.
 // A ranked bar chart rather than a row of identical chips: with the counts
 // drawn to scale the page has a shape you can read before you read a word
 // of it. --label sizes the name column (set per page, in ch, from the
 // longest name) so every bar starts on the same vertical; --w is the bar's
 // share of the busiest term.
-.term-index
+.tax-index
   list-style none
   margin 0
   padding 0
   border-top 1px solid var(--line)
 
-.term-row
+.tax-row
   display grid
   grid-template-columns var(--label, 8ch) minmax(2.5rem, 24rem) 3ch
   align-items center
@@ -261,24 +263,39 @@ html[data-scheme='dark'] .scheme-toggle-mark
   border-bottom 1px solid var(--line-soft)
   transition color 0.18s var(--ease)
 
-.term-name
+.tax-name
   color var(--ink)
   white-space nowrap
   transition color 0.18s var(--ease)
 
-.term-count
+.tax-count
   text-align right
   font-size 0.78em
   color var(--faint)
   transition color 0.18s var(--ease)
 
-.term-bar
+// The track is a hairline, not a filled block — a chart axis with the bars
+// sitting on it. A solid grey track behind a solid amber bar was the first
+// attempt and it failed badly: amber is a *light* colour, so at any opacity
+// below 1 it lands within ~1.2:1 luminance of --line-soft and the fill
+// simply vanishes on paper. Against the page itself the edge is hard and
+// the length reads at a glance.
+.tax-bar
   position relative
-  height 0.7em
-  background var(--line-soft)
+  height 0.85em
 
-  // The fill. Scaled rather than sized so the grow-in is composited, and
-  // so hover can deepen it without the width twitching.
+  &::before
+    content ''
+    position absolute
+    left 0
+    right 0
+    bottom 0
+    height 1px
+    background var(--line)
+    transition background 0.18s var(--ease)
+
+  // The fill. Scaled rather than sized so the grow-in composites, and so
+  // hover can act on it without the width twitching.
   &::after
     content ''
     position absolute
@@ -286,18 +303,22 @@ html[data-scheme='dark'] .scheme-toggle-mark
     top 0
     bottom 0
     width var(--w, 0%)
-    background var(--accent)
-    opacity 0.32
+    min-width 3px
+    background var(--bar)
     transform-origin left center
     animation bar-grow 420ms var(--ease) backwards
     animation-delay calc(var(--i) * 45ms)
-    transition opacity 0.18s var(--ease)
+    transition filter 0.18s var(--ease)
 
-.term-row:hover
-  .term-name, .term-count
+.tax-row:hover
+  .tax-name, .tax-count
     color var(--accent)
-  .term-bar::after
-    opacity 0.85
+  // Hovering shows the full scale the bar is measured against.
+  .tax-bar::before
+    background var(--accent)
+    opacity 0.35
+  .tax-bar::after
+    filter brightness(1.08)
 
 @keyframes bar-grow
   from
@@ -306,7 +327,7 @@ html[data-scheme='dark'] .scheme-toggle-mark
     transform scaleX(1)
 
 @media (max-width 560px)
-  .term-row
+  .tax-row
     grid-template-columns var(--label, 8ch) 1fr 3ch
     gap 0 0.7rem
     font-size 0.8rem

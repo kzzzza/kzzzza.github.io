@@ -24,14 +24,14 @@
   });
 %>
 <% if (terms.length) { %>
-<ul class="term-index" style="--label: <%= label %>ch">
+<ul class="tax-index" style="--label: <%= label %>ch">
   <% terms.forEach(function(term, i) { %>
     <li>
-      <a class="term-row" href="<%- url_for(term.path) %>"
+      <a class="tax-row" href="<%- url_for(term.path) %>"
          style="--w: <%= (term.length / max * 100).toFixed(2) %>%; --i: <%= i %>">
-        <span class="term-name"><%= prefix %><%= term.name %></span>
-        <span class="term-bar" aria-hidden="true"></span>
-        <span class="term-count"><%= term.length %></span>
+        <span class="tax-name"><%= prefix %><%= term.name %></span>
+        <span class="tax-bar" aria-hidden="true"></span>
+        <span class="tax-count"><%= term.length %></span>
       </a>
     </li>
   <% }) %>
