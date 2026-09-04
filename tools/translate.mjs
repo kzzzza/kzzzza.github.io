@@ -17,7 +17,7 @@
  *   - `reviewed: true` in an output file freezes it. Human edits always win.
  *
  * Usage:
- *   export DEEPSEEK_API_KEY=sk-...
+ *   cp .env.example .env && $EDITOR .env   # set DEEPSEEK_API_KEY
  *   node tools/translate.mjs --dry-run     # plan only, no API calls
  *   node tools/translate.mjs               # translate what changed
  *   node tools/translate.mjs --force       # ignore the cache/hash
@@ -34,8 +34,13 @@ import frontMatter from 'hexo-front-matter';
 import { protect, restore, verify } from './lib/protect.mjs';
 import { chunk } from './lib/chunk.mjs';
 import { DeepSeek, isPeak } from './lib/deepseek.mjs';
+import { loadEnv } from './lib/env.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+
+// Secrets and tuning live in .env (gitignored; see .env.example). Anything
+// already exported in the shell or injected by CI wins over that file.
+const env = loadEnv(ROOT);
 const POSTS = path.join(ROOT, 'source/_posts');
 const CACHE = path.join(ROOT, '.cache/translate');
 
@@ -56,8 +61,9 @@ const FORCE = flag('--force');
 const FORCE_REVIEWED = flag('--force-reviewed');
 const ONLY = opt('--only', null);
 const LIMIT = Number(opt('--limit', 0)) || 0;
-const CONCURRENCY = Number(opt('--concurrency', 3)) || 3;
-const MAX_CHARS = Number(opt('--max-chars', 3500)) || 3500;
+// Precedence for tunables: CLI flag > .env / shell > built-in default.
+const CONCURRENCY = Number(opt('--concurrency', process.env.TRANSLATE_CONCURRENCY)) || 3;
+const MAX_CHARS = Number(opt('--max-chars', process.env.TRANSLATE_MAX_CHARS)) || 3500;
 
 /* ---------------------------------------------------------------- */
 
@@ -181,16 +187,30 @@ async function main() {
   if (LIMIT) names = names.slice(0, LIMIT);
 
   const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
+
+  if (!DRY && !process.env.DEEPSEEK_API_KEY) {
+    console.error('DEEPSEEK_API_KEY is not set.\n');
+    console.error('  cp .env.example .env   then fill in DEEPSEEK_API_KEY');
+    console.error('  (.env is gitignored; an exported shell variable also works)\n');
+    console.error('Run with --dry-run to see the plan without an API key.');
+    process.exit(1);
+  }
+
   const client = DRY
     ? null
     : new DeepSeek({
         apiKey: process.env.DEEPSEEK_API_KEY,
         model,
+        baseUrl: process.env.DEEPSEEK_BASE_URL,
         log: m => console.log(`    ${m}`)
       });
 
   await fs.mkdir(outDir, { recursive: true });
 
+  // Report which variables came from .env — names only, never values.
+  if (env.found && env.applied.length) {
+    console.log(`loaded from ${path.basename(env.file)}: ${env.applied.join(', ')}`);
+  }
   console.log(
     `${DRY ? '[dry run] ' : ''}${cfg.source_language} → ${cfg.target_language}` +
     `${DRY ? '' : `  ·  ${model}  ·  ${isPeak() ? 'PEAK' : 'off-peak'} pricing`}\n`

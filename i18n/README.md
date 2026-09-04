@@ -5,7 +5,8 @@ Machine-translated copies of `source/_posts/`, one file per post, produced by
 
 **These files are meant to be committed.** They are the deliverable: the theme
 turns them into real static pages under `/en/`, which is what makes the English
-side indexable. Regenerating them requires an API key; the build does not.
+side indexable. Regenerating them requires an API key (`DEEPSEEK_API_KEY` in `.env`); the
+build does not.
 
 ## Front matter
 

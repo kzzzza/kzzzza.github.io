@@ -9,3 +9,7 @@ _multiconfig.yml
 
 # translation cache (regenerable; keyed by chunk content)
 .cache/
+
+# local secrets and tooling config; .env.example is the committed template
+.env
+.env.local

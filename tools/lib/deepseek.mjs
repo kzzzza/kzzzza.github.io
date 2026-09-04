@@ -9,7 +9,7 @@
  * `deepseek-v4-flash-vision-exp`.
  */
 
-const ENDPOINT = 'https://api.deepseek.com/chat/completions';
+const DEFAULT_BASE_URL = 'https://api.deepseek.com';
 
 /** USD per 1M tokens, {offPeak, peak}. Source: DeepSeek models & pricing. */
 const PRICES = {
@@ -52,10 +52,11 @@ export function priceOf(model, usage, at = new Date()) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export class DeepSeek {
-  constructor({ apiKey, model = 'deepseek-v4-pro', timeoutMs = 180000, maxRetries = 4, log = () => {} }) {
+  constructor({ apiKey, model = 'deepseek-v4-pro', baseUrl, timeoutMs = 180000, maxRetries = 4, log = () => {} }) {
     if (!apiKey) throw new Error('DEEPSEEK_API_KEY is not set');
     this.apiKey = apiKey;
     this.model = model;
+    this.endpoint = String(baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '') + '/chat/completions';
     this.timeoutMs = timeoutMs;
     this.maxRetries = maxRetries;
     this.log = log;
@@ -87,7 +88,7 @@ export class DeepSeek {
 
       let res;
       try {
-        res = await fetch(ENDPOINT, {
+        res = await fetch(this.endpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

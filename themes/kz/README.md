@@ -111,11 +111,16 @@ so a build never needs an API key and a site with no translation files still
 works. To generate them:
 
 ```sh
-export DEEPSEEK_API_KEY=sk-...        # never commit this
+cp .env.example .env                  # then fill in DEEPSEEK_API_KEY
 npm run translate:check               # placeholder round-trip tests, no API calls
 npm run translate:dry                 # plan only
 npm run translate                     # translate what changed
 ```
+
+`.env` is gitignored; `.env.example` is the committed template listing every
+variable the tooling reads. An already-exported shell variable or a CI secret
+takes precedence over the file, so `.env` is a convenience for local work, not
+the only way in.
 
 `tools/translate.mjs` protects code, formulas, Hexo tags, raw HTML and URLs
 behind opaque placeholders and **verifies every one survived** before writing
