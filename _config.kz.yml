@@ -46,7 +46,5 @@ footer:
 
 terminal:
   enable: true
-  hint: true
   user: 'kz'
   host: 'blog'
-  motd: 'kz-sh — a zsh-flavoured shell, simulated in JavaScript. Type `help`.'

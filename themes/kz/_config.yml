@@ -111,11 +111,10 @@ scrollbar:
 # ---- Terminal easter egg -------------------------------------
 terminal:
   enable: true
-  # Summon keys. '`' plus Ctrl+K by default.
-  hint: true              # show the "press ` for shell" line on the landing page
+  # Summoned with the two-key chord Ctrl+K then Z. There is no hint on the
+  # landing page and no banner text; the shell opens with an ASCII cat.
   user: 'kz'
   host: 'blog'
-  motd: "kz-sh — a zsh-flavoured shell, simulated in JavaScript. Type `help`."
 
 # ---- Post list -----------------------------------------------
 post:

@@ -36,9 +36,6 @@ footer:
   built_with: built with Hexo
   shell: shell
 
-home:
-  shell_hint: press %s for shell
-
 terminal:
   close_hint: esc to close
   aria_label: Shell input

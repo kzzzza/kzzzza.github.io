@@ -72,8 +72,7 @@ hexo.extend.helper.register('kz_client_config', function() {
     terminal: {
       enable: !!(t.terminal && t.terminal.enable),
       user: (t.terminal && t.terminal.user) || 'kz',
-      host: (t.terminal && t.terminal.host) || 'blog',
-      motd: (t.terminal && t.terminal.motd) || ''
+      host: (t.terminal && t.terminal.host) || 'blog'
     },
     profile: {
       name: (t.profile && t.profile.name) || this.config.title,

@@ -232,30 +232,6 @@ html:not(.js) .avatar-photo
       color var(--accent)
       border-color var(--accent)
 
-.home-hint
-  margin 0
-  font-family var(--font-mono)
-  font-size 0.7rem
-  color var(--faint)
-  opacity 0
-  animation fade-in 400ms 1700ms ease-out forwards
-
-  kbd
-    color var(--accent)
-    border-color var(--line)
-
-  &::after
-    content '▌'
-    color var(--accent)
-    margin-left 0.4em
-    animation caret 1.05s steps(1) infinite
-
-@keyframes caret
-  0%, 49%
-    opacity 1
-  50%, 100%
-    opacity 0
-
 @keyframes fade-in
   to
     opacity 1
@@ -267,11 +243,6 @@ html:not(.js) .avatar-photo
   to
     opacity 1
     transform translateY(0)
-
-// Hide the hint where there is no keyboard.
-@media (hover none) and (pointer coarse)
-  .home-hint
-    display none
 
 @media (max-width 480px)
   .avatar
@@ -289,7 +260,5 @@ html:not(.js) .avatar-photo
     stroke-dashoffset 0
   .home-name
     clip-path none
-  .home-intro, .home-nav-item, .home-social-item, .home-hint
+  .home-intro, .home-nav-item, .home-social-item
     opacity 1
-  .home-hint::after
-    animation none

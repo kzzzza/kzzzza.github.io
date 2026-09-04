@@ -16,9 +16,11 @@ Four things make it what it is:
    legible at rest and opens up with scroll speed, ringing down when you
    stop. No thumb — the main lobe is the indicator. Draggable, so it is
    still a scrollbar.
-4. **`kz-sh`, a simulated shell.** Press `` ` `` or `Ctrl+K` anywhere.
-   Real pipes, globs, tab completion and ghost suggestions over a
-   build-time snapshot of the site's content.
+4. **`kz-sh`, a simulated shell.** Press `Ctrl+K` then `Z` anywhere — a
+   tmux-style chord, so nothing opens by accident on a page you came to
+   read. Real pipes, globs, tab completion and ghost suggestions over a
+   build-time snapshot of the site's content. It boots with an ASCII cat
+   that changes pose while the shell is open.
 5. **Optional bilingual mode.** Posts stay in one language; machine
    translations are generated ahead of time into real static pages under
    `/<lang>/`, cross-linked by hreflang. Off by default — a monolingual
@@ -65,7 +67,7 @@ See `_config.yml`; every key is commented. The ones worth knowing:
 | `scrollbar.lobe` | λ in the sinc. Smaller = tighter side lobes (higher frequency). |
 | `scrollbar.rest_amplitude` | A_0 — how open the waveform is when nothing is scrolling. |
 | `scrollbar.ring_decay` | Closer to 1 = the curve rings longer after you stop. |
-| `terminal.enable` | The shell. `hint` shows the "press \`" line on the landing page. |
+| `terminal.enable` | The shell, summoned with `Ctrl+K` `Z`. |
 | `post.words_per_minute` | Reading estimate; counts CJK characters as words. |
 | `i18n.mode` | `single` (default) or `bilingual`. See below. |
 | `i18n.ui_language` | In `single` mode, the language of every UI string. |

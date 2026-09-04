@@ -134,7 +134,6 @@ function initTerminal() {
   };
 
   const open = () => load().then(t => t.open()).catch(() => {});
-  const toggle = () => load().then(t => t.toggle()).catch(() => {});
 
   document.querySelectorAll('[data-open-terminal]').forEach(btn => {
     btn.addEventListener('click', e => {
@@ -143,13 +142,33 @@ function initTerminal() {
     });
   });
 
+  // Summoned by a two-key chord, tmux-style: Ctrl+K arms the prefix, Z
+  // fires. A single key is too easy to hit by accident on a page you came
+  // to read, and Ctrl+K alone is the browser's own search shortcut. The
+  // prefix expires so an armed-and-forgotten Ctrl+K cannot swallow a later
+  // keystroke.
+  const PREFIX_MS = 2000;
+  let armed = 0;
+
   document.addEventListener('keydown', e => {
     if (isTyping(e.target)) return;
-    const backtick = e.key === '`' && !e.ctrlKey && !e.metaKey && !e.altKey;
-    const ctrlK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey);
-    if (backtick || ctrlK) {
+
+    if (e.key.toLowerCase() === 'k' && e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      toggle();
+      armed = Date.now();
+      return;
+    }
+
+    if (!armed) return;
+    // Modifiers alone do not resolve the chord — Ctrl held down through
+    // both keys still counts as Ctrl+K then Z.
+    if (e.key === 'Control' || e.key === 'Shift' || e.key === 'Alt' || e.key === 'Meta') return;
+
+    const fresh = Date.now() - armed < PREFIX_MS;
+    armed = 0;
+    if (fresh && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      open();
     }
   });
 }

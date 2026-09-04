@@ -642,6 +642,105 @@ function hitLine(where, node) {
 }
 
 /* =============================================================
+ * The boot cat
+ *
+ * The shell used to open with a line of prose telling you to type `help`,
+ * which is the least interesting thing a prompt can say. It opens with a cat
+ * instead. Poses are all four lines tall so the block never changes height,
+ * and one is drawn at random every POSE_MS — random rather than a fixed
+ * cycle, so the cat never looks like it is on a loop.
+ * ========================================================== */
+
+const CATS = [
+  // sitting
+  [
+    ' /\\_/\\ ',
+    '( o.o )',
+    ' > ^ < ',
+    '(")_(")'
+  ],
+  // blinking
+  [
+    ' /\\_/\\ ',
+    '( -.- )',
+    ' > ^ < ',
+    '(")_(")'
+  ],
+  // ears up, tail up
+  [
+    ' /\\_/\\  |',
+    '( o.o ) |',
+    ' > ^ <  /',
+    '(")_(") '
+  ],
+  // stretching
+  [
+    ' /\\_/\\      ',
+    '( o.o )__   ',
+    ' >   <   \\_ ',
+    '(")    (")  '
+  ],
+  // loafing
+  [
+    '        ',
+    ' /\\_/\\  ',
+    '(-.-  )~',
+    '(______)'
+  ],
+  // pleased
+  [
+    ' /\\_/\\ ',
+    '( ^.^ )',
+    ' > w < ',
+    '(")_(")'
+  ]
+];
+
+const POSE_MS = 1500;
+
+function nextPose(current) {
+  if (CATS.length < 2) return 0;
+  let n = current;
+  while (n === current) n = Math.floor(Math.random() * CATS.length);
+  return n;
+}
+
+/**
+ * Returns the <pre> plus the two controls the terminal needs. The timer runs
+ * only while the shell is open, and gives up on its own if the node is gone
+ * (`clear` empties the scrollback out from under it).
+ */
+function catBanner() {
+  const node = document.createElement('pre');
+  node.className = 'term-line term-cat';
+  node.setAttribute('aria-hidden', 'true');
+
+  let i = Math.floor(Math.random() * CATS.length);
+  node.textContent = CATS[i].join('\n');
+
+  const still = typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let timer = null;
+
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  function start() {
+    if (still || timer) return;
+    timer = setInterval(() => {
+      if (!node.isConnected) return stop();
+      i = nextPose(i);
+      node.textContent = CATS[i].join('\n');
+    }, POSE_MS);
+  }
+
+  return { node, start, stop };
+}
+
+/* =============================================================
  * The terminal itself
  * ========================================================== */
 
@@ -649,7 +748,6 @@ export function createTerminal(root, siteConfig) {
   const cfgTerm = (siteConfig && siteConfig.terminal) || {};
   const user = root.dataset.user || cfgTerm.user || 'kz';
   const host = root.dataset.host || cfgTerm.host || 'blog';
-  const motd = root.dataset.motd || cfgTerm.motd || '';
   const fsUrl = root.dataset.fs || '/terminal-fs.json';
 
   /* ---- DOM ------------------------------------------------- */
@@ -1061,11 +1159,13 @@ export function createTerminal(root, siteConfig) {
   }
 
   let booted = false;
+  let cat = null;
 
   function boot() {
     if (booted) return Promise.resolve();
     booted = true;
-    printText(motd, 'is-dim');
+    cat = catBanner();
+    print(cat.node);
     printText('', null);
     return loadFs().then(
       () => { renderPrompt(); },
@@ -1081,6 +1181,7 @@ export function createTerminal(root, siteConfig) {
     // Force a frame so the transform transition actually runs.
     requestAnimationFrame(() => root.classList.add('is-open'));
     boot().then(() => {
+      if (cat) cat.start();
       input.focus();
       scrollToEnd();
     });
@@ -1088,6 +1189,7 @@ export function createTerminal(root, siteConfig) {
 
   function close() {
     root.classList.remove('is-open');
+    if (cat) cat.stop();
     input.blur();
   }
 
