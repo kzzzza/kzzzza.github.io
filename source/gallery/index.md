@@ -38,7 +38,10 @@ banner_mask_alpha: 0.3
 <script>
 // Album names, descriptions and photo captions live in source/_data/gallery.yml
 // and are translated into i18n/en/data/gallery.yml by `npm run translate`.
-// The {% gallery_data %} tag above emits every language; pick ours from <html lang>.
+// The tag above emits every language as JSON; we pick ours from the html lang
+// attribute. Do not name that tag in Hexo tag syntax anywhere in this file —
+// Hexo expands it wherever it appears, comments included, which would inject a
+// second script element into the middle of this one and break the page.
 var kzGallery = (function () {
   var el = document.getElementById("kz-gallery");
   var all = {};
