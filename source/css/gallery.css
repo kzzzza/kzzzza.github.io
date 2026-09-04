@@ -232,6 +232,12 @@
   max-height: 80vh;
   object-fit: contain;
   border-radius: 4px;
+  /* The grid thumbnail, painted under the full photo while it downloads.
+     The element is sized in JS before the src is set, so this has a box to
+     fill; `contain` keeps it registered with the photo that replaces it. */
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .lightbox-caption {

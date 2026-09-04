@@ -9,7 +9,7 @@ This is a personal blog ("Blog of Kz") built with **Hexo 8.x** using the in-repo
 ## Common Commands
 
 - `npx hexo server` — Start local dev server (default port 4000)
-- `npx hexo generate` (or `npm run build`) — Generate static files to `public/`
+- `npm run build` — Generate gallery thumbnails, then static files to `public/` (`hexo generate` alone skips the thumbnails)
 - `npx hexo clean` (or `npm run clean`) — Clear cache and generated files
 - `npx hexo new "Post Title"` — Create a new post in `source/_posts/`
 - `npx hexo new draft "Title"` — Create a draft in `source/_drafts/`
@@ -19,7 +19,7 @@ This is a personal blog ("Blog of Kz") built with **Hexo 8.x** using the in-repo
 - **`_config.yml`** — Main Hexo configuration (site metadata, URL, permalink structure, theme selection)
 - **`_config.kz.yml`** — `kz` theme configuration (overrides `themes/kz/_config.yml` without modifying the theme directory)
 - **`i18n/en/`** — machine-translated content, committed; the theme turns it into `/en/` pages. `*.md` are posts, `pages/*.md` are standalone pages, `data/gallery.yml` holds album and photo captions
-- **`tools/`** — build-time tooling: `translate.mjs` (DeepSeek translation), `check-protect.mjs` (its tests)
+- **`tools/`** — build-time tooling: `translate.mjs` (DeepSeek translation), `check-protect.mjs` (its tests), `check-css.mjs` (stylesheet invariants), `thumbs.mjs` (gallery thumbnails, runs as part of `npm run build`), `images.mjs` (downsize tracked originals; opt-in write)
 - **`.env`** — local secrets and tooling config, gitignored. `.env.example` is the committed template; add every new variable to both
 - **`source/_posts/`** — Blog post markdown files (front matter: title, date, tags)
 - **`source/img/`** — Image assets referenced by posts and theme config
@@ -44,3 +44,4 @@ Pushing to `master` triggers `.github/workflows/pages.yml`, which runs `npm inst
 - Tooling reads secrets from `.env` (see `.env.example`). Never commit `.env`, never paste a key into a file that is tracked. An exported shell variable overrides the file
 - `npm run translate` is incremental: unchanged posts skip on `source_hash`, and changed posts re-translate only the chunks that moved (cache in `.cache/translate/`). `npm run translate:status` shows what needs work, including reviewed translations whose source has since changed
 - `npm run translate:check` tests the translation pipeline's placeholder handling and needs no API key — run it after touching `tools/lib/`
+- Gallery images: `source/img/thumb/` and `.cache/thumbs.json` are generated derivatives, gitignored, rebuilt by `npm run build`. Never commit them — keeping image bytes out of git history is the point. Originals in `source/img/` are capped at 2560px by `npm run images -- --write`, which is lossy and irreversible, so it is never run automatically

@@ -198,6 +198,36 @@ a formula. Work is cached per chunk keyed by content, so editing one paragraph
 re-translates one chunk. Setting `reviewed: true` in a translation freezes it
 against further overwrites.
 
+## Gallery images
+
+The gallery grid used to load full-resolution originals into 250x200 cells:
+one album was 61.5 MB, and `loading="lazy"` only deferred the requests rather
+than shrinking them. Two scripts fix the two halves of that.
+
+```sh
+npm run thumbs          # generate the grid thumbnails (part of `npm run build`)
+npm run thumbs:check    # are they current? exit 1 if not
+npm run images          # report oversized originals — writes nothing
+npm run images -- --write   # actually downsize them (lossy, irreversible)
+```
+
+`tools/thumbs.mjs` writes 800px JPEGs into `source/img/thumb/` and a manifest
+to `.cache/thumbs.json`. Both are gitignored and rebuilt by `npm run build`,
+so no derivative ever enters git history. The manifest is the theme's only
+image dependency: `{% gallery_data %}` merges `thumb`, `w` and `h` onto each
+photo if it is there and emits nothing extra if it is not, so a fresh clone,
+a missing entry or a machine without sharp all degrade to serving originals —
+slow, never broken.
+
+`tools/images.mjs` rewrites the *tracked* originals down to 2560px on the long
+edge, which is what the lightbox loads and what every clone pays for. Writing
+is opt-in because it is lossy and cannot be undone once the file is
+overwritten. Format is always preserved: converting the wallpaper PNGs to
+JPEG would save more than resizing them — a 948x532 photograph costs 1.2 MB
+in a lossless format — but the filename is the reference, and renaming an
+image is a content edit, not an optimisation. The thumbnails already remove
+that cost from the grid.
+
 ## Front matter
 
 Two flags inherited from the previous theme are honoured, so existing

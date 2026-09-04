@@ -3,10 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "hexo generate",
+    "build": "node tools/thumbs.mjs && hexo generate",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
-    "server": "hexo server",
+    "server": "node tools/thumbs.mjs && hexo server",
+    "thumbs": "node tools/thumbs.mjs",
+    "thumbs:check": "node tools/thumbs.mjs --check",
+    "images": "node tools/images.mjs",
     "translate": "node tools/translate.mjs",
     "translate:dry": "node tools/translate.mjs --dry-run",
     "translate:check": "node tools/check-protect.mjs",
@@ -29,5 +32,8 @@
     "hexo-theme-landscape": "^1.0.0",
     "hexo-theme-wang": "^3.8.1",
     "markdown-it-mathjax3": "^5.2.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.4"
   }
 }

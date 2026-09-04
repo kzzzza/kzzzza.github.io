@@ -110,9 +110,13 @@ var watermarkConfig = kzGallery.watermark;
       card.setAttribute('data-album', idx);
 
       var img = document.createElement('img');
-      img.src = album.cover;
+      // `cover_thumb` is injected by the gallery data tag from the build-time
+      // manifest. Absent means no thumbnail was generated, so fall back to the
+      // original — slow, but never a broken image.
+      img.src = album.cover_thumb || album.cover;
       img.alt = album.name;
       img.loading = 'lazy';
+      img.decoding = 'async';
 
       var info = document.createElement('div');
       info.className = 'album-card-info';
@@ -142,9 +146,13 @@ var watermarkConfig = kzGallery.watermark;
       item.setAttribute('data-index', idx);
 
       var img = document.createElement('img');
-      img.src = photo.src;
+      // The cell is 250-400px wide and CSS-cropped by object-fit, so the
+      // original is 50-100x more image than it can show. No width/height
+      // attributes: the cell's box is fixed by CSS, so it cannot shift.
+      img.src = photo.thumb || photo.src;
       img.alt = photo.caption;
       img.loading = 'lazy';
+      img.decoding = 'async';
       item.appendChild(img);
 
       if (photo.watermark) {
@@ -190,8 +198,44 @@ var watermarkConfig = kzGallery.watermark;
     document.body.style.overflow = '';
   }
 
+  // Give the lightbox its final box before the photo arrives.
+  //
+  // The CSS sizes it with `max-width: 90vw; max-height: 80vh` and
+  // `object-fit: contain`, which is correct once the image has loaded and
+  // useless before: the element has no intrinsic size yet, so it is 0x0 and
+  // the layout jumps when the file lands. Width/height attributes do not fix
+  // it either — they map to presentational hints on `width`/`height`, and two
+  // independent max-* caps then produce a box of the wrong shape with the
+  // photo letterboxed inside it.
+  //
+  // So do the fit arithmetic here. The manifest already carries the source
+  // dimensions, which is the only thing that was missing.
+  function sizeLightbox(photo) {
+    if (!photo.w || !photo.h) {
+      lightboxImg.style.width = '';
+      lightboxImg.style.height = '';
+      return;
+    }
+    // Never scale up: a photo smaller than the viewport is shown at its own
+    // size, which is what max-width/max-height did.
+    var scale = Math.min(
+      window.innerWidth * 0.9 / photo.w,
+      window.innerHeight * 0.8 / photo.h,
+      1
+    );
+    lightboxImg.style.width = Math.round(photo.w * scale) + 'px';
+    lightboxImg.style.height = Math.round(photo.h * scale) + 'px';
+  }
+
   function showLightboxPhoto() {
     var photo = currentAlbum[currentIndex];
+    sizeLightbox(photo);
+    // The thumbnail is already decoded and in cache from the grid, so painting
+    // it underneath turns a blank frame into an instant preview that sharpens
+    // when the full file lands. Only useful because sizeLightbox() gave the
+    // element a box first — an <img> with no loaded image is 0x0, and a
+    // background on a 0x0 box shows nothing.
+    lightboxImg.style.backgroundImage = photo.thumb ? 'url(' + photo.thumb + ')' : '';
     lightboxImg.src = photo.src;
     lightboxCaption.textContent = photo.caption;
     if (photo.watermark) {
@@ -226,6 +270,14 @@ var watermarkConfig = kzGallery.watermark;
 
   lightbox.addEventListener('click', function(e) {
     if (e.target === lightbox) closeLightbox();
+  });
+
+  // The fitted size is in pixels, so it has to be recomputed when the
+  // viewport changes — rotating a phone, otherwise.
+  window.addEventListener('resize', function() {
+    if (currentAlbum && lightbox.classList.contains('active')) {
+      sizeLightbox(currentAlbum[currentIndex]);
+    }
   });
 
   document.addEventListener('keydown', function(e) {
