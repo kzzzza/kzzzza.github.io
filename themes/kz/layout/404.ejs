@@ -10,6 +10,6 @@
   <p class="error-actions">
     <a href="<%- url_for('/') %>"><%= t('error.home') %></a>
     <span class="sep" aria-hidden="true">·</span>
-    <a href="<%- url_for('/posts/') %>"><%= t('error.posts') %></a>
+    <a href="<%- url_for(kz_localized_url('/posts/')) %>"><%= t('error.posts') %></a>
   </p>
 </div>

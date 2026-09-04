@@ -1,0 +1,12 @@
+<%
+  // Shown on any machine-translated document that has not been proof-read.
+  // `reviewed: true` in the translation file removes it.
+  var i18n = theme.i18n || {};
+  var show = page.kz_translated && i18n.show_translation_notice !== false && !page.reviewed;
+%>
+<% if (show) { %>
+  <p class="translation-notice">
+    <%= t('ui.translated_notice') %>
+    <a href="<%- url_for(page.canonical_path) %>" hreflang="<%= i18n.source_language %>"><%= t('ui.view_original') %></a>
+  </p>
+<% } %>

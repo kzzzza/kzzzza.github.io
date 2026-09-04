@@ -1,5 +1,8 @@
 <%
-  var all = site.tags.sort('length', -1).toArray().filter(function(t) { return t.length > 0; });
+  // On the translated side the generator passes `kz_terms` — counts and
+  // links that reflect what actually exists in this language.
+  var all = page.kz_terms
+    || site.tags.sort('length', -1).toArray().filter(function(t) { return t.length > 0; });
 %>
 <div class="wrap">
   <header class="page-head">

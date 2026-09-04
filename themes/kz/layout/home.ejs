@@ -38,7 +38,7 @@
 
     <nav class="home-nav" aria-label="<%= t('ui.site_index') %>">
       <% nav.forEach(function(item, i) { %>
-        <a class="home-nav-item" style="--i: <%= i %>" href="<%- url_for(item.url) %>"><%= t('nav.' + item.text) %></a>
+        <a class="home-nav-item" style="--i: <%= i %>" href="<%- url_for(kz_localized_url(item.url)) %>"><%= t('nav.' + item.text) %></a>
       <% }) %>
     </nav>
 

@@ -2,8 +2,6 @@
   var showToc = theme.post && theme.post.toc && !page.no_toc;
   var tocHtml = showToc ? toc(page.content, { list_number: false, max_depth: 3 }) : '';
   var hasToc = showToc && tocHtml && tocHtml.replace(/<[^>]+>/g, '').trim().length > 0;
-  var i18n = theme.i18n || {};
-  var showNotice = page.kz_translated && i18n.show_translation_notice !== false && !page.reviewed;
 %>
 <article class="post<%= hasToc ? ' has-toc' : '' %>">
   <div class="wrap">
@@ -20,17 +18,12 @@
         <% if (page.tags && page.tags.length) { %>
           <span class="sep" aria-hidden="true">·</span>
           <span class="post-item-tags">
-            <% page.tags.forEach(function(tag) { %><a class="tag-chip" href="<%- url_for(tag.path) %>">#<%= tag.name %></a><% }) %>
+            <% page.tags.forEach(function(tag) { %><a class="tag-chip" href="<%- url_for(kz_localized_url(tag.path)) %>">#<%= tag.name %></a><% }) %>
           </span>
         <% } %>
       </div>
 
-      <% if (showNotice) { %>
-        <p class="translation-notice">
-          <%= t('ui.translated_notice') %>
-          <a href="<%- url_for(page.canonical_path) %>" hreflang="<%= i18n.source_language %>"><%= t('ui.view_original') %></a>
-        </p>
-      <% } %>
+      <%- partial('_partials/translation-notice') %>
     </header>
 
     <div class="post-body">

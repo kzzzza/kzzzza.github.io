@@ -69,6 +69,7 @@ See `_config.yml`; every key is commented. The ones worth knowing:
 | `post.words_per_minute` | Reading estimate; counts CJK characters as words. |
 | `i18n.mode` | `single` (default) or `bilingual`. See below. |
 | `i18n.ui_language` | In `single` mode, the language of every UI string. |
+| `i18n.entry_language` | In `bilingual` mode, the side a visitor lands on. Changes links, not URLs. |
 
 ## Internationalisation
 
@@ -90,21 +91,57 @@ i18n:
 
 ### `bilingual` mode
 
-Posts are written in `source_language` and served at their normal permalink.
-Translations are read from `translations_dir/<target_language>/` and served
-as a self-contained section — posts, post index, archive — under
-`/<target_language>/`, with `hreflang` linking the two sides. Sections that
-have no translated counterpart (tags, gallery, links, about) keep pointing at
-the default side rather than 404ing.
+Content is written in `source_language` and served at its normal permalink.
+The **whole site** is then mirrored under `/<target_language>/` — posts, the
+post index, the archive and its year/month pages, the taxonomies, and every
+standalone page — with `hreflang` linking each pair.
+
+The mirror is complete on purpose. A visitor reading in the target language
+must be able to use the nav, the tag chips and the archive without being
+dropped back into the source language, and the switcher must be on every
+document rather than only the ones that happen to be translated. So a section
+with a translation file uses it, and a section without one mirrors its source
+body: same text, right language shell, correct route. The only page with no
+switcher is the landing page, which belongs to no language.
 
 ```yaml
 i18n:
   mode: bilingual
   source_language: zh-CN
   target_language: en
+  entry_language: en      # '' or source_language to land in the source language
   translations_dir: i18n
   show_translation_notice: true
 ```
+
+#### What gets translated
+
+| Source | Output | Notes |
+| --- | --- | --- |
+| `source/_posts/*.md` | `i18n/<lang>/*.md` | One file per post. |
+| `source/<page>.md` | `i18n/<lang>/pages/<page>.md` | `about`, and any page you add. |
+| `source/_data/gallery.yml` | `i18n/<lang>/data/gallery.yml` | Album names and photo captions. |
+
+A page whose body is markup with no prose in it — the gallery is one big
+`<script>`, the links page is empty front matter — is detected and skipped
+rather than sent. Its translatable strings, if it has any, belong in
+`source/_data/`.
+
+#### `entry_language`
+
+`entry_language` decides which side a visitor arrives on. It moves the
+landing page's language and every entry link into that language; it does
+**not** move any URL. The source language keeps its canonical permalinks, so
+turning this on never breaks a link anyone has already shared, and
+`hreflang="x-default"` follows it.
+
+#### Gallery strings
+
+Album names, descriptions and photo captions are content, so they live in
+`source/_data/gallery.yml`. The `{% gallery_data %}` tag emits every language
+as JSON and the page picks its own from `<html lang>`, which is what lets one
+gallery page serve both sides. A translation can only ever change words: image
+paths, watermark flags and album order always come from the source file.
 
 Translations are produced out of band — the theme only reads what is on disk,
 so a build never needs an API key and a site with no translation files still
@@ -129,7 +166,7 @@ inside it only the paragraphs that actually moved:
 - **Chunk level.** Chunks are cached under `.cache/translate/`, keyed by their
   own text. A one-paragraph edit re-translates one chunk; the rest are free.
 
-`--status` shows where every post stands, including the case worth watching:
+`--status` shows where every document stands, including the case worth watching:
 a translation you marked `reviewed: true` whose Chinese source has since been
 edited. Those stay frozen — your edits are never overwritten — but they are
 reported as **stale** rather than quietly passing as current. Re-review by

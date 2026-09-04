@@ -1,7 +1,10 @@
+<%
+  var list = page.posts.toArray ? page.posts.toArray() : page.posts;
+%>
 <div class="wrap">
   <header class="page-head">
     <h1 class="page-title"><%= page.category %></h1>
-    <p class="page-sub"><%= t('page.entries', page.posts.length) %></p>
+    <p class="page-sub"><%= t('page.entries', list.length) %></p>
   </header>
-  <%- partial('_partials/post-list', { posts: page.posts.toArray() }) %>
+  <%- partial('_partials/post-list', { posts: list }) %>
 </div>

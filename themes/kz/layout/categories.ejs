@@ -1,5 +1,6 @@
 <%
-  var all = site.categories.sort('length', -1).toArray().filter(function(c) { return c.length > 0; });
+  var all = page.kz_terms
+    || site.categories.sort('length', -1).toArray().filter(function(c) { return c.length > 0; });
 %>
 <div class="wrap">
   <header class="page-head">

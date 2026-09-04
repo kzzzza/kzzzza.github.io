@@ -33,61 +33,26 @@ banner_mask_alpha: 0.3
   <div class="lightbox-caption" id="lightbox-caption"></div>
 </div>
 
-<script>
-// ========================================
-// Gallery Data — edit albums and photos here
-// ========================================
-// Each album: { name, cover, description, photos[] }
-// Each photo: { src, caption, watermark: true/false }
-var galleryAlbums = [
-  {
-    name: "Wallpapers",
-    cover: "/img/wallpaper01.png",
-    description: "Blog 使用的背景图片",
-    photos: [
-      { src: "/img/wallpaper01.png", caption: "Wallpaper 1", watermark: false },
-      { src: "/img/wallpaper02.png", caption: "Wallpaper 2", watermark: false },
-      { src: "/img/wallpaper03.png", caption: "Wallpaper 3", watermark: false },
-      { src: "/img/wallpaper04.png", caption: "Wallpaper 4", watermark: false },
-      { src: "/img/wallpaper05.png", caption: "Wallpaper 5", watermark: false },
-      { src: "/img/wallpaper1.png", caption: "Wallpaper 6", watermark: false },
-      { src: "/img/wallpaper2.png", caption: "Wallpaper 7", watermark: false },
-      { src: "/img/wallpaper3.png", caption: "Wallpaper 8", watermark: false },
-    ]
-  },
-  {
-    name: "Reflections in NJU",
-    cover: "/img/gallery/wallpaper001.jpg",
-    description: "关于我在NJU的四年/About my 4 years in NJU",
-    photos: [
-      { src: "/img/gallery/ds1.jpg", caption: "电子设计竞赛护身符", watermark: true },
-      { src: "/img/gallery/ds2.jpg", caption: "C4(伪造版)", watermark: true },
-      { src: "/img/gallery/ds3.jpg", caption: "2025年F题国二现场测评图存留", watermark: true },
-      { src: "/img/gallery/ds4.jpg", caption: "最满意的一张频谱图：模数混合发射接收系统", watermark: true },
-      { src: "/img/gallery/food.jpg", caption: "taste", watermark: true },
-      { src: "/img/gallery/wallpaper001.jpg", caption: "2025夏天，南京最漂亮的云，图一", watermark: true },
-      { src: "/img/gallery/wallpaper002.jpg", caption: "2025夏天，南京最漂亮的云，图二", watermark: true },
-      { src: "/img/gallery/wallpaper003.jpg", caption: "仙林校区西门的柏油马路", watermark: true },
-      { src: "/img/gallery/wallpaper004.jpg", caption: "晚饭后，回实验室的路上", watermark: true },
-      { src: "/img/gallery/rx1.jpg", caption: "从学校的课程展示图片发现的大一实验课记录", watermark: true },
-      { src: "/img/gallery/sy_26328_1.jpg", caption: "2026.3.28鸡鸣寺樱花1", watermark: true },
-      { src: "/img/gallery/sy_26328_2.jpg", caption: "2026.3.28鸡鸣寺樱花2", watermark: true },
-      { src: "/img/gallery/sy_26328_3.jpg", caption: "2026.3.28鸡鸣寺樱花3", watermark: true },
-      { src: "/img/gallery/sy_26328_4.jpg", caption: "玄武湖", watermark: true },
-      { src: "/img/gallery/sy_26328_5.jpg", caption: "2026.3.28,回仙林在方肇周体育馆外抓拍", watermark: true },
-      
-    ]
-  },
-];
+{% gallery_data %}
 
-// Watermark config — matches _config.fluid.yml gallery.watermark
-var watermarkConfig = {
-  text: "Kzzzza",
-  fontSize: "18px",
-  color: "rgba(255, 255, 255, 0.3)",
-  rotate: -25,
-  gap: 120
-};
+<script>
+// Album names, descriptions and photo captions live in source/_data/gallery.yml
+// and are translated into i18n/en/data/gallery.yml by `npm run translate`.
+// The {% gallery_data %} tag above emits every language; pick ours from <html lang>.
+var kzGallery = (function () {
+  var el = document.getElementById("kz-gallery");
+  var all = {};
+  try { all = el ? JSON.parse(el.textContent) : {}; } catch (e) {}
+  var keys = Object.keys(all);
+  var set = all[document.documentElement.getAttribute("lang")] || all[keys[0]] || {};
+  return {
+    albums: set.albums || [],
+    watermark: set.watermark || { text: "", fontSize: "18px", color: "rgba(255,255,255,0.3)", rotate: -25, gap: 120 }
+  };
+})();
+
+var galleryAlbums = kzGallery.albums;
+var watermarkConfig = kzGallery.watermark;
 
 // ========================================
 // Gallery Logic

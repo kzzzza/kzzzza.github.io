@@ -4,8 +4,12 @@
   var alt = kz_alternate();
   var i18n = theme.i18n || {};
   var here = { lang: page.lang, path: page.path || '/' };
-  // x-default points at the language the site is authored in.
-  var xdefault = alt && alt.lang === i18n.source_language ? alt.path : here.path;
+  // x-default points at the language a visitor lands in (i18n.entry_language),
+  // which is the version to serve when no other hreflang matches.
+  var entry = kz_entry_lang();
+  var xdefault = here.lang === entry
+    ? here.path
+    : (alt && alt.lang === entry ? alt.path : here.path);
 %>
 <head>
   <meta charset="utf-8">

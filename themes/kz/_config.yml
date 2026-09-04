@@ -46,6 +46,12 @@ i18n:
   ui_language: en         # single mode: the whole site's language
   source_language: zh-CN  # bilingual mode: the language your posts are written in
   target_language: en     # bilingual mode: the language they are translated into
+  # Which side a visitor lands on. Empty (or source_language) keeps the
+  # source language as the default; set it to target_language to open the
+  # site in the translation. This changes links and the language the home
+  # page renders in — never URLs, so the source language keeps its
+  # canonical permalinks and nothing you have shared breaks.
+  entry_language: ''
   translations_dir: i18n  # relative to the site root
   show_translation_notice: true   # banner on machine-translated pages
 

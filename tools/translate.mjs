@@ -2,10 +2,16 @@
 /**
  * Build-time translation for the "kz" theme.
  *
- * Reads the Chinese posts in source/_posts, translates them with DeepSeek,
- * and writes English counterparts to i18n/en/. The theme generator turns
- * those into real static pages under /en/ — nothing here touches the
- * rendering path, and a site with no translations still builds.
+ * Reads the Chinese content in source/, translates it with DeepSeek, and
+ * writes English counterparts to i18n/en/. The theme generator turns those
+ * into real static pages under /en/ — nothing here touches the rendering
+ * path, and a site with no translations still builds.
+ *
+ * Three kinds of content, one cache and one set of rules:
+ *
+ *   posts   source/_posts/*.md   -> i18n/en/*.md
+ *   pages   source/<page>.md     -> i18n/en/pages/<page>.md
+ *   data    source/_data/*.yml   -> i18n/en/data/*.yml   (gallery captions)
  *
  * Design notes:
  *   - Code, formulas, Hexo tags, raw HTML and URLs are lifted out behind
@@ -23,6 +29,7 @@
  *   node tools/translate.mjs               # translate what changed
  *   node tools/translate.mjs --force       # ignore the cache/hash
  *   node tools/translate.mjs --only rl     # filename substring filter
+ *   node tools/translate.mjs --only pages/ # just the standalone pages
  *
  * Updating after editing a post is just `npm run translate`: unchanged posts
  * are skipped by their `source_hash`, and within a changed post only the
@@ -46,7 +53,9 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 // Secrets and tuning live in .env (gitignored; see .env.example). Anything
 // already exported in the shell or injected by CI wins over that file.
 const env = loadEnv(ROOT);
-const POSTS = path.join(ROOT, 'source/_posts');
+const SOURCE = path.join(ROOT, 'source');
+const POSTS = path.join(SOURCE, '_posts');
+const GALLERY_DATA = path.join(SOURCE, '_data/gallery.yml');
 const CACHE = path.join(ROOT, '.cache/translate');
 
 // Bump when the prompt changes so stale cache entries are not reused.
@@ -119,29 +128,38 @@ Follow these rules exactly:
 ${terms ? `\nUse these translations for the following terms, consistently:\n${terms}\n` : ''}`;
 }
 
-async function translateChunk(client, system, text, label) {
+async function translateChunk(client, system, text, label, hint) {
   const ask = extra =>
     client.complete({
       system,
-      user: extra ? `${extra}\n\n---\n\n${text}` : text,
+      user: [hint, extra, text].filter(Boolean).join('\n\n---\n\n'),
       maxTokens: Math.min(16384, Math.max(2048, text.length * 3))
     });
 
+  // An empty answer to non-empty input is a failure, not a translation.
+  // Left unchecked it caches as "" and silently blanks a title or a section
+  // — the quietest way this pipeline could corrupt the site.
+  const check = out =>
+    !out.trim() && text.trim()
+      ? ['the model returned nothing']
+      : verify(text, out, []);
+
   let out = (await ask()).trim();
-  let problems = verify(text, out, []);
+  let problems = check(out);
 
   if (problems.length) {
     // One corrective retry, naming the exact failure.
-    const reminder =
-      'Your previous attempt did not reproduce the ⟦n⟧ placeholders correctly:\n' +
-      problems.map(p => '- ' + p).join('\n') +
-      '\nTranslate the text again and reproduce every placeholder exactly once, in order.';
+    const reminder = problems[0] === 'the model returned nothing'
+      ? 'Your previous attempt returned an empty response. Translate the text below and output the translation, nothing else.'
+      : 'Your previous attempt did not reproduce the ⟦n⟧ placeholders correctly:\n' +
+        problems.map(p => '- ' + p).join('\n') +
+        '\nTranslate the text again and reproduce every placeholder exactly once, in order.';
     out = (await ask(reminder)).trim();
-    problems = verify(text, out, []);
+    problems = check(out);
   }
 
   if (problems.length) {
-    throw new Error(`${label}: placeholder check failed\n    ` + problems.join('\n    '));
+    throw new Error(`${label}: ` + problems.join('\n    '));
   }
   return out;
 }
@@ -170,8 +188,10 @@ async function cached(key, produce) {
     return { text: await fs.readFile(file, 'utf8'), hit: true };
   } catch { /* miss */ }
   const text = await produce();
-  await fs.mkdir(CACHE, { recursive: true });
-  await fs.writeFile(file, text, 'utf8');
+  if (text !== '') {
+    await fs.mkdir(CACHE, { recursive: true });
+    await fs.writeFile(file, text, 'utf8');
+  }
   return { text, hit: false };
 }
 
@@ -190,6 +210,219 @@ async function pool(items, limit, worker) {
 
 /* ---------------------------------------------------------------- */
 
+/** Every markdown file under source/ that is not a post, draft or data file. */
+async function findPages(dir) {
+  const out = [];
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('_') || entry.name.startsWith('.')) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await findPages(full)));
+    else if (entry.name.endsWith('.md')) out.push(full);
+  }
+  return out;
+}
+
+/** `source/about/index.md` -> `about`;  `source/notes/x.md` -> `notes/x` */
+function pageKey(absolute) {
+  return path
+    .relative(SOURCE, absolute)
+    .split(path.sep)
+    .join('/')
+    .replace(/\.md$/i, '')
+    .replace(/\/index$/i, '');
+}
+
+/**
+ * Is there anything left to translate once code and markup are behind
+ * placeholders? A page that answers no is markup, not prose — the gallery
+ * is one big <script>, the links page is empty front matter — and sending
+ * it would spend money to risk the model rewriting code.
+ */
+function hasSourceText(text, sourceLanguage) {
+  const bare = String(text).replace(/⟦\d+⟧/g, '');
+  if (/^zh/i.test(sourceLanguage)) return /[㐀-䶿一-鿿]/.test(bare);
+  return /\S/.test(bare);
+}
+
+/* ---------------------------------------------------------------- */
+
+/**
+ * Translate a list of short strings in one request.
+ *
+ * Album titles and photo captions are far too small to be worth a request
+ * each, and they carry no Markdown, so the placeholder machinery is not
+ * needed. They go out as a numbered list and the numbering is the contract:
+ * every index must come back exactly once, or the batch fails.
+ */
+function parseNumbered(out, n) {
+  const found = new Map();
+  for (const line of String(out).split(/\r?\n/)) {
+    const m = /^\s*(\d+)\s*[.、)]\s*(.*\S)\s*$/.exec(line);
+    if (!m) continue;
+    const i = Number(m[1]);
+    if (i >= 1 && i <= n && !found.has(i)) found.set(i, m[2]);
+  }
+  return found;
+}
+
+async function translateStrings(client, system, list, label) {
+  const numbered = list.map((s, i) => `${i + 1}. ${s}`).join('\n');
+  const instruction =
+    `Translate each of the ${list.length} numbered items below. They are photo-album ` +
+    'titles, album descriptions and photo captions for a personal blog.\n' +
+    `Output exactly ${list.length} lines. Each line must begin with the same number ` +
+    'followed by ". ". Do not merge, split, reorder, renumber or omit any item, and ' +
+    'do not add commentary. Keep captions short, and keep dates and proper nouns as ' +
+    'they are.';
+
+  const ask = extra =>
+    client.complete({
+      system,
+      user: (extra ? extra + '\n\n' : '') + instruction + '\n\n' + numbered,
+      maxTokens: Math.min(8192, Math.max(1024, numbered.length * 4))
+    });
+
+  let found = parseNumbered(await ask(), list.length);
+
+  if (found.size !== list.length) {
+    const missing = list.map((_, i) => i + 1).filter(i => !found.has(i));
+    found = parseNumbered(
+      await ask(
+        `Your previous attempt returned ${found.size} of ${list.length} items` +
+        (missing.length ? ` (missing ${missing.join(', ')})` : '') +
+        '. Return every item exactly once, numbered as given.'
+      ),
+      list.length
+    );
+  }
+
+  if (found.size !== list.length) {
+    throw new Error(`${label}: got ${found.size} of ${list.length} strings back`);
+  }
+  return list.map((_, i) => found.get(i + 1));
+}
+
+/* ---------------------------------------------------------------- */
+
+/**
+ * The gallery's translatable strings, in a fixed order, alongside enough
+ * identity (`cover`, `src`) for the theme to pair a translation back to the
+ * photo it belongs to. Reordering the album file therefore cannot shuffle
+ * captions onto the wrong images.
+ */
+function collectGallery(data) {
+  const slots = [];
+  const shape = { albums: [] };
+
+  for (const album of data.albums || []) {
+    // Keys are declared up front so the written file reads in the same
+    // order as the source, rather than in the order slots happen to fill.
+    const outAlbum = { cover: album.cover, name: '', description: '', photos: [] };
+    shape.albums.push(outAlbum);
+    slots.push({ set: v => { outAlbum.name = v; }, value: album.name || '' });
+    slots.push({ set: v => { outAlbum.description = v; }, value: album.description || '' });
+    for (const photo of album.photos || []) {
+      const outPhoto = { src: photo.src };
+      outAlbum.photos.push(outPhoto);
+      slots.push({ set: v => { outPhoto.caption = v; }, value: photo.caption || '' });
+    }
+  }
+  return { slots, shape };
+}
+
+async function translateGallery(ctx) {
+  const { client, system, promptKey, cfg, outDir, model } = ctx;
+  const src = await readYaml(GALLERY_DATA, null);
+  if (!src || !Array.isArray(src.albums)) return null;
+
+  const { slots, shape } = collectGallery(src);
+  const label = 'data/gallery.yml';
+  const outFile = path.join(outDir, 'data/gallery.yml');
+
+  // Only strings that still hold source-language text are sent; the rest
+  // (`Wallpaper 1`, `taste`) are already English and pass through untouched.
+  const todoIdx = slots
+    .map((s, i) => i)
+    .filter(i => hasSourceText(slots[i].value, cfg.source_language));
+
+  const hash = sha(promptKey + '|gallery|' + JSON.stringify(slots.map(s => s.value)));
+
+  let existing = null;
+  try {
+    existing = yaml.load(await fs.readFile(outFile, 'utf8'));
+  } catch { /* not translated yet */ }
+
+  const sourceMoved = existing ? existing.source_hash !== hash : true;
+
+  if (existing && existing.reviewed === true && !FORCE_REVIEWED) {
+    return { label, skipped: true, stale: sourceMoved };
+  }
+  if (existing && !sourceMoved && !FORCE) {
+    return { label, skipped: true, unchanged: true };
+  }
+  if (!todoIdx.length) {
+    return { label, skipped: true, empty: true };
+  }
+
+  const payload = todoIdx.map(i => slots[i].value);
+  const key = sha(promptKey + '|strings|' + payload.join('\n'));
+  const alreadyCached = await isCached(key);
+
+  const report = {
+    label,
+    strings: slots.length,
+    sending: payload.length,
+    requests: alreadyCached ? 0 : 1,
+    verdict: existing ? 'source changed' : 'not translated yet'
+  };
+
+  if (DRY) {
+    report.est = alreadyCached
+      ? 0
+      : priceOf(model, {
+          prompt_tokens: estimateTokens(system) + estimateTokens(payload.join('\n')),
+          completion_tokens: estimateTokens(payload.join('\n'))
+        });
+    return report;
+  }
+
+  const { text, hit } = await cached(key, async () =>
+    (await translateStrings(client, system, payload, label)).join('\n')
+  );
+  const lines = text.split('\n');
+  if (lines.length !== payload.length) {
+    throw new Error(`${label}: cached batch has ${lines.length} lines, expected ${payload.length}`);
+  }
+
+  // Untranslated slots keep their source value, so the output file is
+  // always complete and the theme never has to fall back per-string.
+  slots.forEach(s => s.set(s.value));
+  todoIdx.forEach((slotIndex, n) => slots[slotIndex].set(lines[n]));
+
+  const head = {
+    source: path.relative(ROOT, GALLERY_DATA),
+    source_hash: hash,
+    lang: cfg.target_language,
+    translator: `deepseek/${model}`,
+    translated_at: new Date().toISOString().slice(0, 10),
+    reviewed: false
+  };
+
+  await fs.mkdir(path.dirname(outFile), { recursive: true });
+  await fs.writeFile(
+    outFile,
+    '# Generated by tools/translate.mjs — edit and set `reviewed: true` to freeze.\n' +
+    '# Only the strings are translated; `cover` and `src` are identity, used to\n' +
+    '# pair each translation back to its album and photo.\n\n' +
+    yaml.dump(Object.assign(head, shape), { lineWidth: 100 }),
+    'utf8'
+  );
+
+  return Object.assign(report, { wrote: outFile, hit, requests: hit ? 0 : 1 });
+}
+
+/* ---------------------------------------------------------------- */
+
 async function main() {
   const cfg = await loadConfig();
   const outDir = path.join(ROOT, cfg.translations_dir, cfg.target_language);
@@ -203,12 +436,36 @@ async function main() {
 
   const system = systemPrompt(glossary, targetName);
   const promptKey = sha(PROMPT_VERSION + system);
-
-  let names = (await fs.readdir(POSTS)).filter(n => n.endsWith('.md')).sort();
-  if (ONLY) names = names.filter(n => n.includes(ONLY));
-  if (LIMIT) names = names.slice(0, LIMIT);
-
   const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
+
+  /* ---- What there is to translate --------------------------
+   * Posts keep their filename. Pages go one level down so a page called
+   * `about` can never collide with a post called `about`.
+   */
+  let units = [];
+
+  for (const name of (await fs.readdir(POSTS)).filter(n => n.endsWith('.md')).sort()) {
+    units.push({
+      kind: 'post',
+      label: name,
+      src: path.join(POSTS, name),
+      out: path.join(outDir, name)
+    });
+  }
+
+  for (const full of (await findPages(SOURCE)).sort()) {
+    const key = pageKey(full);
+    units.push({
+      kind: 'page',
+      label: `pages/${key}.md`,
+      src: full,
+      out: path.join(outDir, 'pages', key + '.md')
+    });
+  }
+
+  if (ONLY) units = units.filter(u => u.label.includes(ONLY));
+  if (LIMIT) units = units.slice(0, LIMIT);
+  const wantGallery = !ONLY || 'data/gallery.yml'.includes(ONLY);
 
   if (!DRY && !process.env.DEEPSEEK_API_KEY) {
     console.error('DEEPSEEK_API_KEY is not set.\n');
@@ -239,26 +496,35 @@ async function main() {
   );
 
   let translated = 0, skipped = 0, failed = 0, chunkTotal = 0, chunkCached = 0, estCost = 0;
+  let total = units.length;
   const reviewedStale = [];
 
-  for (const name of names) {
-    const srcPath = path.join(POSTS, name);
-    const raw = await fs.readFile(srcPath, 'utf8');
+  for (const unit of units) {
+    const raw = await fs.readFile(unit.src, 'utf8');
     const parsed = frontMatter.parse(raw);
 
     if (parsed.hide === true) {
-      console.log(`— ${name}  (hidden)`);
+      console.log(`— ${unit.label}  (hidden)`);
       skipped++;
       continue;
     }
 
     const body = parsed._content || '';
+    const { text: protectedBody, slots } = protect(body);
+
+    // Markup-only pages (the gallery, the empty links page) are not content.
+    // Their translatable strings, if any, live in source/_data.
+    if (unit.kind === 'page' && !hasSourceText(protectedBody, cfg.source_language)) {
+      if (STATUS) console.log(`— ${unit.label}  (markup only, nothing to translate)`);
+      total--;
+      continue;
+    }
+
     const hash = sha(promptKey + '\n' + (parsed.title || '') + '\n' + body);
-    const outPath = path.join(outDir, name);
 
     let existing = null;
     try {
-      existing = frontMatter.parse(await fs.readFile(outPath, 'utf8'));
+      existing = frontMatter.parse(await fs.readFile(unit.out, 'utf8'));
     } catch { /* not translated yet */ }
 
     const sourceMoved = existing ? existing.source_hash !== hash : true;
@@ -268,26 +534,25 @@ async function main() {
         // The important case: a proof-read translation whose source has since
         // been edited. Freezing it is correct — silently letting it look
         // current is not.
-        console.log(`⚠ ${name}  (reviewed, but THE SOURCE HAS CHANGED — translation is stale)`);
-        reviewedStale.push(name);
+        console.log(`⚠ ${unit.label}  (reviewed, but THE SOURCE HAS CHANGED — translation is stale)`);
+        reviewedStale.push(unit.label);
       } else {
-        console.log(`— ${name}  (reviewed, up to date)`);
+        console.log(`— ${unit.label}  (reviewed, up to date)`);
       }
       skipped++;
       continue;
     }
     if (existing && !sourceMoved && !FORCE) {
-      console.log(`— ${name}  (unchanged)`);
+      console.log(`— ${unit.label}  (unchanged)`);
       skipped++;
       continue;
     }
 
-    const { text: protectedBody, slots } = protect(body);
     const chunks = chunk(protectedBody, { maxChars: MAX_CHARS });
 
     // Work out what will actually cost money: chunks already in the cache are
     // free, so a one-paragraph edit is one request, not a whole document.
-    const titleKey = parsed.title ? sha(promptKey + '|title|' + parsed.title) : null;
+    const titleKey = parsed.title ? sha(promptKey + '|title2|' + parsed.title) : null;
     const chunkKeys = chunks.map(c => sha(promptKey + '|' + c));
     const allKeys = titleKey ? [titleKey, ...chunkKeys] : chunkKeys;
     const cachedFlags = await Promise.all(allKeys.map(isCached));
@@ -304,7 +569,7 @@ async function main() {
 
     const verdict = existing ? 'source changed' : 'not translated yet';
     console.log(
-      `▸ ${name}  (${verdict})  ${body.length} chars → ` +
+      `▸ ${unit.label}  (${verdict})  ${body.length} chars → ` +
       `${chunks.length} chunk(s)${titleKey ? ' + title' : ''}, ` +
       `${cachedNow}/${allKeys.length} cached, ${todo} to translate`
     );
@@ -313,15 +578,20 @@ async function main() {
 
     try {
       const titleOut = parsed.title
-        ? (await cached(sha(promptKey + '|title|' + parsed.title), () =>
-            translateChunk(client, system, parsed.title, `${name} (title)`)
+        ? (await cached(sha(promptKey + '|title2|' + parsed.title), () =>
+            translateChunk(
+              client, system, parsed.title, `${unit.label} (title)`,
+              'The text below is the title of a blog post or page. Translate it as a ' +
+              'title: keep it short, no trailing punctuation, no quotation marks, and ' +
+              'output the title alone.'
+            )
           ))
         : { text: '', hit: false };
       if (titleOut.hit) chunkCached++;
 
       const results = await pool(chunks, CONCURRENCY, async (c, i) => {
         const r = await cached(sha(promptKey + '|' + c), () =>
-          translateChunk(client, system, c, `${name} chunk ${i + 1}/${chunks.length}`)
+          translateChunk(client, system, c, `${unit.label} chunk ${i + 1}/${chunks.length}`)
         );
         if (r.hit) chunkCached++;
         return r.text;
@@ -331,9 +601,9 @@ async function main() {
       const finalBody = restore(joined, slots);
 
       const head = {
-        source: path.relative(ROOT, srcPath),
+        source: path.relative(ROOT, unit.src),
         source_hash: hash,
-        title: titleOut.text || parsed.title || name,
+        title: titleOut.text || parsed.title || path.basename(unit.src),
         lang: cfg.target_language,
         translator: `deepseek/${model}`,
         translated_at: new Date().toISOString().slice(0, 10),
@@ -342,17 +612,55 @@ async function main() {
         reviewed: false
       };
 
+      await fs.mkdir(path.dirname(unit.out), { recursive: true });
       await fs.writeFile(
-        outPath,
+        unit.out,
         '---\n' + yaml.dump(head, { lineWidth: 100 }) + '---\n\n' + finalBody.trim() + '\n',
         'utf8'
       );
-      console.log(`  ✓ ${path.relative(ROOT, outPath)}`);
+      console.log(`  ✓ ${path.relative(ROOT, unit.out)}`);
       translated++;
     } catch (err) {
-      console.error(`  ✗ ${name}: ${err.message}`);
+      console.error(`  ✗ ${unit.label}: ${err.message}`);
       console.error('    left untranslated — the previous output, if any, is untouched');
       failed++;
+    }
+  }
+
+  /* ---- Data files ------------------------------------------ */
+  if (wantGallery) {
+    try {
+      const g = await translateGallery({ client, system, promptKey, cfg, outDir, model });
+      if (g) {
+        total++;
+        if (g.skipped) {
+          skipped++;
+          if (g.stale) {
+            console.log(`⚠ ${g.label}  (reviewed, but THE SOURCE HAS CHANGED — translation is stale)`);
+            reviewedStale.push(g.label);
+          } else if (g.empty) {
+            console.log(`— ${g.label}  (nothing to translate)`);
+          } else {
+            console.log(`— ${g.label}  (unchanged)`);
+          }
+        } else {
+          chunkTotal += g.requests;
+          estCost += g.est || 0;
+          console.log(
+            `▸ ${g.label}  (${g.verdict})  ${g.strings} string(s), ` +
+            `${g.sending} to translate, ${g.requests} request(s)`
+          );
+          if (!DRY) {
+            if (g.hit) chunkCached++;
+            console.log(`  ✓ ${path.relative(ROOT, g.wrote)}`);
+            translated++;
+          }
+        }
+      }
+    } catch (err) {
+      console.error(`  ✗ data/gallery.yml: ${err.message}`);
+      failed++;
+      total++;
     }
   }
 
@@ -366,14 +674,14 @@ async function main() {
 
   if (STATUS) {
     console.log(
-      `${names.length - skipped} need work · ${skipped} up to date/frozen/hidden · ` +
+      `${total - skipped} need work · ${skipped} up to date/frozen/hidden · ` +
       `${reviewedStale.length} reviewed-but-stale`
     );
     return;
   }
   if (DRY) {
     console.log(
-      `Would translate ${names.length - skipped} post(s) in ${chunkTotal} request(s) ` +
+      `Would translate ${total - skipped} document(s) in ${chunkTotal} request(s) ` +
       `(cached chunks are free).`
     );
     console.log(`Estimated cost ≈ $${estCost.toFixed(4)} at ${isPeak() ? 'peak' : 'off-peak'} rates.`);

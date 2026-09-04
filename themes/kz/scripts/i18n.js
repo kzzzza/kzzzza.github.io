@@ -16,45 +16,32 @@ const yamlFront = require('hexo-front-matter');
  *             the default, so the theme works out of the box for a
  *             monolingual site.
  *
- *   bilingual Posts are written in `source_language` and served at their
- *             normal permalink. Machine translations are read from
- *             `translations_dir/<target_language>/` and served as a
- *             self-contained section under /<target_language>/ — posts,
- *             the post index, and the archive — cross-linked to the
- *             originals by hreflang.
+ *   bilingual Posts and pages are written in `source_language` and served at
+ *             their normal permalink. The whole site is mirrored under
+ *             /<target_language>/ — posts, the post index, the archive, the
+ *             taxonomies and every standalone page — so the language
+ *             switcher is present on every document and never dead-ends.
+ *
+ * The mirror is built from whatever is on disk. A section with a
+ * translation file uses it; a section without one (the gallery, whose
+ * translatable strings live in a data file, or a page you have not
+ * translated yet) mirrors its source content so the route still exists.
+ * That is deliberate: a missing translation must degrade to "same text,
+ * right language shell", never to a missing page and a vanished switcher.
+ *
+ * `entry_language` picks which side a visitor lands on. It changes links
+ * and the language the home page renders in — never URLs, so the source
+ * language keeps its canonical permalinks.
  *
  * Translations are produced out of band by `tools/translate.mjs`; this file
- * only consumes what is on disk. A site with no translation files still
- * builds — it just serves one language.
+ * only consumes what is on disk.
  */
 
-const DEFAULTS = {
-  mode: 'single',
-  ui_language: 'en',
-  source_language: 'zh-CN',
-  target_language: 'en',
-  translations_dir: 'i18n',
-  show_translation_notice: true
-};
+const shared = require('./lib/i18n-config');
+const { baseLanguage, entryLanguage, routeKey, outPath, isEntryPath } = shared;
 
-function normalise(raw) {
-  const cfg = Object.assign({}, DEFAULTS, raw || {});
-  if (cfg.mode !== 'bilingual') cfg.mode = 'single';
-  return cfg;
-}
-
-function config() {
-  return normalise(hexo.theme.config && hexo.theme.config.i18n);
-}
-
-/** The language the default (untranslated) side of the site is written in. */
-function baseLanguage(cfg) {
-  return cfg.mode === 'bilingual' ? cfg.source_language : cfg.ui_language;
-}
-
-function translationsRoot(cfg) {
-  return path.resolve(hexo.base_dir, cfg.translations_dir, cfg.target_language);
-}
+const config = () => shared.config(hexo);
+const translationsRoot = cfg => shared.translationsRoot(hexo, cfg);
 
 /* =============================================================
  * Locale binding
@@ -69,9 +56,11 @@ hexo.extend.filter.register('template_locals', function(locals) {
   const cfg = config();
   const page = locals.page || {};
   // Hexo's own i18n filter has already guessed a language from
-  // `config.language`. Override it: only pages this theme generated carry
-  // `kz_forced_lang`, and everything else is the base language.
-  const lang = page.kz_forced_lang || baseLanguage(cfg);
+  // `config.language`. Override it: pages this theme generated carry
+  // `kz_forced_lang`, the landing page and the 404 take the entry
+  // language, and everything else is the base language.
+  const lang = page.kz_forced_lang
+    || (isEntryPath(page.path) ? entryLanguage(cfg) : baseLanguage(cfg));
 
   page.lang = lang;
   locals.page = page;
@@ -112,14 +101,24 @@ hexo.extend.helper.register('kz_lang', function() {
   return (this.page && this.page.lang) || baseLanguage(config());
 });
 
+hexo.extend.helper.register('kz_entry_lang', function() {
+  return entryLanguage(config());
+});
+
 hexo.extend.helper.register('kz_is_bilingual', function() {
   return config().mode === 'bilingual';
 });
 
+/** The landing page carries no switcher — it is the door, not a room. */
+hexo.extend.helper.register('kz_is_home', function() {
+  return routeKey(this.page && this.page.path) === '';
+});
+
 /**
- * Rewrite a nav URL to its counterpart in the current language, when one
- * exists. Sections that are not translated (tags, gallery, links, about)
- * keep pointing at the default side rather than 404ing.
+ * Rewrite a nav URL to its counterpart in the current language. Every
+ * section of the site is mirrored, so in practice this always resolves;
+ * anything that somehow has no counterpart keeps its original URL rather
+ * than 404ing.
  */
 hexo.extend.helper.register('kz_localized_url', function(url) {
   const cfg = config();
@@ -133,13 +132,15 @@ hexo.extend.helper.register('kz_localized_url', function(url) {
 
 /**
  * The same page in the other language, or null. Drives the header switcher
- * and the hreflang links.
+ * and the hreflang links. The landing page has no counterpart by design.
  */
 hexo.extend.helper.register('kz_alternate', function() {
   const cfg = config();
   if (cfg.mode !== 'bilingual') return null;
 
   const page = this.page || {};
+  if (isEntryPath(page.path)) return null;
+
   const target = cfg.target_language;
   const prefix = new RegExp('^' + target + '/');
 
@@ -187,9 +188,25 @@ function listTranslations(cfg) {
     .filter(Boolean);
 }
 
-/** Route keys are directory-style; `posts/index.html` and `posts/` are one page. */
-function routeKey(p) {
-  return String(p || '').replace(/index\.html$/, '').replace(/^\/+/, '');
+/**
+ * Translated standalone pages live one level down, in
+ * `i18n/<lang>/pages/<key>.md`, keyed the same way `pageKey` derives from a
+ * page's source path.
+ */
+function readPageTranslation(cfg, key) {
+  const file = path.join(translationsRoot(cfg), 'pages', key + '.md');
+  let raw;
+  try {
+    raw = fs.readFileSync(file, 'utf8');
+  } catch (e) {
+    return null;
+  }
+  try {
+    return yamlFront.parse(raw);
+  } catch (e) {
+    hexo.log.warn('[kz] cannot parse page translation %s: %s', key, e.message);
+    return null;
+  }
 }
 
 /** `source/_posts/Note_learn_rl.md` -> `Note_learn_rl.md` */
@@ -197,11 +214,35 @@ function sourceKey(source) {
   return String(source || '').split('/').pop();
 }
 
+/** `about/index.md` -> `about`;  `notes/foo.md` -> `notes/foo` */
+function pageKey(source) {
+  return String(source || '')
+    .replace(/\.md$/i, '')
+    .replace(/\/index$/i, '');
+}
+
+/**
+ * Copy a page's front matter without the identity fields — those are
+ * rewritten for the mirrored copy and must not leak from the original.
+ */
+const PAGE_OMIT = new Set([
+  'path', 'permalink', 'full_source', 'source', 'asset_dir', 'raw', '_id',
+  'lang', 'language', 'content', 'excerpt', 'more', 'layout', 'prev', 'next'
+]);
+
+function carryFrontMatter(page) {
+  const out = {};
+  for (const key of Object.keys(page)) {
+    if (PAGE_OMIT.has(key)) continue;
+    out[key] = page[key];
+  }
+  return out;
+}
+
 /* =============================================================
  * Generator
  *
- * Emits a complete section for the target language: one page per
- * translated post, a paginated post index, and an archive. Everything is
+ * Emits a complete mirror of the site in the target language. Everything is
  * plain data — the same templates render both language sides.
  * ========================================================== */
 
@@ -214,17 +255,21 @@ hexo.extend.generator.register('kz-translations', function(locals) {
 
   if (cfg.mode !== 'bilingual') return empty();
 
-  const translations = listTranslations(cfg);
-  if (!translations.length) return empty();
+  const target = cfg.target_language;
+  const routes = {};
+  const pages = [];
 
+  /* ---- Posts ------------------------------------------------
+   * Only posts with a translation file are mirrored. A post with no
+   * translation legitimately has no other-language version, and the
+   * switcher correctly disappears on it rather than linking to Chinese
+   * text dressed up as English. `npm run translate:status` lists them.
+   */
   const bySource = new Map();
   locals.posts.each(post => bySource.set(sourceKey(post.source), post));
 
-  const target = cfg.target_language;
-  const routes = {};
-  const jobs = [];
-
-  for (const { file, data } of translations) {
+  const postJobs = [];
+  for (const { file, data } of listTranslations(cfg)) {
     const post = bySource.get(sourceKey(data.source));
     if (!post) {
       hexo.log.warn('[kz] translation %s points at a post that no longer exists (%s)', file, data.source);
@@ -232,29 +277,27 @@ hexo.extend.generator.register('kz-translations', function(locals) {
     }
     if (post.hide) continue;
 
-    const originalPath = String(post.path);
-    const localizedPath = target + '/' + originalPath;
-    routes[originalPath] = localizedPath;
+    const originalRoute = routeKey(post.path);
+    const localizedRoute = target + '/' + originalRoute;
+    routes[originalRoute] = localizedRoute;
 
-    jobs.push(
+    postJobs.push(
       hexo.post
         .render(null, { content: data._content, engine: 'md' })
         .then(rendered => ({
-          post,
-          entry: {
-            path: localizedPath,
-            title: data.title || post.title,
-            date: post.date,
-            updated: post.updated,
-            tags: post.tags,
-            source: post.source,
-            content: rendered.content,
-            excerpt: '',
-            reviewed: data.reviewed === true,
-            translator: data.translator || '',
-            translated_at: data.translated_at || '',
-            canonical_path: originalPath
-          }
+          path: localizedRoute,
+          title: data.title || post.title,
+          date: post.date,
+          updated: post.updated,
+          tags: post.tags,
+          tag_names: (post.tags && post.tags.toArray ? post.tags.toArray() : []).map(t => t.name),
+          source: post.source,
+          content: rendered.content,
+          excerpt: '',
+          reviewed: data.reviewed === true,
+          translator: data.translator || '',
+          translated_at: data.translated_at || '',
+          canonical_path: originalRoute
         }))
         .catch(err => {
           hexo.log.error('[kz] failed to render translation %s: %s', file, err.message);
@@ -263,20 +306,69 @@ hexo.extend.generator.register('kz-translations', function(locals) {
     );
   }
 
-  return Promise.all(jobs).then(results => {
-    const items = results.filter(Boolean).map(r => r.entry);
-    if (!items.length) return empty();
+  /* ---- Standalone pages -------------------------------------
+   * Mirrored unconditionally. With a translation file the body is the
+   * translation; without one it is the source body, which is right for
+   * pages whose translatable strings live elsewhere (the gallery) or are
+   * simply not translated yet. Either way the route exists, so the nav
+   * and the switcher never drop a visitor back into the other language.
+   */
+  const pageJobs = [];
+  locals.pages.each(p => {
+    if (!/\.md$/i.test(String(p.source || ''))) return; // stray source/ assets
+    if (p.hide === true) return;
 
+    const originalRoute = routeKey(p.path);
+    if (originalRoute === '' || originalRoute === '404.html') return; // entry pages
+
+    const localizedRoute = target + '/' + originalRoute;
+    routes[originalRoute] = localizedRoute;
+
+    const key = pageKey(p.source);
+    const tr = readPageTranslation(cfg, key);
+    const base = carryFrontMatter(p);
+
+    const finish = (content, translated, title) =>
+      pages.push({
+        path: outPath(localizedRoute),
+        layout: [p.layout || 'page', 'page'],
+        data: Object.assign(base, {
+          title: title || p.title,
+          content,
+          lang: target,
+          kz_forced_lang: target,
+          kz_translated: translated,
+          reviewed: tr ? tr.reviewed === true : false,
+          canonical_path: originalRoute
+        })
+      });
+
+    if (!tr) {
+      finish(p.content, false, p.title);
+      return;
+    }
+
+    pageJobs.push(
+      hexo.post
+        .render(null, { content: tr._content || '', engine: 'md' })
+        .then(rendered => finish(rendered.content, true, tr.title))
+        .catch(err => {
+          hexo.log.error('[kz] failed to render page translation %s: %s', key, err.message);
+          finish(p.content, false, p.title);
+        })
+    );
+  });
+
+  return Promise.all([Promise.all(postJobs), Promise.all(pageJobs)]).then(([postResults]) => {
+    const items = postResults.filter(Boolean);
     items.sort((a, b) => b.date - a.date);
 
-    const pages = [];
-
-    // ---- Post pages ------------------------------------------
+    /* ---- Post pages ---------------------------------------- */
     items.forEach((entry, i) => {
       const newer = items[i - 1];
       const older = items[i + 1];
       pages.push({
-        path: entry.path,
+        path: outPath(entry.path),
         layout: ['post'],
         data: Object.assign({}, entry, {
           lang: target,
@@ -288,60 +380,153 @@ hexo.extend.generator.register('kz-translations', function(locals) {
       });
     });
 
-    // ---- Paginated post index --------------------------------
-    const perPage = (hexo.config.index_generator && hexo.config.index_generator.per_page) || 10;
-    const base = target + '/' + (hexo.config.index_generator.path || 'posts');
+    /* ---- Paginated listings --------------------------------
+     * One helper for the post index and the date archives, so the mirror
+     * paginates exactly the way Hexo's own generators do — otherwise
+     * /archives/2026/page/2/ would exist in Chinese and 404 in English.
+     */
     const paginationDir = hexo.config.pagination_dir || 'page';
-    const total = perPage > 0 ? Math.ceil(items.length / perPage) : 1;
 
-    routes[(hexo.config.index_generator.path || 'posts') + '/'] = base + '/';
+    function paginate(sourceDir, list, layout, extra) {
+      const perPage = extra.perPage;
+      const localBase = target + '/' + sourceDir;
+      const total = perPage > 0 ? Math.max(1, Math.ceil(list.length / perPage)) : 1;
 
-    for (let i = 0; i < total; i++) {
-      const current = i + 1;
-      const slice = perPage > 0 ? items.slice(i * perPage, (i + 1) * perPage) : items;
-      const pagePath = current === 1 ? base + '/' : `${base}/${paginationDir}/${current}/`;
+      routes[sourceDir] = localBase;
+
+      for (let i = 0; i < total; i++) {
+        const current = i + 1;
+        const slice = perPage > 0 ? list.slice(i * perPage, (i + 1) * perPage) : list;
+        const suffix = current === 1 ? '' : `${paginationDir}/${current}/`;
+        const route = localBase + suffix;
+        if (current > 1) routes[sourceDir + suffix] = route;
+
+        pages.push({
+          path: outPath(route),
+          layout: [layout],
+          data: Object.assign({}, extra.data, {
+            lang: target,
+            kz_forced_lang: target,
+            canonical_path: sourceDir + suffix,
+            posts: slice,
+            total,
+            current,
+            prev: current > 1 ? current - 1 : 0,
+            next: current < total ? current + 1 : 0,
+            prev_link: current > 1
+              ? localBase + (current - 1 === 1 ? '' : `${paginationDir}/${current - 1}/`)
+              : '',
+            next_link: current < total ? `${localBase}${paginationDir}/${current + 1}/` : '',
+            kz_entry_count: list.length
+          })
+        });
+      }
+    }
+
+    /* ---- Post index ---------------------------------------- */
+    const indexPath = (hexo.config.index_generator && hexo.config.index_generator.path) || 'posts';
+    paginate(indexPath + '/', items, 'index', {
+      perPage: (hexo.config.index_generator && hexo.config.index_generator.per_page) || 10,
+      data: {}
+    });
+
+    /* ---- Archive, and the year/month pages under it --------
+     * Nothing in the theme links to the date archives, but Hexo generates
+     * them and search engines index them, so a visitor can land on one.
+     * A page a visitor can land on needs the switcher.
+     */
+    const archiveDir = hexo.config.archive_dir || 'archives';
+    const archivePerPage = hexo.config.archive_generator
+      && hexo.config.archive_generator.per_page != null
+      ? hexo.config.archive_generator.per_page
+      : (hexo.config.per_page != null ? hexo.config.per_page : 10);
+
+    paginate(archiveDir + '/', items, 'archive', { perPage: 0, data: {} });
+
+    const byYear = new Map();
+    const byMonth = new Map();
+    items.forEach(entry => {
+      const d = entry.date;
+      const year = d.year ? d.year() : new Date(d).getFullYear();
+      const month = d.month ? d.month() + 1 : new Date(d).getMonth() + 1;
+      const mKey = year + '/' + String(month).padStart(2, '0');
+      if (!byYear.has(year)) byYear.set(year, []);
+      byYear.get(year).push(entry);
+      if (!byMonth.has(mKey)) byMonth.set(mKey, { year, month, list: [] });
+      byMonth.get(mKey).list.push(entry);
+    });
+
+    byYear.forEach((list, year) => {
+      paginate(`${archiveDir}/${year}/`, list, 'archive', {
+        perPage: archivePerPage,
+        data: { year }
+      });
+    });
+    byMonth.forEach(({ year, month, list }) => {
+      paginate(`${archiveDir}/${year}/${String(month).padStart(2, '0')}/`, list, 'archive', {
+        perPage: archivePerPage,
+        data: { year, month }
+      });
+    });
+
+    /* ---- Taxonomies ----------------------------------------
+     * Counts come from the translated posts, not the source ones: a tag
+     * page in the English section lists what actually exists in English.
+     * A tag with nothing translated under it is skipped, so the index
+     * never links to an empty page.
+     */
+    [
+      { collection: 'tags', dirKey: 'tag_dir', fallbackDir: 'tags', field: 'tag_names', pageKeyName: 'tag', indexLayout: 'tags', itemLayout: 'tag' },
+      { collection: 'categories', dirKey: 'category_dir', fallbackDir: 'categories', field: 'category_names', pageKeyName: 'category', indexLayout: 'categories', itemLayout: 'category' }
+    ].forEach(spec => {
+      const source = locals[spec.collection];
+      if (!source || !source.length) return;
+
+      const dir = hexo.config[spec.dirKey] || spec.fallbackDir;
+      const listed = [];
+
+      source.each(term => {
+        const tagged = items.filter(e => (e[spec.field] || []).indexOf(term.name) !== -1);
+        if (!tagged.length) return; // exists in the source language only
+
+        const originalRoute = routeKey(term.path);
+        const localizedRoute = target + '/' + originalRoute;
+        routes[originalRoute] = localizedRoute;
+
+        listed.push({ name: term.name, length: tagged.length, path: localizedRoute });
+        pages.push({
+          path: outPath(localizedRoute),
+          layout: [spec.itemLayout],
+          data: {
+            lang: target,
+            kz_forced_lang: target,
+            canonical_path: originalRoute,
+            [spec.pageKeyName]: term.name,
+            posts: tagged
+          }
+        });
+      });
+
+      routes[dir + '/'] = target + '/' + dir + '/';
+      listed.sort((a, b) => b.length - a.length);
       pages.push({
-        path: pagePath,
-        layout: ['index'],
+        path: outPath(target + '/' + dir + '/'),
+        layout: [spec.indexLayout],
         data: {
           lang: target,
           kz_forced_lang: target,
-          canonical_path: current === 1
-            ? (hexo.config.index_generator.path || 'posts') + '/'
-            : `${hexo.config.index_generator.path || 'posts'}/${paginationDir}/${current}/`,
-          posts: slice,
-          total,
-          current,
-          prev: current > 1 ? current - 1 : 0,
-          next: current < total ? current + 1 : 0,
-          prev_link: current > 1
-            ? (current - 1 === 1 ? base + '/' : `${base}/${paginationDir}/${current - 1}/`)
-            : '',
-          next_link: current < total ? `${base}/${paginationDir}/${current + 1}/` : '',
-          kz_entry_count: items.length
+          canonical_path: dir + '/',
+          kz_terms: listed
         }
       });
-    }
-
-    // ---- Archive ---------------------------------------------
-    const archiveDir = hexo.config.archive_dir || 'archives';
-    routes[archiveDir + '/'] = target + '/' + archiveDir + '/';
-    pages.push({
-      path: target + '/' + archiveDir + '/',
-      layout: ['archive'],
-      data: {
-        lang: target,
-        kz_forced_lang: target,
-        canonical_path: archiveDir + '/',
-        posts: items,
-        total: 1,
-        current: 1,
-        kz_entry_count: items.length
-      }
     });
 
     hexo.locals.set('kz_localized_routes', () => routes);
-    hexo.log.info('[kz] generated %d %s post(s) + index + archive', items.length, target);
+    hexo.log.info(
+      '[kz] mirrored %d route(s) into /%s/ (%d translated post(s))',
+      Object.keys(routes).length, target, items.length
+    );
     return pages;
   });
 });
+
