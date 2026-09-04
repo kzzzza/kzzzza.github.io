@@ -151,6 +151,17 @@ so a build never needs an API key and a site with no translation files still
 works. To generate them:
 
 ```sh
+npm run css:check                     # stylesheet invariants, no browser
+```
+
+Two invariants that both cost a release to learn: a custom property whose
+value is a quoted string (`hexo-config()` returns YAML values as Stylus
+*strings*, so `--accent` needs `unquote()` or every `var(--accent)` on the
+site is silently invalid), and a class styled by two of the stylesheets in
+`source/css` (each file owns a component; `.term-bar` once belonged to both
+the shell's title bar and the taxonomy chart).
+
+```sh
 cp .env.example .env                  # then fill in DEEPSEEK_API_KEY
 npm run translate:check               # placeholder round-trip tests, no API calls
 npm run translate:status              # what is translated / stale / frozen

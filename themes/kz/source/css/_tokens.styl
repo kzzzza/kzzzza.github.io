@@ -6,7 +6,14 @@
 $font-serif = unquote(hexo-config('font.serif') || '"Noto Serif SC", Georgia, serif')
 $font-mono  = unquote(hexo-config('font.mono')  || '"JetBrains Mono", Menlo, monospace')
 $measure    = unquote(hexo-config('font.measure') || '36em')
-$accent-hex = hexo-config('accent') || '#ffb000'
+// unquote() is not optional. hexo-config() hands back the YAML value as a
+// Stylus *string*, so without it this emits `--accent: '#ffb000'` — a
+// string, not a colour, which makes every `var(--accent)` declaration on
+// the site invalid at computed-value time. Colour usages fail quietly (the
+// property falls back to inherited ink and still looks deliberate), which
+// is why it went unnoticed until a `background: var(--accent)` turned up
+// and simply painted nothing.
+$accent-hex = unquote(hexo-config('accent') || '#ffb000')
 
 $header-h = 3.5rem
 $ease = cubic-bezier(0.22, 0.61, 0.36, 1)

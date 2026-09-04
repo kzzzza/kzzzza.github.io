@@ -10,7 +10,8 @@
     "translate": "node tools/translate.mjs",
     "translate:dry": "node tools/translate.mjs --dry-run",
     "translate:check": "node tools/check-protect.mjs",
-    "translate:status": "node tools/translate.mjs --status"
+    "translate:status": "node tools/translate.mjs --status",
+    "css:check": "node tools/check-css.mjs"
   },
   "hexo": {
     "version": "8.1.1"
