@@ -1,5 +1,5 @@
 <%
-  // `posts` is passed in by the caller.
+  // `posts` is passed in by the caller: a Warehouse array or plain objects.
   var list = locals.posts;
 %>
 <ul class="post-list">
@@ -14,7 +14,7 @@
         <div class="post-item-meta">
           <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
           <span class="sep" aria-hidden="true">·</span>
-          <span><%= kz_readtime(post.content) %> min</span>
+          <span><%= t('post.minutes', kz_readtime(post.content)) %></span>
           <% if (post.tags && post.tags.length) { %>
             <span class="sep" aria-hidden="true">·</span>
             <span class="post-item-tags">

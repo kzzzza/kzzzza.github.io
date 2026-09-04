@@ -1,19 +1,29 @@
+<%
+  var alt = kz_alternate();
+%>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="site-brand" href="<%- url_for('/') %>" aria-label="Home">
+    <a class="site-brand" href="<%- url_for('/') %>" aria-label="<%= config.title %>">
       <span class="brand-mark" aria-hidden="true">~</span><span class="brand-name"><%= (theme.profile && theme.profile.name) || config.title %></span>
     </a>
 
-    <nav class="site-nav" aria-label="Main">
+    <nav class="site-nav" aria-label="<%= t('ui.menu') %>">
       <% (theme.nav || []).forEach(function(item) {
+           var href = kz_localized_url(item.url);
            var active = String(page.path || '').indexOf(String(item.url).replace(/^\/|\/$/g, '')) === 0;
       %>
-        <a class="site-nav-item<%= active ? ' is-active' : '' %>" href="<%- url_for(item.url) %>"><%= item.text %></a>
+        <a class="site-nav-item<%= active ? ' is-active' : '' %>" href="<%- url_for(href) %>"><%= t('nav.' + item.text) %></a>
       <% }) %>
     </nav>
 
+    <% if (alt) { %>
+      <a class="lang-toggle" href="<%- url_for(alt.path) %>"
+         hreflang="<%= alt.lang %>" lang="<%= alt.lang %>"
+         title="<%= t('lang.switch_to') %>" aria-label="<%= t('lang.switch_to') %>"><%= t('lang.label') %></a>
+    <% } %>
+
     <button class="scheme-toggle" id="scheme-toggle" type="button"
-            aria-label="Toggle colour scheme" title="Toggle colour scheme">
+            aria-label="<%= t('ui.toggle_scheme') %>" title="<%= t('ui.toggle_scheme') %>">
       <span class="scheme-toggle-mark" aria-hidden="true"></span>
     </button>
   </div>

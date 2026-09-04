@@ -383,3 +383,28 @@ html[data-scheme='dark'] .scheme-toggle-mark
 
     &:hover
       color var(--accent)
+
+// ---- Language toggle -----------------------------------------
+// Sits with the scheme toggle as a pair of header controls. Rendered only
+// when the current page has a counterpart in the other language.
+.lang-toggle
+  flex none
+  display inline-flex
+  align-items center
+  height 1.6rem
+  min-width 1.9rem
+  padding 0 0.4em
+  border 1px solid var(--line)
+  border-radius 2px
+  color var(--muted)
+  font-family var(--font-mono)
+  font-size 0.72rem
+  line-height 1
+  transition color 0.18s var(--ease), border-color 0.18s var(--ease)
+
+  &:hover, &:focus-visible
+    color var(--accent)
+    border-color var(--accent)
+
+.header-inner .lang-toggle + .scheme-toggle
+  margin-left -0.9rem

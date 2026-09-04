@@ -2,6 +2,8 @@
   var showToc = theme.post && theme.post.toc && !page.no_toc;
   var tocHtml = showToc ? toc(page.content, { list_number: false, max_depth: 3 }) : '';
   var hasToc = showToc && tocHtml && tocHtml.replace(/<[^>]+>/g, '').trim().length > 0;
+  var i18n = theme.i18n || {};
+  var showNotice = page.kz_translated && i18n.show_translation_notice !== false && !page.reviewed;
 %>
 <article class="post<%= hasToc ? ' has-toc' : '' %>">
   <div class="wrap">
@@ -12,9 +14,9 @@
       <div class="post-meta">
         <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
         <span class="sep" aria-hidden="true">·</span>
-        <span><%= kz_wordcount(page.content) %> words</span>
+        <span><%= t('post.words', kz_wordcount(page.content)) %></span>
         <span class="sep" aria-hidden="true">·</span>
-        <span><%= kz_readtime(page.content) %> min</span>
+        <span><%= t('post.minutes', kz_readtime(page.content)) %></span>
         <% if (page.tags && page.tags.length) { %>
           <span class="sep" aria-hidden="true">·</span>
           <span class="post-item-tags">
@@ -22,6 +24,13 @@
           </span>
         <% } %>
       </div>
+
+      <% if (showNotice) { %>
+        <p class="translation-notice">
+          <%= t('ui.translated_notice') %>
+          <a href="<%- url_for(page.canonical_path) %>" hreflang="<%= i18n.source_language %>"><%= t('ui.view_original') %></a>
+        </p>
+      <% } %>
     </header>
 
     <div class="post-body">
@@ -30,23 +39,23 @@
       </div>
 
       <% if (hasToc) { %>
-        <aside class="toc" aria-label="Table of contents">
-          <p class="toc-title">contents</p>
+        <aside class="toc" aria-label="<%= t('post.toc') %>">
+          <p class="toc-title"><%= t('post.toc') %></p>
           <div class="toc-body"><%- tocHtml %></div>
         </aside>
       <% } %>
     </div>
 
-    <nav class="post-nav" aria-label="Adjacent posts">
+    <nav class="post-nav" aria-label="<%= t('ui.adjacent') %>">
       <% if (page.prev) { %>
         <a class="post-nav-item is-prev" href="<%- url_for(page.prev.path) %>">
-          <span class="post-nav-dir">← previous</span>
+          <span class="post-nav-dir">← <%= t('post.prev') %></span>
           <span class="post-nav-title"><%= page.prev.title %></span>
         </a>
       <% } else { %><span></span><% } %>
       <% if (page.next) { %>
         <a class="post-nav-item is-next" href="<%- url_for(page.next.path) %>">
-          <span class="post-nav-dir">next →</span>
+          <span class="post-nav-dir"><%= t('post.next') %> →</span>
           <span class="post-nav-title"><%= page.next.title %></span>
         </a>
       <% } %>

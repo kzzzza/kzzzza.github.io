@@ -1,0 +1,87 @@
+# =============================================================
+# Translation glossary: 中文 → English
+#
+# Injected into the translator's system prompt. Terms listed here are
+# rendered consistently across every post — the single most effective
+# quality lever for a technical blog, because machine translation is
+# otherwise happy to call the same concept three different things.
+#
+# Editing this file invalidates the translation cache (it is part of the
+# prompt hash), so the next run retranslates everything. Batch your edits.
+# =============================================================
+
+# ---- Robotics / control --------------------------------------
+人形机器人: humanoid robot
+运动重定向: motion retargeting
+重定向: retargeting
+全身控制: whole-body control (WBC)
+力位混合控制: hybrid force-position control
+力控: force control
+阻抗控制: impedance control
+导纳控制: admittance control
+关节空间: joint space
+任务空间: task space
+末端执行器: end-effector
+逆运动学: inverse kinematics
+正运动学: forward kinematics
+动力学模型: dynamics model
+轨迹跟踪: trajectory tracking
+零力矩点: zero moment point (ZMP)
+步态: gait
+仿真到现实: sim-to-real
+
+# ---- Reinforcement learning ----------------------------------
+强化学习: reinforcement learning
+策略梯度: policy gradient
+值函数: value function
+状态值函数: state-value function
+动作值函数: action-value function
+时序差分: temporal difference (TD)
+蒙特卡洛: Monte Carlo
+置信域: trust region
+优势函数: advantage function
+奖励函数: reward function
+回报: return
+折扣因子: discount factor
+探索与利用: exploration and exploitation
+经验回放: experience replay
+在线策略: on-policy
+离线策略: off-policy
+随机近似: stochastic approximation
+后继表征: successor representation
+行为基础模型: behavior foundation model (BFM)
+环境动态: environment dynamics
+任务奖励: task reward
+解耦: decoupling
+
+# ---- ML / general --------------------------------------------
+深度学习: deep learning
+神经网络: neural network
+损失函数: loss function
+梯度下降: gradient descent
+过拟合: overfitting
+微调: fine-tuning
+预训练: pre-training
+基线: baseline
+消融实验: ablation study
+超参数: hyperparameter
+
+# ---- Tooling / dev -------------------------------------------
+虚拟环境: virtual environment
+依赖管理: dependency management
+包管理器: package manager
+工具链: toolchain
+配置文件: configuration file
+命令行: command line
+校园网: campus network
+认证: authentication
+环境变量: environment variable
+构建: build
+部署: deploy
+
+# ---- Blog / meta ---------------------------------------------
+笔记: notes
+踩坑记录: troubleshooting log
+学习路径: learning path
+个人博客: personal blog
+综述: survey

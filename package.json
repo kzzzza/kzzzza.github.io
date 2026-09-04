@@ -6,7 +6,10 @@
     "build": "hexo generate",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
-    "server": "hexo server"
+    "server": "hexo server",
+    "translate": "node tools/translate.mjs",
+    "translate:dry": "node tools/translate.mjs --dry-run",
+    "translate:check": "node tools/check-protect.mjs"
   },
   "hexo": {
     "version": "8.1.1"

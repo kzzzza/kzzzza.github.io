@@ -1,16 +1,19 @@
 <%
-  var posts = page.posts.toArray();
+  var posts = page.posts.toArray ? page.posts.toArray() : page.posts;
   var groups = {};
   posts.forEach(function(p) {
     var y = date(p.date, 'YYYY');
     (groups[y] = groups[y] || []).push(p);
   });
   var years = Object.keys(groups).sort(function(a, b) { return b - a; });
+  var label = page.year
+    ? page.year + (page.month ? '-' + String(page.month).padStart(2, '0') : '')
+    : t('page.archives');
 %>
 <div class="wrap">
   <header class="page-head">
-    <h1 class="page-title"><%= page.year ? page.year + (page.month ? '-' + String(page.month).padStart(2, '0') : '') : 'archives' %></h1>
-    <p class="page-sub"><%= posts.length %> entries</p>
+    <h1 class="page-title"><%= label %></h1>
+    <p class="page-sub"><%= t('page.entries', posts.length) %></p>
   </header>
 
   <% years.forEach(function(y) { %>
@@ -31,10 +34,10 @@
   <% }) %>
 
   <% if (page.total > 1) { %>
-    <nav class="pager" aria-label="Pagination">
-      <% if (page.prev) { %><a class="pager-link" href="<%- url_for(page.prev_link) %>">← newer</a><% } else { %><span class="pager-link is-disabled">← newer</span><% } %>
+    <nav class="pager" aria-label="<%= t('ui.pagination') %>">
+      <% if (page.prev) { %><a class="pager-link" href="<%- url_for(page.prev_link) %>">← <%= t('pager.newer') %></a><% } else { %><span class="pager-link is-disabled">← <%= t('pager.newer') %></span><% } %>
       <span class="pager-pos"><%= page.current %> / <%= page.total %></span>
-      <% if (page.next) { %><a class="pager-link" href="<%- url_for(page.next_link) %>">older →</a><% } else { %><span class="pager-link is-disabled">older →</span><% } %>
+      <% if (page.next) { %><a class="pager-link" href="<%- url_for(page.next_link) %>"><%= t('pager.older') %> →</a><% } else { %><span class="pager-link is-disabled"><%= t('pager.older') %> →</span><% } %>
     </nav>
   <% } %>
 </div>

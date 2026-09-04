@@ -19,6 +19,10 @@ Four things make it what it is:
 4. **`kz-sh`, a simulated shell.** Press `` ` `` or `Ctrl+K` anywhere.
    Real pipes, globs, tab completion and ghost suggestions over a
    build-time snapshot of the site's content.
+5. **Optional bilingual mode.** Posts stay in one language; machine
+   translations are generated ahead of time into real static pages under
+   `/<lang>/`, cross-linked by hreflang. Off by default — a monolingual
+   site just picks its UI language and never thinks about it.
 
 ## Install
 
@@ -63,6 +67,62 @@ See `_config.yml`; every key is commented. The ones worth knowing:
 | `scrollbar.ring_decay` | Closer to 1 = the curve rings longer after you stop. |
 | `terminal.enable` | The shell. `hint` shows the "press \`" line on the landing page. |
 | `post.words_per_minute` | Reading estimate; counts CJK characters as words. |
+| `i18n.mode` | `single` (default) or `bilingual`. See below. |
+| `i18n.ui_language` | In `single` mode, the language of every UI string. |
+
+## Internationalisation
+
+UI strings live in `languages/<lang>.yml`. A missing key falls back to the
+key's own last segment, so a partially translated language file still
+renders — useful when adding a language.
+
+### `single` mode (default)
+
+One language, chosen by `i18n.ui_language`. Posts render from their source
+files exactly as written, whatever language that is. No extra routes, no
+language switcher, nothing to maintain.
+
+```yaml
+i18n:
+  mode: single
+  ui_language: en     # any file in languages/
+```
+
+### `bilingual` mode
+
+Posts are written in `source_language` and served at their normal permalink.
+Translations are read from `translations_dir/<target_language>/` and served
+as a self-contained section — posts, post index, archive — under
+`/<target_language>/`, with `hreflang` linking the two sides. Sections that
+have no translated counterpart (tags, gallery, links, about) keep pointing at
+the default side rather than 404ing.
+
+```yaml
+i18n:
+  mode: bilingual
+  source_language: zh-CN
+  target_language: en
+  translations_dir: i18n
+  show_translation_notice: true
+```
+
+Translations are produced out of band — the theme only reads what is on disk,
+so a build never needs an API key and a site with no translation files still
+works. To generate them:
+
+```sh
+export DEEPSEEK_API_KEY=sk-...        # never commit this
+npm run translate:check               # placeholder round-trip tests, no API calls
+npm run translate:dry                 # plan only
+npm run translate                     # translate what changed
+```
+
+`tools/translate.mjs` protects code, formulas, Hexo tags, raw HTML and URLs
+behind opaque placeholders and **verifies every one survived** before writing
+a file — a dropped placeholder fails the post rather than silently corrupting
+a formula. Work is cached per chunk keyed by content, so editing one paragraph
+re-translates one chunk. Setting `reviewed: true` in a translation freezes it
+against further overwrites.
 
 ## Front matter
 

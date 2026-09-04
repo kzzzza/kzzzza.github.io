@@ -417,3 +417,23 @@
 
     > *:first-child
       margin-top 0.8em
+
+// ---- Machine-translation notice ------------------------------
+.translation-notice
+  max-width var(--measure)
+  margin 1.2rem auto 0
+  padding 0.6em 0.9em
+  border 1px dashed var(--line)
+  border-radius 2px
+  font-family var(--font-mono)
+  font-size 0.74rem
+  line-height 1.6
+  color var(--faint)
+
+  a
+    color var(--accent)
+    border-bottom 1px solid transparent
+    margin-left 0.4em
+
+    &:hover
+      border-bottom-color var(--accent)

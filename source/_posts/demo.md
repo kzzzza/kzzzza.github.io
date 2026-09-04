@@ -16,13 +16,3 @@ sticky: 100                         # 文章优先级，数字越大在首页越
 注意中间的markdown上下要有一个空行，否则无法识别
 -->
 
-<div class="lang-content" data-lang="zh">
-
-
-</div>
-
-<div class="lang-content" data-lang="en">
-
-
-
-</div>

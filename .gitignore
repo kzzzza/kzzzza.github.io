@@ -6,3 +6,6 @@ node_modules/
 public/
 .deploy*/
 _multiconfig.yml
+
+# translation cache (regenerable; keyed by chunk content)
+.cache/

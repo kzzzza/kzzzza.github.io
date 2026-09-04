@@ -1,0 +1,63 @@
+# =============================================================
+# English UI strings.
+# Keys mirror zh-CN.yml; a missing key falls back to the key itself.
+# =============================================================
+
+nav:
+  posts: posts
+  archives: archives
+  tags: tags
+  categories: categories
+  gallery: gallery
+  links: links
+  about: about
+
+page:
+  posts: posts
+  archives: archives
+  tags: tags
+  categories: categories
+  links: links
+  entries: '%d entries'
+  tag_count: '%d tags'
+
+post:
+  toc: contents
+  words: '%s words'
+  minutes: '%s min'
+  prev: previous
+  next: next
+
+pager:
+  newer: newer
+  older: older
+
+footer:
+  built_with: built with Hexo
+  shell: shell
+
+home:
+  shell_hint: press %s for shell
+
+terminal:
+  close_hint: esc to close
+  aria_label: Shell input
+
+error:
+  message: no such file or directory
+  home: cd ~
+  posts: ls posts
+
+lang:
+  switch_to: 切换到中文
+  label: 中
+
+ui:
+  toggle_scheme: Toggle colour scheme
+  menu: Main
+  site_index: Site index
+  elsewhere: Elsewhere
+  pagination: Pagination
+  adjacent: Adjacent posts
+  translated_notice: This page is machine-translated and may contain errors.
+  view_original: Read the Chinese original

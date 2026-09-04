@@ -6,10 +6,10 @@
 |__   _| |_| |__   _|
    |_|  \___/   |_|
 </pre>
-  <p class="error-msg">no such file or directory</p>
+  <p class="error-msg"><%= t('error.message') %></p>
   <p class="error-actions">
-    <a href="<%- url_for('/') %>">cd ~</a>
+    <a href="<%- url_for('/') %>"><%= t('error.home') %></a>
     <span class="sep" aria-hidden="true">·</span>
-    <a href="<%- url_for('/posts/') %>">ls posts</a>
+    <a href="<%- url_for('/posts/') %>"><%= t('error.posts') %></a>
   </p>
 </div>

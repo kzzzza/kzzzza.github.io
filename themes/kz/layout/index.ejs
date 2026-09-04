@@ -1,20 +1,26 @@
+<%
+  var list = page.posts.toArray ? page.posts.toArray() : page.posts;
+  var count = page.kz_entry_count != null
+    ? page.kz_entry_count
+    : site.posts.filter(function(p) { return !p.hide; }).length;
+%>
 <div class="wrap">
   <header class="page-head">
-    <h1 class="page-title">posts</h1>
-    <p class="page-sub"><%= site.posts.filter(function(p) { return !p.hide; }).length %> entries</p>
+    <h1 class="page-title"><%= t('page.posts') %></h1>
+    <p class="page-sub"><%= t('page.entries', count) %></p>
   </header>
 
-  <%- partial('_partials/post-list', { posts: page.posts.toArray() }) %>
+  <%- partial('_partials/post-list', { posts: list }) %>
 
   <% if (page.total > 1) { %>
-    <nav class="pager" aria-label="Pagination">
+    <nav class="pager" aria-label="<%= t('ui.pagination') %>">
       <% if (page.prev) { %>
-        <a class="pager-link" href="<%- url_for(page.prev_link) %>">← newer</a>
-      <% } else { %><span class="pager-link is-disabled">← newer</span><% } %>
+        <a class="pager-link" href="<%- url_for(page.prev_link) %>">← <%= t('pager.newer') %></a>
+      <% } else { %><span class="pager-link is-disabled">← <%= t('pager.newer') %></span><% } %>
       <span class="pager-pos"><%= page.current %> / <%= page.total %></span>
       <% if (page.next) { %>
-        <a class="pager-link" href="<%- url_for(page.next_link) %>">older →</a>
-      <% } else { %><span class="pager-link is-disabled">older →</span><% } %>
+        <a class="pager-link" href="<%- url_for(page.next_link) %>"><%= t('pager.older') %> →</a>
+      <% } else { %><span class="pager-link is-disabled"><%= t('pager.older') %> →</span><% } %>
     </nav>
   <% } %>
 </div>

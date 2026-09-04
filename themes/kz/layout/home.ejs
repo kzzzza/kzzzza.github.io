@@ -36,14 +36,14 @@
 
     <p class="home-intro" data-decode><%= p.intro || config.description || '' %></p>
 
-    <nav class="home-nav" aria-label="Site index">
+    <nav class="home-nav" aria-label="<%= t('ui.site_index') %>">
       <% nav.forEach(function(item, i) { %>
-        <a class="home-nav-item" style="--i: <%= i %>" href="<%- url_for(item.url) %>"><%= item.text %></a>
+        <a class="home-nav-item" style="--i: <%= i %>" href="<%- url_for(item.url) %>"><%= t('nav.' + item.text) %></a>
       <% }) %>
     </nav>
 
     <% if (social.length) { %>
-      <nav class="home-social" aria-label="Elsewhere">
+      <nav class="home-social" aria-label="<%= t('ui.elsewhere') %>">
         <% social.forEach(function(item, i) { %>
           <a class="home-social-item" style="--i: <%= i %>"
              href="<%= item.url %>" title="<%= item.label %>"
@@ -53,7 +53,7 @@
     <% } %>
 
     <% if (theme.terminal && theme.terminal.enable && theme.terminal.hint) { %>
-      <p class="home-hint" aria-hidden="true">press <kbd>`</kbd> for shell</p>
+      <p class="home-hint" aria-hidden="true"><%- t('home.shell_hint', '<kbd>`</kbd>') %></p>
     <% } %>
 
   </div>

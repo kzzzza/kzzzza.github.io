@@ -3,8 +3,8 @@
 %>
 <div class="wrap">
   <header class="page-head">
-    <h1 class="page-title">tags</h1>
-    <p class="page-sub"><%= all.length %> tags</p>
+    <h1 class="page-title"><%= t('page.tags') %></h1>
+    <p class="page-sub"><%= t('page.tag_count', all.length) %></p>
   </header>
   <ul class="tag-cloud">
     <% all.forEach(function(tag) { %>

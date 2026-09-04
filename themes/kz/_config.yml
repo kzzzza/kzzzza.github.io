@@ -26,6 +26,29 @@ nav:
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }
 
+# ---- Internationalisation ------------------------------------
+# `single`    One language. UI strings come from `ui_language`, posts render
+#             from their source files exactly as written, and no translated
+#             routes or language switcher are produced. This is the default,
+#             so the theme works out of the box for a monolingual site.
+#
+# `bilingual` Posts are written in `source_language` and served at their normal
+#             permalink. Machine translations produced by tools/translate.mjs
+#             are read from `translations_dir/<target_language>/` and served as
+#             a self-contained section under /<target_language>/ — posts, post
+#             index and archive — cross-linked to the originals by hreflang.
+#
+# UI strings for every language live in themes/kz/languages/<lang>.yml.
+# A missing key falls back to the key's own last segment, so a partially
+# translated language file still renders.
+i18n:
+  mode: single            # single | bilingual
+  ui_language: en         # single mode: the whole site's language
+  source_language: zh-CN  # bilingual mode: the language your posts are written in
+  target_language: en     # bilingual mode: the language they are translated into
+  translations_dir: i18n  # relative to the site root
+  show_translation_notice: true   # banner on machine-translated pages
+
 # ---- Typography ----------------------------------------------
 font:
   # Serif stack for body copy (CJK-aware).

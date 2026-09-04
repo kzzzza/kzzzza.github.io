@@ -10,7 +10,6 @@ archive: false                       # 只在首页隐藏
 sticky: 100                          # 文章优先级，数字越大在首页越靠前
 ---
 
-<div class="lang-content" data-lang="zh">
 
 # 关于Blog
 {% note success %}
@@ -52,55 +51,4 @@ sticky: 100                          # 文章优先级，数字越大在首页�
 - 在Claude Code辅助下完成：
   - [x] gallery/相册功能
   - [x] 文章双语功能（PS.没有接入自动翻译，目前只是人工翻译并分开显示）
-  
-</div>
 
-<div class="lang-content" data-lang="en">
-
-# About This Blog
-{% note success %}
-**Why I decided to build a blog**  
-Since my first year of university, I have gotten into the habit of taking digital notes. I started out on Yuque ~~not because of the free student membership~~. According to current statistics (as of March 15, 2026), I have written notes on 414 days out of 929 total days, producing about 550,000 words of notes of varying quality. These include but are not limited to course notes, debugging logs, and tool-learning records.
-
-Some content is decent but poorly organized: topics are scattered across different documents, and many entries were written during experiments or debugging, so they inevitably contain errors. To **organize and archive these notes**, extract genuinely useful content, and share it with those who are interested or in need, I decided to compile them into a blog.
-
-I originally planned to write on Zhihu, ~~but I felt like tinkering with something in my free time~~. Also, I want posts on public platforms like Zhihu to be more polished. So I will first organize and refine drafts on this blog, then select and publish higher-quality articles on Zhihu.
-{% endnote %}
-
-## Organization of Blog Posts
-
-After referring to many excellent blogs, I found that articles are usually organized in these ways:
-
-- **Categories**: Group different articles into separate sections
-- **Tags**: Each article has multiple tags; tags are displayed in a tag cloud, allowing readers to browse by topic
-- **Archive**: Display articles in chronological order
-
-Since one article can belong to multiple categories, this blog uses only **tags** and **archive** for organization.
-
-The preliminary tag system is as follows:
-
-- **Level-1 Tags: Post Type**
-  - **Note**: Study notes on theoretical knowledge, paper reading notes, etc.
-  - **Exp**: Experiment logs, project reproduction records, etc.
-  - **Tool**: Learning records, usage guides, or tips for practical tools
-  - **Bug**: Solutions and summaries for bugs I have encountered
-
-- **Level-2 Tags: Field**
-  - **RL**: Reinforcement Learning
-  - **ML**: Machine Learning
-  - **Robot**: Robotics
-  - **Linux**：about linux
-  - **Others**: another topics
-
-- **Level-3 Tags: Perspective**
-  - **Summary**: Summary-style articles
-  - **Focus**: In-depth looks at specific details or small bug fixes
-
-## Blog Development & Customization Log
-
-- This blog is built with the **Hexo framework** and **Fluid theme** (you can verify via the “Powered by Hexo & Fluid” link at the bottom of each page).
-- Completed with assistance from **Claude Code**:
-  - [x] Gallery / photo album feature
-  - [x] Bilingual article support (P.S. No auto-translation integrated; all translations are done manually and displayed separately)
-
-</div>

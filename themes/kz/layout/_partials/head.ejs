@@ -1,7 +1,11 @@
 <%
-  var t = theme;
   var pageTitle = page.title ? (page.title + ' · ' + config.title) : config.title;
   var desc = page.description || page.excerpt || config.description || '';
+  var alt = kz_alternate();
+  var i18n = theme.i18n || {};
+  var here = { lang: page.lang, path: page.path || '/' };
+  // x-default points at the language the site is authored in.
+  var xdefault = alt && alt.lang === i18n.source_language ? alt.path : here.path;
 %>
 <head>
   <meta charset="utf-8">
@@ -11,7 +15,17 @@
   <meta name="author" content="<%= config.author %>">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
-  <link rel="canonical" href="<%= config.url %><%- url_for(page.path || '/') %>">
+  <link rel="canonical" href="<%= kz_abs_url(page.path) %>">
+
+  <%
+    // hreflang pairs the two language versions of the same document so search
+    // engines index both instead of treating one as duplicate content.
+    if (kz_is_bilingual() && alt) {
+  %>
+    <link rel="alternate" hreflang="<%= here.lang %>" href="<%= kz_abs_url(here.path) %>">
+    <link rel="alternate" hreflang="<%= alt.lang %>" href="<%= kz_abs_url(alt.path) %>">
+    <link rel="alternate" hreflang="x-default" href="<%= kz_abs_url(xdefault) %>">
+  <% } %>
 
   <%- css('css/style') %>
   <% (theme.custom_css || []).forEach(function(href) { %>
