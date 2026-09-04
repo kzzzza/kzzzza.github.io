@@ -45,9 +45,11 @@
     <% if (social.length) { %>
       <nav class="home-social" aria-label="<%= t('ui.elsewhere') %>">
         <% social.forEach(function(item, i) { %>
-          <a class="home-social-item" style="--i: <%= i %>"
+          <% var icon = kz_icon(item.icon || item.text || item.label); %>
+          <a class="home-social-item<%= icon ? ' is-icon' : '' %>" style="--i: <%= i %>"
              href="<%= item.url %>" title="<%= item.label %>"
-             <%= /^https?:/.test(item.url) ? 'target="_blank" rel="noopener noreferrer"' : '' %>><%= item.text || item.label %></a>
+             <% if (icon) { %>aria-label="<%= item.label %>"<% } %>
+             <%- /^https?:/.test(item.url) ? 'target="_blank" rel="noopener noreferrer"' : '' %>><% if (icon) { %><%- icon %><% } else { %><%= item.text || item.label %><% } %></a>
         <% }) %>
       </nav>
     <% } %>

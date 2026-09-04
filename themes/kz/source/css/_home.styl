@@ -185,7 +185,8 @@ html:not(.js) .avatar-photo
 
 .home-social
   display flex
-  gap 1rem
+  align-items center
+  gap 0.75rem
   font-family var(--font-mono)
   font-size 0.75rem
 
@@ -206,6 +207,30 @@ html:not(.js) .avatar-photo
 
   &:hover
     color var(--accent)
+
+  // An icon entry drops the brackets and takes a frame of its own — the
+  // same 1px line as the avatar frame, at a size that stays a comfortable
+  // tap target.
+  &.is-icon
+    display inline-flex
+    align-items center
+    justify-content center
+    width 2.1rem
+    height 2.1rem
+    border 1px solid var(--line)
+    border-bottom-color var(--line)
+
+    &::before, &::after
+      content none
+
+    .icon
+      display block
+      width 1.05rem
+      height 1.05rem
+
+    &:hover
+      color var(--accent)
+      border-color var(--accent)
 
 .home-hint
   margin 0

@@ -12,9 +12,11 @@ profile:
   intro: 'EE undergrad @ NJU · robotics, RL, control'
   avatar: /img/tx.jpg
   # Social links. `label` is what the terminal and tooltips show.
+  # `icon` picks an inline SVG (github, mail, rss, link — see
+  # scripts/icons.js); drop it and the entry renders `text` instead.
   social:
-    - { label: 'GitHub', url: 'https://github.com/kzzzza', text: 'github' }
-    - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', text: 'mail' }
+    - { label: 'GitHub', url: 'https://github.com/kzzzza', icon: github, text: 'github' }
+    - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', icon: mail, text: 'mail' }
 
 # ---- Landing page index --------------------------------------
 # The short list of destinations shown under the intro line.

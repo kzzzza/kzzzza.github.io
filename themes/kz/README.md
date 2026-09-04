@@ -70,6 +70,7 @@ See `_config.yml`; every key is commented. The ones worth knowing:
 | `i18n.mode` | `single` (default) or `bilingual`. See below. |
 | `i18n.ui_language` | In `single` mode, the language of every UI string. |
 | `i18n.entry_language` | In `bilingual` mode, the side a visitor lands on. Changes links, not URLs. |
+| `profile.social[].icon` | `github`, `mail`, `rss` or `link`. Omitted (or unknown) falls back to `text`. |
 
 ## Internationalisation
 
@@ -208,6 +209,7 @@ scripts/
   post-filter.js   hide/archive/sticky + the index generator
   pages.js         /tags/, /categories/, /404.html when no source exists
   tags.js          {% note %} {% label %} {% fold %}
+  icons.js         kz_icon() — inline SVG for profile.social
   terminal-fs.js   emits /terminal-fs.json
 source/css/        Stylus; _tokens.styl holds every colour and font
 source/js/         ES modules; terminal.js is loaded on demand only
