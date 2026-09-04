@@ -1,0 +1,7 @@
+<div class="wrap">
+  <header class="page-head">
+    <h1 class="page-title"><%= page.category %></h1>
+    <p class="page-sub"><%= page.posts.length %> entries</p>
+  </header>
+  <%- partial('_partials/post-list', { posts: page.posts.toArray() }) %>
+</div>

@@ -1,0 +1,42 @@
+# =============================================================
+# Site-level overrides for theme "kz".
+# Hexo merges this over themes/kz/_config.yml, so the theme
+# directory stays untouched and upgradable.
+# =============================================================
+
+profile:
+  name: 'Kzzzza'
+  intro: 'EE undergrad @ NJU · robotics, RL, control'
+  avatar: /img/tx.jpg
+  social:
+    - { label: 'GitHub', url: 'https://github.com/kzzzza', text: 'github' }
+    - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', text: 'mail' }
+
+nav:
+  - { text: 'posts', url: /posts/ }
+  - { text: 'archives', url: /archives/ }
+  - { text: 'tags', url: /tags/ }
+  - { text: 'gallery', url: /gallery/ }
+  - { text: 'links', url: /links/ }
+  - { text: 'about', url: /about/ }
+
+accent: '#ffb000'
+color_scheme: auto
+
+# Carried over from the previous theme: the bilingual toggle and the
+# gallery page both live in source/ and are still required.
+custom_css:
+  - /css/lang-toggle.css
+  - /css/gallery.css
+custom_js:
+  - /js/lang-toggle.js
+
+footer:
+  since: 2026
+
+terminal:
+  enable: true
+  hint: true
+  user: 'kz'
+  host: 'blog'
+  motd: 'kz-sh — a zsh-flavoured shell, simulated in JavaScript. Type `help`.'

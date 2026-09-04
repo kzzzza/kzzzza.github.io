@@ -1,0 +1,34 @@
+<%
+  var isHome = page.layout === 'home';
+  var bodyClass = [
+    isHome ? 'is-home' : 'is-doc',
+    'layout-' + (page.layout || 'page')
+  ].join(' ');
+%><!DOCTYPE html>
+<html lang="<%= config.language || 'en' %>">
+<%- partial('_partials/head') %>
+<body class="<%= bodyClass %>">
+
+  <% if (!isHome) { %>
+    <%- partial('_partials/header') %>
+  <% } %>
+
+  <main id="main" class="<%= isHome ? 'main-home' : 'main-doc' %>">
+    <%- body %>
+  </main>
+
+  <% if (!isHome) { %>
+    <%- partial('_partials/footer') %>
+  <% } %>
+
+  <% if (!isHome && theme.scrollbar && theme.scrollbar.enable) { %>
+    <%- partial('_partials/scrollbar') %>
+  <% } %>
+
+  <% if (theme.terminal && theme.terminal.enable) { %>
+    <%- partial('_partials/terminal') %>
+  <% } %>
+
+  <%- partial('_partials/scripts') %>
+</body>
+</html>

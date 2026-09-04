@@ -1,0 +1,107 @@
+// =============================================================
+// Reset + typography. Serif body copy, monospace for anything
+// structural (headings, UI, code, ASCII).
+// =============================================================
+
+*, *::before, *::after
+  box-sizing border-box
+
+html
+  // The native scrollbar is replaced by the Sa(x) indicator.
+  // Scrolling itself must keep working, so never use overflow:hidden here.
+  scrollbar-width none
+  -ms-overflow-style none
+
+html::-webkit-scrollbar
+  display none
+
+body
+  margin 0
+  background var(--paper)
+  color var(--ink)
+  font-family var(--font-serif)
+  font-size 17px
+  line-height 1.8
+  -webkit-font-smoothing antialiased
+  text-rendering optimizeLegibility
+
+body.is-home
+  // The landing page is a single fixed viewport by design.
+  height 100vh
+  overflow hidden
+
+img
+  max-width 100%
+  height auto
+
+a
+  color inherit
+  text-decoration none
+
+::selection
+  background var(--accent)
+  color #000
+
+// ---- Headings: monospace, lowercase-friendly ------------------
+h1, h2, h3, h4, h5, h6
+  font-family var(--font-mono)
+  font-weight 600
+  line-height 1.35
+  letter-spacing -0.01em
+  color var(--ink-strong)
+  margin 2.2em 0 0.8em
+
+h1
+  font-size 1.65rem
+h2
+  font-size 1.25rem
+h3
+  font-size 1.08rem
+h4, h5, h6
+  font-size 1rem
+
+// ---- Body rhythm ---------------------------------------------
+// Tuned for CJK: 1.8 line-height, 0.9em paragraph gap, 36em measure.
+p
+  margin 0 0 0.9em
+
+code, kbd, samp, pre
+  font-family var(--font-mono)
+  font-size 0.88em
+
+kbd
+  padding 0.1em 0.4em
+  border 1px solid var(--line)
+  border-radius 3px
+  background var(--code-bg)
+  font-size 0.8em
+
+hr
+  border 0
+  border-top 1px solid var(--line)
+  margin 2.5em 0
+
+.wrap
+  width 100%
+  max-width 62rem
+  margin 0 auto
+  padding 0 1.5rem
+
+.sep
+  color var(--faint)
+  margin 0 0.5em
+
+// ---- Utility -------------------------------------------------
+.visually-hidden
+  position absolute
+  width 1px
+  height 1px
+  overflow hidden
+  clip rect(0 0 0 0)
+  white-space nowrap
+
+@media (prefers-reduced-motion reduce)
+  *, *::before, *::after
+    animation-duration 0.001ms !important
+    animation-iteration-count 1 !important
+    transition-duration 0.001ms !important

@@ -1,0 +1,380 @@
+// =============================================================
+// Site chrome: header, footer, post lists, pagination, tags.
+// All monospace, all line-based. No fills, no shadows.
+// =============================================================
+
+.site-header
+  border-bottom 1px solid var(--line-soft)
+  font-family var(--font-mono)
+  font-size 0.85rem
+
+.header-inner
+  display flex
+  align-items center
+  gap 1.5rem
+  height var(--header-h)
+
+.site-brand
+  display inline-flex
+  align-items baseline
+  gap 0.35em
+  font-weight 600
+  white-space nowrap
+
+  .brand-mark
+    color var(--accent)
+
+  &:hover .brand-name
+    color var(--accent)
+
+.site-nav
+  display flex
+  gap 1.1rem
+  margin-left auto
+  overflow-x auto
+  scrollbar-width none
+
+  &::-webkit-scrollbar
+    display none
+
+.site-nav-item
+  position relative
+  color var(--muted)
+  white-space nowrap
+  transition color 0.18s var(--ease)
+
+  // Underline draws itself from the left on hover.
+  &::after
+    content ''
+    position absolute
+    left 0
+    right 0
+    bottom -0.25em
+    height 1px
+    background currentColor
+    transform scaleX(0)
+    transform-origin left
+    transition transform 0.22s var(--ease)
+
+  &:hover, &.is-active
+    color var(--ink-strong)
+
+  &:hover::after, &.is-active::after
+    transform scaleX(1)
+
+  &.is-active
+    color var(--accent)
+
+.scheme-toggle
+  flex none
+  width 1.6rem
+  height 1.6rem
+  padding 0
+  border 1px solid var(--line)
+  border-radius 50%
+  background transparent
+  cursor pointer
+  display grid
+  place-items center
+  transition border-color 0.18s var(--ease)
+
+  &:hover
+    border-color var(--accent)
+
+.scheme-toggle-mark
+  width 0.6rem
+  height 0.6rem
+  border-radius 50%
+  background var(--ink)
+  transition background 0.18s var(--ease)
+
+html[data-scheme='dark'] .scheme-toggle-mark
+  background transparent
+  box-shadow inset 0.2rem 0 0 0 var(--ink)
+
+// ---- Page heads ----------------------------------------------
+.page-head
+  padding 3.5rem 0 2rem
+
+.page-title
+  margin 0
+  font-size 1.5rem
+
+  &::before
+    content '/ '
+    color var(--accent)
+
+.page-sub
+  margin 0.4rem 0 0
+  font-family var(--font-mono)
+  font-size 0.8rem
+  color var(--faint)
+
+// ---- Post list -----------------------------------------------
+.post-list
+  list-style none
+  margin 0
+  padding 0
+
+.post-item
+  border-top 1px solid var(--line-soft)
+
+  &:last-child
+    border-bottom 1px solid var(--line-soft)
+
+.post-item-link
+  display block
+  padding 1.6rem 0
+  transition background 0.2s var(--ease)
+
+  &:hover .post-item-title
+    color var(--accent)
+
+  &:hover .post-item-section
+    color var(--accent)
+    border-color var(--accent)
+
+.post-item-head
+  display flex
+  align-items baseline
+  gap 0.75rem
+
+.post-item-section
+  flex none
+  font-family var(--font-mono)
+  font-size 0.68rem
+  text-transform lowercase
+  color var(--faint)
+  border 1px solid var(--line)
+  border-radius 2px
+  padding 0.05em 0.4em
+  transition all 0.18s var(--ease)
+
+.post-item-title
+  margin 0
+  font-size 1.1rem
+  transition color 0.18s var(--ease)
+
+.post-item-excerpt
+  margin 0.5rem 0 0
+  color var(--muted)
+  font-size 0.94rem
+  line-height 1.7
+  display -webkit-box
+  -webkit-line-clamp 2
+  -webkit-box-orient vertical
+  overflow hidden
+
+.post-item-meta
+  margin-top 0.7rem
+  font-family var(--font-mono)
+  font-size 0.74rem
+  color var(--faint)
+  display flex
+  align-items center
+  flex-wrap wrap
+
+.post-item-tags
+  display inline-flex
+  gap 0.5em
+  flex-wrap wrap
+
+.tag-chip
+  color var(--faint)
+  transition color 0.18s var(--ease)
+
+  &:hover
+    color var(--accent)
+
+// ---- Archives ------------------------------------------------
+.archive-year
+  margin-bottom 2.5rem
+
+.archive-year-label
+  margin 0 0 0.8rem
+  font-size 1rem
+  color var(--faint)
+  border-bottom 1px solid var(--line-soft)
+  padding-bottom 0.4rem
+
+.archive-list
+  list-style none
+  margin 0
+  padding 0
+
+.archive-item a
+  display grid
+  grid-template-columns 4rem 4.5rem 1fr
+  gap 0.75rem
+  align-items baseline
+  padding 0.4rem 0
+  font-family var(--font-mono)
+  font-size 0.85rem
+
+  time
+    color var(--faint)
+
+  .archive-section
+    color var(--faint)
+    font-size 0.72rem
+
+  .archive-title
+    font-family var(--font-serif)
+    font-size 0.97rem
+    transition color 0.18s var(--ease)
+
+  &:hover .archive-title
+    color var(--accent)
+
+@media (max-width 600px)
+  .archive-item a
+    grid-template-columns 4rem 1fr
+
+    .archive-section
+      display none
+
+// ---- Tag cloud -----------------------------------------------
+.tag-cloud
+  list-style none
+  margin 0
+  padding 0
+  display flex
+  flex-wrap wrap
+  gap 0.6rem
+
+.tag-cloud-item
+  display inline-flex
+  align-items baseline
+  gap 0.4em
+  font-family var(--font-mono)
+  font-size 0.85rem
+  border 1px solid var(--line)
+  border-radius 2px
+  padding 0.25em 0.6em
+  transition all 0.18s var(--ease)
+
+  .tag-count
+    font-size 0.7em
+    color var(--faint)
+
+  &:hover
+    border-color var(--accent)
+    color var(--accent)
+
+// ---- Pagination ----------------------------------------------
+.pager
+  display flex
+  align-items center
+  justify-content space-between
+  gap 1rem
+  margin 3rem 0 4rem
+  font-family var(--font-mono)
+  font-size 0.82rem
+
+.pager-link
+  color var(--muted)
+  transition color 0.18s var(--ease)
+
+  &:hover
+    color var(--accent)
+
+  &.is-disabled
+    color var(--line)
+    pointer-events none
+
+.pager-pos
+  color var(--faint)
+
+// ---- Footer --------------------------------------------------
+.site-footer
+  margin-top 5rem
+  padding-bottom 3rem
+  font-family var(--font-mono)
+  font-size 0.75rem
+  color var(--faint)
+
+.footer-rule
+  margin-bottom 1.2rem
+
+.footer-rule-line
+  display block
+  height 1px
+  background var(--line-soft)
+
+.footer-meta
+  display flex
+  align-items center
+  flex-wrap wrap
+  margin 0
+
+.footer-shell
+  font-family inherit
+  font-size inherit
+  color var(--muted)
+  background none
+  border 0
+  border-bottom 1px dashed var(--line)
+  padding 0
+  cursor pointer
+
+  &:hover
+    color var(--accent)
+    border-bottom-color var(--accent)
+
+.footer-extra
+  margin 0.5rem 0 0
+
+// ---- Link list (friends) -------------------------------------
+.link-list
+  list-style none
+  margin 2rem 0 0
+  padding 0
+  display grid
+  gap 0.5rem
+
+.link-item a
+  display flex
+  align-items baseline
+  gap 0.75rem
+  padding 0.6rem 0
+  border-bottom 1px solid var(--line-soft)
+
+  .link-name
+    font-family var(--font-mono)
+    font-size 0.9rem
+
+  .link-desc
+    color var(--faint)
+    font-size 0.85rem
+
+  &:hover .link-name
+    color var(--accent)
+
+// ---- 404 -----------------------------------------------------
+.error-page
+  text-align center
+  padding 6rem 1.5rem
+
+.error-ascii
+  display inline-block
+  text-align left
+  color var(--accent)
+  font-size 0.8rem
+  line-height 1.2
+  margin 0 0 1.5rem
+
+.error-msg
+  font-family var(--font-mono)
+  color var(--muted)
+  margin 0 0 1.5rem
+
+.error-actions
+  font-family var(--font-mono)
+  font-size 0.85rem
+
+  a
+    color var(--muted)
+    border-bottom 1px dashed var(--line)
+
+    &:hover
+      color var(--accent)

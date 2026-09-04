@@ -1,0 +1,270 @@
+// =============================================================
+// Landing page: one fixed viewport, no scroll.
+// Entrance choreography is CSS keyframes triggered by delays;
+// JS only supplies the ASCII matrix and the decode scramble.
+// =============================================================
+
+$line-dur = unit(hexo-config('banner.line_duration') || 350, 'ms')
+$avatar-size = 200px
+
+.home
+  position relative
+  height 100vh
+  height 100dvh
+  display grid
+  place-items center
+  overflow hidden
+
+// ---- The centre axis -----------------------------------------
+// Both lines span half the viewport and are masked in the middle
+// by the content block, so they appear to stop at the text.
+.axis
+  position absolute
+  left 50%
+  width 1px
+  height 50%
+  margin-left -0.5px
+  background var(--line)
+  transform scaleY(0)
+  animation axis-grow $line-dur ease-in forwards
+
+.axis-top
+  top 0
+  transform-origin top
+
+.axis-bottom
+  bottom 0
+  transform-origin bottom
+
+@keyframes axis-grow
+  from
+    transform scaleY(0)
+  to
+    transform scaleY(1)
+
+.home-inner
+  position relative
+  z-index 1
+  background var(--paper)
+  padding 2.5rem 1.5rem
+  text-align center
+  display flex
+  flex-direction column
+  align-items center
+  gap 1.1rem
+  max-width 34rem
+
+// ---- Avatar: ASCII -> photo ----------------------------------
+.avatar
+  position relative
+  width $avatar-size
+  height $avatar-size
+  flex none
+
+.avatar-frame
+  position absolute
+  inset -0.6rem
+  color var(--line)
+  pointer-events none
+
+  svg
+    width 100%
+    height 100%
+
+.avatar-frame-path
+  // Perimeter of the 98x98 rect used in the SVG viewBox.
+  stroke-dasharray 392
+  stroke-dashoffset 392
+  animation frame-draw 420ms 240ms ease-out forwards
+
+@keyframes frame-draw
+  to
+    stroke-dashoffset 0
+
+.avatar-ascii
+  position absolute
+  inset 0
+  margin 0
+  display flex
+  align-items center
+  justify-content center
+  white-space pre
+  overflow hidden
+  color var(--ink)
+  font-family var(--font-mono)
+  letter-spacing 0
+  user-select none
+  opacity 0
+  transition opacity 320ms linear
+
+.avatar.is-ascii .avatar-ascii
+  opacity 1
+
+.avatar-photo
+  position absolute
+  inset 0
+  width 100%
+  height 100%
+  object-fit cover
+  opacity 0
+  transition opacity 320ms linear
+
+.avatar.is-photo .avatar-photo
+  opacity 1
+
+// With JS disabled nothing adds the state classes, so show the photo.
+html:not(.js) .avatar-photo
+  opacity 1
+
+// ---- Name: opens outward from the axis ------------------------
+.home-name
+  margin 0
+  font-size 1.5rem
+  font-weight 600
+  letter-spacing 0.02em
+  clip-path inset(0 50% 0 50%)
+  animation name-open 460ms 620ms var(--ease) forwards
+
+@keyframes name-open
+  to
+    clip-path inset(0 0 0 0)
+
+// ---- Intro: monospace so the decode scramble cannot reflow ----
+.home-intro
+  margin 0
+  font-family var(--font-mono)
+  font-size 0.86rem
+  line-height 1.7
+  color var(--muted)
+  min-height 1.7em
+  opacity 0
+  animation fade-in 300ms 900ms ease-out forwards
+
+// ---- Index + social ------------------------------------------
+.home-nav
+  display flex
+  flex-wrap wrap
+  justify-content center
+  gap 0.35rem 1.1rem
+  font-family var(--font-mono)
+  font-size 0.85rem
+
+.home-nav-item
+  position relative
+  color var(--ink)
+  opacity 0
+  animation rise-in 320ms var(--ease) forwards
+  animation-delay calc(1050ms + var(--i) * 55ms)
+
+  &::before
+    content '·'
+    color var(--faint)
+    margin-right 0.4em
+    opacity 0.5
+
+  &:first-child::before
+    display none
+
+  &::after
+    content ''
+    position absolute
+    left 0
+    right 0
+    bottom -0.2em
+    height 1px
+    background var(--accent)
+    transform scaleX(0)
+    transform-origin left
+    transition transform 0.2s var(--ease)
+
+  &:hover
+    color var(--accent)
+
+  &:hover::after
+    transform scaleX(1)
+
+.home-social
+  display flex
+  gap 1rem
+  font-family var(--font-mono)
+  font-size 0.75rem
+
+.home-social-item
+  color var(--faint)
+  opacity 0
+  animation rise-in 320ms var(--ease) forwards
+  animation-delay calc(1300ms + var(--i) * 70ms)
+  border-bottom 1px solid transparent
+  transition color 0.18s var(--ease), border-color 0.18s var(--ease)
+
+  &::before
+    content '['
+    color var(--line)
+  &::after
+    content ']'
+    color var(--line)
+
+  &:hover
+    color var(--accent)
+
+.home-hint
+  margin 0
+  font-family var(--font-mono)
+  font-size 0.7rem
+  color var(--faint)
+  opacity 0
+  animation fade-in 400ms 1700ms ease-out forwards
+
+  kbd
+    color var(--accent)
+    border-color var(--line)
+
+  &::after
+    content '▌'
+    color var(--accent)
+    margin-left 0.4em
+    animation caret 1.05s steps(1) infinite
+
+@keyframes caret
+  0%, 49%
+    opacity 1
+  50%, 100%
+    opacity 0
+
+@keyframes fade-in
+  to
+    opacity 1
+
+@keyframes rise-in
+  from
+    opacity 0
+    transform translateY(4px)
+  to
+    opacity 1
+    transform translateY(0)
+
+// Hide the hint where there is no keyboard.
+@media (hover none) and (pointer coarse)
+  .home-hint
+    display none
+
+@media (max-width 480px)
+  .avatar
+    width 140px
+    height 140px
+
+  .home-name
+    font-size 1.25rem
+
+// Reduced motion: everything is simply present.
+@media (prefers-reduced-motion reduce)
+  .axis
+    transform scaleY(1)
+  .avatar-frame-path
+    stroke-dashoffset 0
+  .home-name
+    clip-path none
+  .home-intro, .home-nav-item, .home-social-item, .home-hint
+    opacity 1
+  .home-hint::after
+    animation none

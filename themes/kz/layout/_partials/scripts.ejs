@@ -1,0 +1,4 @@
+<script type="module" src="<%- url_for('/js/main.js') %>"></script>
+<% (theme.custom_js || []).forEach(function(src) { %>
+  <script src="<%- url_for(src) %>"></script>
+<% }) %>

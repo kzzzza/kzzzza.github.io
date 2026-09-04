@@ -1,0 +1,403 @@
+// =============================================================
+// Reading experience. This is the part that actually fixes the
+// typography: 36em measure, 1.8 leading, 0.9em paragraph gap,
+// serif body, monospace structure.
+// =============================================================
+
+.post
+  padding-bottom 2rem
+
+.post-head
+  padding 3.5rem 0 2rem
+  max-width var(--measure)
+  margin 0 auto
+
+.post-head-rule
+  height 1px
+  width 3rem
+  background var(--accent)
+  margin-bottom 1.5rem
+
+.post-title
+  margin 0
+  font-size 1.6rem
+  line-height 1.4
+  text-wrap balance
+
+.post-meta
+  margin-top 0.9rem
+  font-family var(--font-mono)
+  font-size 0.74rem
+  color var(--faint)
+  display flex
+  align-items center
+  flex-wrap wrap
+
+// ---- Body + optional TOC column ------------------------------
+.post-body
+  display grid
+  grid-template-columns minmax(0, var(--measure))
+  justify-content center
+
+.content
+  min-width 0
+  max-width var(--measure)
+
+.post.has-toc .post-body
+  @media (min-width 1180px)
+    grid-template-columns 13rem minmax(0, var(--measure))
+    gap 4rem
+
+.toc
+  display none
+  font-family var(--font-mono)
+  font-size 0.75rem
+
+  @media (min-width 1180px)
+    display block
+    position sticky
+    top 2rem
+    align-self start
+    max-height calc(100vh - 4rem)
+    overflow-y auto
+    scrollbar-width none
+
+    &::-webkit-scrollbar
+      display none
+
+.toc-title
+  margin 0 0 0.8rem
+  color var(--faint)
+  text-transform lowercase
+
+  &::before
+    content '# '
+    color var(--accent)
+
+.toc-body
+  ol, ul
+    list-style none
+    margin 0
+    padding 0
+
+  ol ol, ul ul
+    padding-left 0.9rem
+
+  li
+    margin 0.15rem 0
+
+  a
+    display block
+    padding 0.15rem 0
+    color var(--muted)
+    line-height 1.45
+    border-left 1px solid transparent
+    padding-left 0.6rem
+    margin-left -0.6rem
+    transition color 0.18s var(--ease), border-color 0.18s var(--ease)
+
+    &:hover
+      color var(--ink-strong)
+
+  .is-current > a
+    color var(--accent)
+    border-left-color var(--accent)
+
+// ---- Markdown content ----------------------------------------
+.markdown-body
+  font-size 1rem
+
+  > *:first-child
+    margin-top 0
+
+  h1, h2, h3, h4, h5, h6
+    scroll-margin-top 1.5rem
+
+  h2
+    padding-bottom 0.35em
+    border-bottom 1px solid var(--line-soft)
+
+  a
+    color var(--ink-strong)
+    border-bottom 1px solid var(--line)
+    transition color 0.18s var(--ease), border-color 0.18s var(--ease)
+
+    &:hover
+      color var(--accent)
+      border-bottom-color var(--accent)
+
+  strong
+    color var(--ink-strong)
+    font-weight 700
+
+  ul, ol
+    padding-left 1.4em
+    margin 0 0 0.9em
+
+  li
+    margin 0.25em 0
+
+  li > ul, li > ol
+    margin 0.25em 0
+
+  blockquote
+    margin 1.4em 0
+    padding 0.2em 0 0.2em 1.1em
+    border-left 1px solid var(--accent)
+    color var(--muted)
+
+    > *:last-child
+      margin-bottom 0
+
+  img
+    display block
+    margin 1.6em auto
+    border 1px solid var(--line-soft)
+
+  // Inline code
+  :not(pre) > code
+    padding 0.12em 0.35em
+    background var(--code-bg)
+    border 1px solid var(--line-soft)
+    border-radius 2px
+    color var(--ink-strong)
+    word-break break-word
+
+  // ---- Tables ------------------------------------------------
+  // Scroll inside their own box so the page never scrolls sideways.
+  table
+    display block
+    max-width 100%
+    overflow-x auto
+    border-collapse collapse
+    font-size 0.9rem
+    margin 1.6em 0
+    font-family var(--font-mono)
+
+  th, td
+    border 1px solid var(--line)
+    padding 0.45em 0.7em
+    text-align left
+
+  th
+    background var(--code-bg)
+    font-weight 600
+
+  // ---- Math (markdown-it-mathjax3, rendered at build time) ----
+  mjx-container[display]
+    display block
+    overflow-x auto
+    overflow-y hidden
+    max-width 100%
+    padding 0.5em 0
+    margin 1.4em 0
+
+  mjx-container
+    scrollbar-width none
+
+    &::-webkit-scrollbar
+      display none
+
+// ---- Code blocks (Hexo's built-in highlighter, hljs: false) ---
+.markdown-body
+  figure.highlight
+    margin 1.6em 0
+    background var(--code-bg)
+    border 1px solid var(--line-soft)
+    border-radius 3px
+    overflow-x auto
+    font-size 0.82rem
+    line-height 1.65
+
+    figcaption
+      padding 0.5em 0.9em
+      border-bottom 1px solid var(--line-soft)
+      font-family var(--font-mono)
+      font-size 0.75rem
+      color var(--faint)
+
+    table
+      display table
+      width 100%
+      margin 0
+      border 0
+      overflow visible
+
+    td
+      border 0
+      padding 0
+
+    pre
+      margin 0
+      padding 0.9em 0
+      background none
+      border 0
+
+    .gutter
+      width 1%
+      white-space nowrap
+      user-select none
+
+      pre
+        padding-left 0.9em
+        padding-right 0.9em
+        color var(--faint)
+        text-align right
+
+    .code pre
+      padding-right 1em
+
+    .line
+      display block
+      min-height 1.65em
+
+  // A bare <pre> from markdown when highlighting is skipped
+  > pre
+    margin 1.6em 0
+    padding 0.9em 1em
+    background var(--code-bg)
+    border 1px solid var(--line-soft)
+    border-radius 3px
+    overflow-x auto
+    font-size 0.82rem
+    line-height 1.65
+
+// Minimal, monochrome-leaning token colours. The accent is
+// reserved for keywords so code stays mostly ink-on-paper.
+.markdown-body figure.highlight
+  .comment, .quote
+    color var(--faint)
+    font-style italic
+
+  .keyword, .selector-tag, .literal, .section, .name, .strong
+    color var(--accent)
+
+  .string, .regexp, .addition, .attribute, .meta-string
+    color var(--muted)
+
+  .number, .built_in, .builtin-name, .type, .params
+    color var(--ink-strong)
+
+  .title, .function .title, .class .title
+    color var(--ink-strong)
+    font-weight 600
+
+  .deletion
+    color #c0392b
+
+// ---- Adjacent post nav ---------------------------------------
+.post-nav
+  display grid
+  grid-template-columns 1fr 1fr
+  gap 1.5rem
+  max-width var(--measure)
+  margin 4rem auto 0
+  padding-top 1.5rem
+  border-top 1px solid var(--line-soft)
+  font-family var(--font-mono)
+
+.post-nav-item
+  display flex
+  flex-direction column
+  gap 0.3rem
+
+  &.is-next
+    text-align right
+    grid-column 2
+
+.post-nav-dir
+  font-size 0.7rem
+  color var(--faint)
+
+.post-nav-title
+  font-size 0.85rem
+  color var(--muted)
+  line-height 1.5
+  transition color 0.18s var(--ease)
+
+.post-nav-item:hover .post-nav-title
+  color var(--accent)
+
+@media (max-width 600px)
+  .post-nav
+    grid-template-columns 1fr
+
+  .post-nav-item.is-next
+    grid-column 1
+    text-align left
+
+// ---- Bilingual blocks used by source/js/lang-toggle.js -------
+// Keep the theme out of its way; it toggles [data-lang] visibility.
+.markdown-body .lang-content
+  display block
+
+// ---- Content tags ({% note %}, {% label %}, {% fold %}) -------
+// Line-led, not filled boxes: a rule on the left, nothing else.
+.markdown-body
+  .note
+    margin 1.6em 0
+    padding 0.9em 1.1em
+    border 1px solid var(--line-soft)
+    border-left 2px solid var(--muted)
+    background var(--code-bg)
+    border-radius 0 3px 3px 0
+
+    > *:first-child
+      margin-top 0
+    > *:last-child
+      margin-bottom 0
+
+  .note-info
+    border-left-color var(--muted)
+
+  .note-success
+    border-left-color var(--accent)
+
+  .note-warning
+    border-left-color var(--accent)
+
+  .note-danger
+    border-left-color #d9534f
+
+  .label
+    display inline-block
+    padding 0.05em 0.45em
+    border 1px solid var(--line)
+    border-radius 2px
+    font-family var(--font-mono)
+    font-size 0.78em
+    color var(--muted)
+
+  .label-success, .label-primary
+    border-color var(--accent)
+    color var(--accent)
+
+  .fold
+    margin 1.6em 0
+    border 1px solid var(--line-soft)
+    border-radius 3px
+
+  .fold-title
+    cursor pointer
+    padding 0.6em 0.9em
+    font-family var(--font-mono)
+    font-size 0.85em
+    color var(--muted)
+    list-style none
+
+    &::marker, &::-webkit-details-marker
+      display none
+
+    &::before
+      content '▸ '
+      color var(--accent)
+
+  .fold[open] .fold-title::before
+    content '▾ '
+
+  .fold-content
+    padding 0 0.9em 0.6em
+    border-top 1px solid var(--line-soft)
+
+    > *:first-child
+      margin-top 0.8em

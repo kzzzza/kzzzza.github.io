@@ -1,0 +1,15 @@
+{
+  "name": "hexo-theme-kz",
+  "version": "0.1.0",
+  "description": "Line-and-ASCII personal theme for Hexo. Monochrome, amber accent, Sa(x) scroll indicator, simulated shell.",
+  "license": "MIT",
+  "files": [
+    "layout",
+    "scripts",
+    "source",
+    "_config.yml"
+  ],
+  "hexo": {
+    "version": "8.1.1"
+  }
+}

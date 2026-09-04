@@ -1,0 +1,40 @@
+<%
+  var posts = page.posts.toArray();
+  var groups = {};
+  posts.forEach(function(p) {
+    var y = date(p.date, 'YYYY');
+    (groups[y] = groups[y] || []).push(p);
+  });
+  var years = Object.keys(groups).sort(function(a, b) { return b - a; });
+%>
+<div class="wrap">
+  <header class="page-head">
+    <h1 class="page-title"><%= page.year ? page.year + (page.month ? '-' + String(page.month).padStart(2, '0') : '') : 'archives' %></h1>
+    <p class="page-sub"><%= posts.length %> entries</p>
+  </header>
+
+  <% years.forEach(function(y) { %>
+    <section class="archive-year">
+      <h2 class="archive-year-label"><%= y %></h2>
+      <ul class="archive-list">
+        <% groups[y].forEach(function(post) { %>
+          <li class="archive-item">
+            <a href="<%- url_for(post.path) %>">
+              <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM-DD') %></time>
+              <span class="archive-section" aria-hidden="true"><%= kz_section(post) %></span>
+              <span class="archive-title"><%= post.title %></span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  <% }) %>
+
+  <% if (page.total > 1) { %>
+    <nav class="pager" aria-label="Pagination">
+      <% if (page.prev) { %><a class="pager-link" href="<%- url_for(page.prev_link) %>">← newer</a><% } else { %><span class="pager-link is-disabled">← newer</span><% } %>
+      <span class="pager-pos"><%= page.current %> / <%= page.total %></span>
+      <% if (page.next) { %><a class="pager-link" href="<%- url_for(page.next_link) %>">older →</a><% } else { %><span class="pager-link is-disabled">older →</span><% } %>
+    </nav>
+  <% } %>
+</div>

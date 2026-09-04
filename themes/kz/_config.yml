@@ -1,0 +1,99 @@
+# =============================================================
+# Theme "kz" — default configuration
+# Override these in the site root `_config.kz.yml` (do NOT edit
+# this file for site-specific values; it gets overwritten on
+# theme updates).
+# =============================================================
+
+# ---- Identity -------------------------------------------------
+profile:
+  name: 'Kzzzza'
+  # One-line intro rendered with the decode animation on the landing page.
+  intro: 'EE undergrad @ NJU · robotics, RL, control'
+  avatar: /img/tx.jpg
+  # Social links. `label` is what the terminal and tooltips show.
+  social:
+    - { label: 'GitHub', url: 'https://github.com/kzzzza', text: 'github' }
+    - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', text: 'mail' }
+
+# ---- Landing page index --------------------------------------
+# The short list of destinations shown under the intro line.
+nav:
+  - { text: 'posts', url: /posts/ }
+  - { text: 'archives', url: /archives/ }
+  - { text: 'tags', url: /tags/ }
+  - { text: 'gallery', url: /gallery/ }
+  - { text: 'links', url: /links/ }
+  - { text: 'about', url: /about/ }
+
+# ---- Typography ----------------------------------------------
+font:
+  # Serif stack for body copy (CJK-aware).
+  serif: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif'
+  # Monospace stack for UI, ASCII art, code and the terminal.
+  mono: '"JetBrains Mono", "SF Mono", "Menlo", "DejaVu Sans Mono", monospace'
+  # Content column width. `em` so it scales with font-size.
+  measure: '36em'
+
+# ---- Colour --------------------------------------------------
+# Only one accent is used site-wide. Keep it rare.
+accent: '#ffb000'
+
+# Default colour scheme when the visitor has no OS preference.
+# 'auto' | 'light' | 'dark'
+color_scheme: auto
+
+# ---- Entrance animation --------------------------------------
+banner:
+  enable: true
+  # Total choreography length is roughly line + chars + nav.
+  line_duration: 350      # ms, centre line growth
+  decode_duration: 420    # ms, per-character scramble before it settles
+  stagger: 24             # ms between characters
+
+# ---- ASCII avatar --------------------------------------------
+ascii:
+  enable: true
+  cols: 44                # character columns (rows derive from aspect ratio)
+  # Darkest -> lightest. Swap for '@%#*+=-:. ' or '█▓▒░ ' for a different feel.
+  charset: '@%#*+=-:. '
+  invert: false
+  reveal_duration: 900    # ms, ASCII paints in
+  hold: 600               # ms, ASCII holds before dissolving to the photo
+  dissolve_duration: 700  # ms, ASCII -> photo crossfade
+  hover_revert: true      # hovering the photo brings the ASCII back
+
+# ---- Sa(x) scrollbar -----------------------------------------
+# Main lobe centre tracks scroll position; amplitude tracks scroll
+# velocity and rings down when you stop.
+scrollbar:
+  enable: true
+  width: 48               # px, the fixed strip on the right edge
+  lobe: 62                # px, lambda — smaller means tighter side lobes
+  rest_amplitude: 3       # px, bulge at rest so the thumb stays visible
+  max_amplitude: 20       # px, clamp
+  velocity_gain: 0.55     # how hard velocity opens the curve
+  ring_decay: 0.92        # per-frame amplitude decay (closer to 1 = longer ring)
+  samples: 140            # path resolution
+  draggable: true
+
+# ---- Terminal easter egg -------------------------------------
+terminal:
+  enable: true
+  # Summon keys. '`' plus Ctrl+K by default.
+  hint: true              # show the "press ` for shell" line on the landing page
+  user: 'kz'
+  host: 'blog'
+  motd: "kz-sh — a zsh-flavoured shell, simulated in JavaScript. Type `help`."
+
+# ---- Post list -----------------------------------------------
+post:
+  excerpt_length: 200
+  toc: true
+  # Reading speed used for the "N min" estimate (CJK characters per minute).
+  words_per_minute: 380
+
+# ---- Footer --------------------------------------------------
+footer:
+  since: 2026
+  content: ''

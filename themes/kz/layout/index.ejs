@@ -1,0 +1,20 @@
+<div class="wrap">
+  <header class="page-head">
+    <h1 class="page-title">posts</h1>
+    <p class="page-sub"><%= site.posts.filter(function(p) { return !p.hide; }).length %> entries</p>
+  </header>
+
+  <%- partial('_partials/post-list', { posts: page.posts.toArray() }) %>
+
+  <% if (page.total > 1) { %>
+    <nav class="pager" aria-label="Pagination">
+      <% if (page.prev) { %>
+        <a class="pager-link" href="<%- url_for(page.prev_link) %>">← newer</a>
+      <% } else { %><span class="pager-link is-disabled">← newer</span><% } %>
+      <span class="pager-pos"><%= page.current %> / <%= page.total %></span>
+      <% if (page.next) { %>
+        <a class="pager-link" href="<%- url_for(page.next_link) %>">older →</a>
+      <% } else { %><span class="pager-link is-disabled">older →</span><% } %>
+    </nav>
+  <% } %>
+</div>

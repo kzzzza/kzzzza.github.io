@@ -1,0 +1,20 @@
+<%
+  var s = theme.scrollbar || {};
+  var w = s.width || 48;
+%>
+<div class="sa-scrollbar" id="sa-scrollbar" style="--sa-width: <%= w %>px" aria-hidden="true"
+     data-lobe="<%= s.lobe || 62 %>"
+     data-rest="<%= s.rest_amplitude || 3 %>"
+     data-max="<%= s.max_amplitude || 20 %>"
+     data-gain="<%= s.velocity_gain || 0.55 %>"
+     data-decay="<%= s.ring_decay || 0.92 %>"
+     data-samples="<%= s.samples || 140 %>"
+     data-draggable="<%= s.draggable === false ? '0' : '1' %>">
+  <svg class="sa-svg" width="<%= w %>" height="100%" preserveAspectRatio="none">
+    <path class="sa-curve" id="sa-curve" fill="none" stroke="currentColor" stroke-width="1" />
+    <g class="sa-thumb" id="sa-thumb">
+      <line class="sa-thumb-tick" x1="0" y1="0" x2="0" y2="0" stroke="currentColor" stroke-width="2" />
+    </g>
+  </svg>
+  <span class="sa-readout" id="sa-readout">0%</span>
+</div>

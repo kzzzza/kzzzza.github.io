@@ -1,0 +1,74 @@
+// =============================================================
+// Sa(x) scroll indicator.
+// Main lobe centre = scroll position. Amplitude = scroll speed,
+// ringing down to rest when you stop.
+// =============================================================
+
+.sa-scrollbar
+  position fixed
+  top 0
+  right 0
+  width var(--sa-width, 48px)
+  height 100vh
+  height 100dvh
+  z-index 40
+  color var(--line)
+  pointer-events none
+  opacity 0
+  transition opacity 300ms var(--ease), color 200ms var(--ease)
+
+  &.is-ready
+    opacity 1
+
+  &.is-live
+    color var(--muted)
+
+  &[data-draggable='1']
+    pointer-events auto
+    cursor ns-resize
+
+.sa-svg
+  display block
+  width 100%
+  height 100%
+  overflow visible
+
+.sa-curve
+  vector-effect non-scaling-stroke
+
+.sa-thumb
+  color var(--accent)
+
+.sa-thumb-tick
+  vector-effect non-scaling-stroke
+
+.sa-readout
+  position absolute
+  right calc(var(--sa-width, 48px) + 0.25rem)
+  top 0
+  transform translateY(-50%)
+  font-family var(--font-mono)
+  font-size 0.65rem
+  color var(--accent)
+  opacity 0
+  transition opacity 180ms var(--ease)
+  pointer-events none
+  white-space nowrap
+
+.sa-scrollbar:hover .sa-readout,
+.sa-scrollbar.is-dragging .sa-readout
+  opacity 1
+
+.sa-scrollbar.is-dragging
+  color var(--accent)
+
+// No pointer / small screens: the indicator is noise, drop it.
+@media (max-width 700px), (hover none) and (pointer coarse)
+  .sa-scrollbar
+    display none
+
+// Reduced motion: JS falls back to a plain straight track, so all
+// that is left here is to keep it calm.
+@media (prefers-reduced-motion reduce)
+  .sa-scrollbar
+    transition none

@@ -1,0 +1,47 @@
+// =============================================================
+// Design tokens. Five colours, two font stacks, one accent.
+// Everything else in the theme reads from here.
+// =============================================================
+
+$font-serif = unquote(hexo-config('font.serif') || '"Noto Serif SC", Georgia, serif')
+$font-mono  = unquote(hexo-config('font.mono')  || '"JetBrains Mono", Menlo, monospace')
+$measure    = unquote(hexo-config('font.measure') || '36em')
+$accent-hex = hexo-config('accent') || '#ffb000'
+
+$header-h = 3.5rem
+$ease = cubic-bezier(0.22, 0.61, 0.36, 1)
+
+:root
+  --font-serif $font-serif
+  --font-mono $font-mono
+  --measure $measure
+  --accent $accent-hex
+
+  --ease $ease
+  --header-h $header-h
+
+  // Light scheme is the default; dark overrides below.
+  --paper #fafaf8
+  --paper-raised #ffffff
+  --ink #1a1a1a
+  --ink-strong #000000
+  --muted #6d6d6d
+  --faint #9a9a9a
+  --line #d8d6d2
+  --line-soft #eae8e4
+  --code-bg #f2f0ec
+  --shadow rgba(0, 0, 0, 0.08)
+  --term-bg rgba(250, 250, 248, 0.97)
+
+html[data-scheme='dark']
+  --paper #0d0d0d
+  --paper-raised #141414
+  --ink #e6e4e0
+  --ink-strong #ffffff
+  --muted #8f8d88
+  --faint #5e5c58
+  --line #2a2a28
+  --line-soft #1e1e1c
+  --code-bg #161614
+  --shadow rgba(0, 0, 0, 0.5)
+  --term-bg rgba(10, 10, 10, 0.97)

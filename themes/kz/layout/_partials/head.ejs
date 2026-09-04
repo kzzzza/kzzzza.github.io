@@ -1,0 +1,39 @@
+<%
+  var t = theme;
+  var pageTitle = page.title ? (page.title + ' · ' + config.title) : config.title;
+  var desc = page.description || page.excerpt || config.description || '';
+%>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= String(desc).replace(/<[^>]+>/g, '').slice(0, 160) %>">
+  <meta name="author" content="<%= config.author %>">
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="<%= config.url %><%- url_for(page.path || '/') %>">
+
+  <%- css('css/style') %>
+  <% (theme.custom_css || []).forEach(function(href) { %>
+    <link rel="stylesheet" href="<%- url_for(href) %>">
+  <% }) %>
+
+  <%
+    // Resolve the colour scheme before first paint so there is no flash.
+    var scheme = theme.color_scheme || 'auto';
+  %>
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('kz-scheme'); } catch (e) {}
+      var pref = stored || '<%= scheme %>';
+      if (pref === 'auto') {
+        pref = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-scheme', pref);
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+
+  <script id="kz-config" type="application/json"><%- kz_client_config() %></script>
+</head>

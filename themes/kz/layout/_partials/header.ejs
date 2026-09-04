@@ -1,0 +1,20 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="site-brand" href="<%- url_for('/') %>" aria-label="Home">
+      <span class="brand-mark" aria-hidden="true">~</span><span class="brand-name"><%= (theme.profile && theme.profile.name) || config.title %></span>
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <% (theme.nav || []).forEach(function(item) {
+           var active = String(page.path || '').indexOf(String(item.url).replace(/^\/|\/$/g, '')) === 0;
+      %>
+        <a class="site-nav-item<%= active ? ' is-active' : '' %>" href="<%- url_for(item.url) %>"><%= item.text %></a>
+      <% }) %>
+    </nav>
+
+    <button class="scheme-toggle" id="scheme-toggle" type="button"
+            aria-label="Toggle colour scheme" title="Toggle colour scheme">
+      <span class="scheme-toggle-mark" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>

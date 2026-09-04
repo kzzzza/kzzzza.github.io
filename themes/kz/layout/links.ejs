@@ -1,0 +1,25 @@
+<article class="post">
+  <div class="wrap">
+    <header class="post-head">
+      <div class="post-head-rule" aria-hidden="true"></div>
+      <h1 class="post-title"><%= page.title || 'links' %></h1>
+    </header>
+    <div class="post-body">
+      <div class="content markdown-body">
+        <%- page.content %>
+      </div>
+      <% if (theme.friends && theme.friends.length) { %>
+        <ul class="link-list">
+          <% theme.friends.forEach(function(f) { %>
+            <li class="link-item">
+              <a href="<%= f.url %>" target="_blank" rel="noopener noreferrer">
+                <span class="link-name"><%= f.title %></span>
+                <span class="link-desc"><%= f.intro || '' %></span>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</article>

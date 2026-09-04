@@ -1,0 +1,56 @@
+<%
+  var showToc = theme.post && theme.post.toc && !page.no_toc;
+  var tocHtml = showToc ? toc(page.content, { list_number: false, max_depth: 3 }) : '';
+  var hasToc = showToc && tocHtml && tocHtml.replace(/<[^>]+>/g, '').trim().length > 0;
+%>
+<article class="post<%= hasToc ? ' has-toc' : '' %>">
+  <div class="wrap">
+
+    <header class="post-head">
+      <div class="post-head-rule" aria-hidden="true"></div>
+      <h1 class="post-title"><%= page.title %></h1>
+      <div class="post-meta">
+        <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY-MM-DD') %></time>
+        <span class="sep" aria-hidden="true">·</span>
+        <span><%= kz_wordcount(page.content) %> words</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span><%= kz_readtime(page.content) %> min</span>
+        <% if (page.tags && page.tags.length) { %>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="post-item-tags">
+            <% page.tags.forEach(function(tag) { %><a class="tag-chip" href="<%- url_for(tag.path) %>">#<%= tag.name %></a><% }) %>
+          </span>
+        <% } %>
+      </div>
+    </header>
+
+    <div class="post-body">
+      <% if (hasToc) { %>
+        <aside class="toc" aria-label="Table of contents">
+          <p class="toc-title">contents</p>
+          <div class="toc-body"><%- tocHtml %></div>
+        </aside>
+      <% } %>
+
+      <div class="content markdown-body" id="post-content">
+        <%- page.content %>
+      </div>
+    </div>
+
+    <nav class="post-nav" aria-label="Adjacent posts">
+      <% if (page.prev) { %>
+        <a class="post-nav-item is-prev" href="<%- url_for(page.prev.path) %>">
+          <span class="post-nav-dir">← previous</span>
+          <span class="post-nav-title"><%= page.prev.title %></span>
+        </a>
+      <% } else { %><span></span><% } %>
+      <% if (page.next) { %>
+        <a class="post-nav-item is-next" href="<%- url_for(page.next.path) %>">
+          <span class="post-nav-dir">next →</span>
+          <span class="post-nav-title"><%= page.next.title %></span>
+        </a>
+      <% } %>
+    </nav>
+
+  </div>
+</article>

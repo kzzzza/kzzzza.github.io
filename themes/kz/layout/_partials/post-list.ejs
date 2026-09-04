@@ -1,0 +1,28 @@
+<%
+  // `posts` is passed in by the caller.
+  var list = locals.posts;
+%>
+<ul class="post-list">
+  <% list.forEach(function(post) { %>
+    <li class="post-item">
+      <a class="post-item-link" href="<%- url_for(post.path) %>">
+        <div class="post-item-head">
+          <span class="post-item-section" aria-hidden="true"><%= kz_section(post) %></span>
+          <h2 class="post-item-title"><%= post.title %></h2>
+        </div>
+        <p class="post-item-excerpt"><%= kz_excerpt(post) %></p>
+        <div class="post-item-meta">
+          <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY-MM-DD') %></time>
+          <span class="sep" aria-hidden="true">·</span>
+          <span><%= kz_readtime(post.content) %> min</span>
+          <% if (post.tags && post.tags.length) { %>
+            <span class="sep" aria-hidden="true">·</span>
+            <span class="post-item-tags">
+              <% post.tags.forEach(function(tag) { %><span class="tag-chip">#<%= tag.name %></span><% }) %>
+            </span>
+          <% } %>
+        </div>
+      </a>
+    </li>
+  <% }) %>
+</ul>

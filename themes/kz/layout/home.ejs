@@ -1,0 +1,60 @@
+<%
+  var p = theme.profile || {};
+  var nav = theme.nav || [];
+  var social = p.social || [];
+  var ascii = theme.ascii || {};
+%>
+<div class="home">
+
+  <!-- Centre axis: the line that draws itself on entry -->
+  <div class="axis axis-top" aria-hidden="true"></div>
+  <div class="axis axis-bottom" aria-hidden="true"></div>
+
+  <div class="home-inner">
+
+    <!-- Avatar: ASCII paints in, holds, then dissolves into the photo.
+         With JS off the photo is simply there. -->
+    <div class="avatar" id="avatar"
+         data-cols="<%= ascii.cols || 64 %>"
+         data-charset="<%= ascii.charset || '@%#*+=-:. ' %>"
+         data-invert="<%= ascii.invert ? '1' : '0' %>">
+      <div class="avatar-frame" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect class="avatar-frame-path" x="1" y="1" width="98" height="98"
+                fill="none" stroke="currentColor" stroke-width="0.6" />
+        </svg>
+      </div>
+      <pre class="avatar-ascii" id="avatar-ascii" aria-hidden="true"></pre>
+      <img class="avatar-photo" id="avatar-photo"
+           src="<%- url_for(p.avatar || '/img/tx.jpg') %>"
+           alt="<%= p.name || config.author %>"
+           width="256" height="256"
+           fetchpriority="high" decoding="async">
+    </div>
+
+    <h1 class="home-name"><%= p.name || config.title %></h1>
+
+    <p class="home-intro" data-decode><%= p.intro || config.description || '' %></p>
+
+    <nav class="home-nav" aria-label="Site index">
+      <% nav.forEach(function(item, i) { %>
+        <a class="home-nav-item" style="--i: <%= i %>" href="<%- url_for(item.url) %>"><%= item.text %></a>
+      <% }) %>
+    </nav>
+
+    <% if (social.length) { %>
+      <nav class="home-social" aria-label="Elsewhere">
+        <% social.forEach(function(item, i) { %>
+          <a class="home-social-item" style="--i: <%= i %>"
+             href="<%= item.url %>" title="<%= item.label %>"
+             <%= /^https?:/.test(item.url) ? 'target="_blank" rel="noopener noreferrer"' : '' %>><%= item.text || item.label %></a>
+        <% }) %>
+      </nav>
+    <% } %>
+
+    <% if (theme.terminal && theme.terminal.enable && theme.terminal.hint) { %>
+      <p class="home-hint" aria-hidden="true">press <kbd>`</kbd> for shell</p>
+    <% } %>
+
+  </div>
+</div>

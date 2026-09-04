@@ -1,0 +1,24 @@
+<%
+  var since = (theme.footer && theme.footer.since) || '';
+  var year = new Date().getFullYear();
+  var span = since && String(since) !== String(year) ? since + '–' + year : year;
+%>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-rule" aria-hidden="true">
+      <span class="footer-rule-line"></span>
+    </div>
+    <p class="footer-meta">
+      <span>© <%= span %> <%= config.author %></span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span>built with Hexo</span>
+      <% if (theme.terminal && theme.terminal.enable) { %>
+        <span class="sep" aria-hidden="true">·</span>
+        <button class="footer-shell" type="button" data-open-terminal>shell</button>
+      <% } %>
+    </p>
+    <% if (theme.footer && theme.footer.content) { %>
+      <p class="footer-extra"><%- theme.footer.content %></p>
+    <% } %>
+  </div>
+</footer>
