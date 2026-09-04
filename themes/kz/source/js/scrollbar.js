@@ -41,7 +41,9 @@ export function mountSaScrollbar(root, reduceMotion) {
   let amp = cfg.rest;
   let ampTarget = cfg.rest;
   let lastY = window.scrollY;
-  let lastT = performance.now();
+  // Velocity keeps its own clock. Sharing one timestamp with the rAF
+  // loop makes dt collapse to ~0 and the amplitude spike wildly.
+  let lastScrollT = performance.now();
   let running = false;
   let dragging = false;
 
@@ -89,9 +91,6 @@ export function mountSaScrollbar(root, reduceMotion) {
   }
 
   function frame(now) {
-    const dt = Math.max(1, now - lastT);
-    lastT = now;
-
     current += (target - current) * 0.16;
     amp += (ampTarget - amp) * 0.14;
     // Velocity contribution rings down; the resting bulge stays.
@@ -118,7 +117,6 @@ export function mountSaScrollbar(root, reduceMotion) {
   function wake() {
     if (running) return;
     running = true;
-    lastT = performance.now();
     root.classList.add('is-live');
     requestAnimationFrame(frame);
   }
@@ -127,9 +125,10 @@ export function mountSaScrollbar(root, reduceMotion) {
     if (!scrollable) return;
     const y = window.scrollY;
     const now = performance.now();
-    const dt = Math.max(1, now - lastT);
+    const dt = Math.max(1, now - lastScrollT);
     const v = Math.abs(y - lastY) / dt; // px per ms
     lastY = y;
+    lastScrollT = now;
 
     target = Math.min(1, Math.max(0, y / scrollable));
     ampTarget = Math.min(cfg.max, cfg.rest + v * cfg.gain * 12);
