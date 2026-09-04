@@ -1,0 +1,39 @@
+<%
+  // A ranked bar chart of taxonomy terms. Shared by /tags/ and /categories/.
+  //   terms  — [{ name, length, path }], already sorted by length desc
+  //   prefix — '#' for tags, '' for categories
+  var terms = locals.terms || [];
+  var prefix = locals.prefix || '';
+
+  // Monospace makes `ch` exact, so the label column can be sized to the
+  // longest name and every bar starts on the same vertical. A CJK glyph
+  // occupies two columns.
+  function cols(s) {
+    var n = 0;
+    for (var i = 0; i < String(s).length; i++) {
+      n += /[ᄀ-ᅟ⺀-꓏ꥠ-꥿가-힣豈-﫿︐-︙︰-﹯＀-｠￠-￦]/.test(s[i]) ? 2 : 1;
+    }
+    return n;
+  }
+
+  var max = 1, label = 0;
+  terms.forEach(function(term) {
+    if (term.length > max) max = term.length;
+    var w = cols(prefix + term.name);
+    if (w > label) label = w;
+  });
+%>
+<% if (terms.length) { %>
+<ul class="term-index" style="--label: <%= label %>ch">
+  <% terms.forEach(function(term, i) { %>
+    <li>
+      <a class="term-row" href="<%- url_for(term.path) %>"
+         style="--w: <%= (term.length / max * 100).toFixed(2) %>%; --i: <%= i %>">
+        <span class="term-name"><%= prefix %><%= term.name %></span>
+        <span class="term-bar" aria-hidden="true"></span>
+        <span class="term-count"><%= term.length %></span>
+      </a>
+    </li>
+  <% }) %>
+</ul>
+<% } %>

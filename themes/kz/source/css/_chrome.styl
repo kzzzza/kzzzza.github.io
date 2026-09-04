@@ -238,33 +238,78 @@ html[data-scheme='dark'] .scheme-toggle-mark
     .archive-section
       display none
 
-// ---- Tag cloud -----------------------------------------------
-.tag-cloud
+// ---- Taxonomy index (/tags/, /categories/) --------------------
+// A ranked bar chart rather than a row of identical chips: with the counts
+// drawn to scale the page has a shape you can read before you read a word
+// of it. --label sizes the name column (set per page, in ch, from the
+// longest name) so every bar starts on the same vertical; --w is the bar's
+// share of the busiest term.
+.term-index
   list-style none
   margin 0
   padding 0
-  display flex
-  flex-wrap wrap
-  gap 0.6rem
+  border-top 1px solid var(--line)
 
-.tag-cloud-item
-  display inline-flex
-  align-items baseline
-  gap 0.4em
+.term-row
+  display grid
+  grid-template-columns var(--label, 8ch) minmax(2.5rem, 24rem) 3ch
+  align-items center
+  gap 0 1rem
+  padding 0.45rem 0
   font-family var(--font-mono)
   font-size 0.85rem
-  border 1px solid var(--line)
-  border-radius 2px
-  padding 0.25em 0.6em
-  transition all 0.18s var(--ease)
+  border-bottom 1px solid var(--line-soft)
+  transition color 0.18s var(--ease)
 
-  .tag-count
-    font-size 0.7em
-    color var(--faint)
+.term-name
+  color var(--ink)
+  white-space nowrap
+  transition color 0.18s var(--ease)
 
-  &:hover
-    border-color var(--accent)
+.term-count
+  text-align right
+  font-size 0.78em
+  color var(--faint)
+  transition color 0.18s var(--ease)
+
+.term-bar
+  position relative
+  height 0.7em
+  background var(--line-soft)
+
+  // The fill. Scaled rather than sized so the grow-in is composited, and
+  // so hover can deepen it without the width twitching.
+  &::after
+    content ''
+    position absolute
+    left 0
+    top 0
+    bottom 0
+    width var(--w, 0%)
+    background var(--accent)
+    opacity 0.32
+    transform-origin left center
+    animation bar-grow 420ms var(--ease) backwards
+    animation-delay calc(var(--i) * 45ms)
+    transition opacity 0.18s var(--ease)
+
+.term-row:hover
+  .term-name, .term-count
     color var(--accent)
+  .term-bar::after
+    opacity 0.85
+
+@keyframes bar-grow
+  from
+    transform scaleX(0)
+  to
+    transform scaleX(1)
+
+@media (max-width 560px)
+  .term-row
+    grid-template-columns var(--label, 8ch) 1fr 3ch
+    gap 0 0.7rem
+    font-size 0.8rem
 
 // ---- Pagination ----------------------------------------------
 .pager

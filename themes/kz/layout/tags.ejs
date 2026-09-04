@@ -9,9 +9,5 @@
     <h1 class="page-title"><%= t('page.tags') %></h1>
     <p class="page-sub"><%= t('page.tag_count', all.length) %></p>
   </header>
-  <ul class="tag-cloud">
-    <% all.forEach(function(tag) { %>
-      <li><a class="tag-cloud-item" href="<%- url_for(tag.path) %>">#<%= tag.name %><span class="tag-count"><%= tag.length %></span></a></li>
-    <% }) %>
-  </ul>
+  <%- partial('_partials/term-index', { terms: all, prefix: '#' }) %>
 </div>

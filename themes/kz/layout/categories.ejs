@@ -6,9 +6,5 @@
   <header class="page-head">
     <h1 class="page-title"><%= t('page.categories') %></h1>
   </header>
-  <ul class="tag-cloud">
-    <% all.forEach(function(cat) { %>
-      <li><a class="tag-cloud-item" href="<%- url_for(cat.path) %>"><%= cat.name %><span class="tag-count"><%= cat.length %></span></a></li>
-    <% }) %>
-  </ul>
+  <%- partial('_partials/term-index', { terms: all, prefix: '' }) %>
 </div>
