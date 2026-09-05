@@ -43,6 +43,14 @@ const MAX_EDGE = 2560;
 // on an operation that cannot be undone once the originals are overwritten.
 const JPEG_QUALITY = 88;
 
+// Rewrite only when the saving is worth it. This matters more than it looks:
+// git stores a rewritten file as a whole new blob, and these are binaries it
+// cannot delta-compress. Trading 1 KB on disk for a fresh 600 KB blob in
+// history — permanently, since history is append-only — is a straight loss.
+// The first pass flagged 31 files, of which 27 saved under 10 KB each.
+const MIN_SAVING_RATIO = 0.15;      // at least 15% smaller
+const MIN_SAVING_BYTES = 50 * 1024; // and at least 50 KB in absolute terms
+
 const ROOT = path.resolve('source/img');
 const SKIP = new Set(['thumb']);          // derivatives; tools/thumbs.mjs owns them
 const write = process.argv.includes('--write');
@@ -79,11 +87,12 @@ async function main() {
     const edge = Math.max(meta.width, meta.height);
     before += buf.length;
 
-    if (edge <= MAX_EDGE) {
-      after += buf.length;
-      continue;
-    }
-
+    // Every image goes through the pipeline, not just the oversized ones.
+    // Being under the cap says nothing about being efficiently encoded: this
+    // album had a 2120x1443 file costing 1.5 MB — 4 bits per pixel, where a
+    // reasonable JPEG is under 1.5 — because it was saved at maximum quality.
+    // The size guard below is what decides; re-encoding something already
+    // well-encoded simply produces a bigger file and gets skipped.
     const pipeline = sharp(buf)
       .rotate()   // bake in EXIF orientation before the metadata is dropped
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true });
@@ -92,11 +101,9 @@ async function main() {
       ? await pipeline.png({ compressionLevel: 9 }).toBuffer()
       : await pipeline.jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer();
 
-    // A resize that ends up bigger is a re-encode gone wrong; leave the file
-    // alone rather than trade quality for nothing.
-    if (out.length >= buf.length) {
+    const saved = buf.length - out.length;
+    if (saved < MIN_SAVING_BYTES || saved / buf.length < MIN_SAVING_RATIO) {
       after += buf.length;
-      rows.push([path.relative(ROOT, file), meta, edge, buf.length, buf.length, 'skipped (no gain)']);
       continue;
     }
 
@@ -115,9 +122,10 @@ async function main() {
 
   console.log(`${write ? 'rewrote' : 'would rewrite'} ${rows.length} of ${files.length} file(s):\n`);
   for (const [rel, meta, edge, was, is, note] of rows) {
+    const action = edge > MAX_EDGE ? `-> ${MAX_EDGE}px` : 're-encode '.padEnd(9);
     console.log(
       `  ${rel.padEnd(26)} ${String(meta.width + 'x' + meta.height).padStart(10)}` +
-      ` -> ${MAX_EDGE}px   ${kb(was)} KB -> ${kb(is)} KB  ${note}`
+      `  ${action}  ${kb(was)} KB -> ${kb(is)} KB  ${note}`
     );
   }
   console.log(
