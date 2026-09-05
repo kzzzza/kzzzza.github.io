@@ -106,10 +106,12 @@
   color var(--accent)
   line-height 1.15
 
-// The scope is a dim caption over a fixed-pitch raster. `pre-wrap` from
-// .term-line would reflow the raster into nonsense, and line-height must be
-// exactly 1: the trace is drawn in half-block characters, and any leading at
-// all opens a gap between the rows they are supposed to tile across.
+// The scope is a dim caption over a fixed-pitch raster drawn in four
+// stacked layers: axis furniture on the accent, three signals each on their
+// own colour. `pre-wrap` from .term-line would reflow the raster into
+// nonsense, and line-height must be exactly 1 — the trace is drawn in
+// half-block characters, and any leading at all opens a gap between the rows
+// they are supposed to tile across.
 .term-scope
   margin 0.25rem 0
 
@@ -117,16 +119,40 @@
   white-space pre-wrap
   color var(--muted)
 
-.term-scope-grid
-  margin 0
-  white-space pre
+.term-scope-stack
+  position relative
   overflow-x auto
-  color var(--accent)
-  line-height 1
   scrollbar-width none
 
   &::-webkit-scrollbar
     display none
+
+.term-scope-layer
+  margin 0
+  white-space pre
+  line-height 1
+
+  // The axis layer stays in flow and gives the stack its height; the signal
+  // layers are lifted onto it. Identical elements in identical type, so the
+  // character cells register exactly.
+  &:not(.is-axis)
+    position absolute
+    top 0
+    left 0
+    pointer-events none
+    user-select none
+
+  &.is-axis
+    color var(--accent)
+
+  &.is-ch1
+    color var(--scope-ch1)
+
+  &.is-ch2
+    color var(--scope-ch2)
+
+  &.is-ch3
+    color var(--scope-ch3)
 
 .term-cols
   display grid

@@ -206,30 +206,48 @@ function makeRaster(cols, rows) {
       const hi = Math.min(sub - 1, Math.max(a, b));
       for (; lo <= hi; lo++) target[lo * cols + x] = 1;
     },
+    /**
+     * Two strings per row, not one: the axis furniture (gutter, labels,
+     * symbol rules) and the signal itself. They are drawn as separate
+     * stacked layers so each can carry its own colour, which a single
+     * <pre> could not do without a span per run of characters.
+     */
     rows(gutter) {
-      const lines = [];
+      const axis = [];
+      const signal = [];
       for (let r = 0; r < rows; r++) {
-        let s = gutter[r];
+        let a = gutter[r];
+        let g = ' '.repeat(gutter[r].length);
         for (let x = 0; x < cols; x++) {
           const top = ink[(2 * r) * cols + x];
           const bot = ink[(2 * r + 1) * cols + x];
           const idx = top + bot * 2;
           if (idx) {
-            s += HALF[idx];
+            a += ' ';
+            g += HALF[idx];
           } else if (env[(2 * r) * cols + x] || env[(2 * r + 1) * cols + x]) {
-            s += '·';
+            // The envelope is part of the waveform, not an annotation.
+            a += ' ';
+            g += '·';
           } else if (gui[(2 * r) * cols + x]) {
-            s += ':';
+            a += ':';
+            g += ' ';
           } else {
-            s += ' ';
+            a += ' ';
+            g += ' ';
           }
         }
-        lines.push(s);
+        axis.push(trimEnd(a));
+        signal.push(trimEnd(g));
       }
-      return lines;
+      return { axis, signal };
     }
   };
 }
+
+// Layers are independent elements, so a row that ends in blanks can simply
+// end. Dropping the tail keeps the DOM text roughly a quarter of the size.
+const trimEnd = s => s.replace(/ +$/, '');
 
 /**
  * Value to sub-row. Screen y grows downward, so +1 is the top row.
@@ -286,6 +304,8 @@ function drawLane(raster, lane, t0, dt, cols) {
  * ========================================================== */
 
 const GUTTER = 6;
+// Every mode draws three lanes, so the stack is built to three.
+const CHANNELS = 3;
 const MIN_COLS = 40;
 const MAX_COLS = 480;
 
@@ -365,27 +385,54 @@ export function renderFrame(modeName, t0, cols, capRows) {
   const mode = MODES[modeName];
   const dt = windowFor(cols) / cols;
   const edges = mode.bits ? symbolEdges(t0, dt, cols) : [];
-  const lines = [];
 
-  for (const lane of mode.lanes) {
+  const axis = [];
+  const channels = mode.lanes.map(() => []);
+
+  // Every layer has to stay the same height, so a row still has to be pushed
+  // into the channels it does not belong to — an empty one. That, and nothing
+  // else, is what keeps the stack registered.
+  function emit(axisLine, channel, signalLine) {
+    axis.push(axisLine);
+    channels.forEach((c, i) => c.push(i === channel ? signalLine : ''));
+  }
+
+  mode.lanes.forEach((lane, i) => {
     const rows = lane.rows || 5;
     const raster = makeRaster(cols, rows);
-    // Guides first: ink drawn afterwards wins the cell, so the trace is
-    // never broken by its own reference lines.
     for (const x of edges) raster.span('gui', x, 0, rows * 2 - 1);
     drawLane(raster, lane, t0, dt, cols);
-    lines.push(...raster.rows(gutterFor(lane.label, rows)));
-    lines.push(' '.repeat(GUTTER - 1) + '└' + '─'.repeat(cols));
-    if (mode.bits && lane === mode.lanes[0]) lines.push(bitRuler(t0, dt, cols));
-  }
+
+    const painted = raster.rows(gutterFor(lane.label, rows));
+    for (let r = 0; r < rows; r++) emit(painted.axis[r], i, painted.signal[r]);
+
+    emit(' '.repeat(GUTTER - 1) + '└' + '─'.repeat(cols), -1, '');
+    if (mode.bits && i === 0) emit(bitRuler(t0, dt, cols), -1, '');
+  });
 
   const cap = caption(mode, GUTTER + cols);
   while (cap.length < (capRows || 0)) cap.push('');
 
-  return { caption: cap, grid: lines };
+  return { caption: cap, axis, channels };
 }
 
-export const frameText = f => f.caption.concat(f.grid).join('\n');
+/**
+ * Flatten the layers back into one block of text — what `scope` hands to a
+ * pipe, and the only place the separation has to be undone.
+ */
+function overlay(base, over) {
+  if (!over) return base;
+  let s = '';
+  for (let i = 0; i < Math.max(base.length, over.length); i++) {
+    const c = over[i];
+    s += c && c !== ' ' ? c : base[i] || ' ';
+  }
+  return trimEnd(s);
+}
+
+export const frameText = f => f.caption
+  .concat(f.axis.map((a, i) => f.channels.reduce((acc, c) => overlay(acc, c[i]), a)))
+  .join('\n');
 
 /* =============================================================
  * The animated instance
@@ -442,14 +489,32 @@ export function createScope(options) {
   const cap = document.createElement('div');
   cap.className = 'term-scope-cap';
 
-  const grid = document.createElement('pre');
-  grid.className = 'term-scope-grid';
+  // One grid drawn in four passes, stacked. The axis layer is in flow and
+  // sets the height; the channels are lifted onto it. They are identical
+  // <pre>s in the same font at the same size, so the cells land on each
+  // other exactly — the alternative, one <pre> with a span per run of
+  // characters, would rebuild several hundred elements every frame.
+  const stack = document.createElement('div');
+  stack.className = 'term-scope-stack';
 
-  node.append(cap, grid);
+  const axisEl = document.createElement('pre');
+  axisEl.className = 'term-scope-layer is-axis';
+
+  const chEls = [];
+  for (let i = 0; i < CHANNELS; i++) {
+    const el = document.createElement('pre');
+    el.className = 'term-scope-layer is-ch' + (i + 1);
+    el.setAttribute('aria-hidden', 'true');
+    chEls.push(el);
+  }
+
+  stack.append(axisEl, ...chEls);
+  node.append(cap, stack);
 
   // Measured on first paint — the node has no box until it is in the DOM.
   let cols = 0;
   let capRows = 0;
+  let lastFrame = null;
   let index = 0;
   let raf = null;
   let last = 0;
@@ -459,15 +524,28 @@ export function createScope(options) {
   function measure() {
     // 84 is a sane pre-insertion guess; the real count lands one frame later,
     // once the grid has a box to measure.
-    cols = columnsFor(grid) || cols || 84;
+    cols = columnsFor(axisEl) || cols || 84;
     capRows = captionHeight(sequence, GUTTER + cols);
   }
 
   function paint() {
     if (!cols) measure();
     const frame = renderFrame(sequence[index], t, cols, capRows);
-    cap.textContent = frame.caption.join('\n');
-    grid.textContent = frame.grid.join('\n');
+
+    // Only the signal layers actually change every frame. The caption changes
+    // when the mode does, and for the analog modes the axis layer — gutter and
+    // rules, no symbol markers — never changes at all. Comparing first costs
+    // two string compares and saves a DOM write 30 times a second.
+    set(cap, frame.caption.join('\n'));
+    set(axisEl, frame.axis.join('\n'));
+    chEls.forEach((el, i) => {
+      set(el, frame.channels[i] ? frame.channels[i].join('\n') : '');
+    });
+    lastFrame = frame;
+  }
+
+  function set(el, text) {
+    if (el.textContent !== text) el.textContent = text;
   }
 
   function frame(now) {
@@ -522,6 +600,6 @@ export function createScope(options) {
 
   return {
     node, start, stop, still,
-    text: () => cap.textContent + '\n' + grid.textContent
+    text: () => (lastFrame ? frameText(lastFrame) : cap.textContent)
   };
 }

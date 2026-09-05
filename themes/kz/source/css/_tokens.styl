@@ -1,5 +1,6 @@
 // =============================================================
-// Design tokens. Five colours, two font stacks, one accent.
+// Design tokens. Five colours, two font stacks, one accent — plus three
+// trace colours the scope needs and nothing else uses.
 // Everything else in the theme reads from here.
 // =============================================================
 
@@ -15,6 +16,14 @@ $measure    = unquote(hexo-config('font.measure') || '36em')
 // and simply painted nothing.
 $accent-hex = unquote(hexo-config('accent') || '#ffb000')
 
+// Three more colours, and the only ones on the site besides the accent. The
+// shell's `scope` draws three signals at once, and three signals in one
+// colour is three signals you cannot tell apart. Nothing outside the scope
+// reads these: its axes, labels and rules stay on the accent.
+$scope-ch1 = unquote(hexo-config('scope.channel_1') || '#5ccfe6')
+$scope-ch2 = unquote(hexo-config('scope.channel_2') || '#c3a6ff')
+$scope-ch3 = unquote(hexo-config('scope.channel_3') || '#7ee787')
+
 $header-h = 3.5rem
 $ease = cubic-bezier(0.22, 0.61, 0.36, 1)
 
@@ -23,6 +32,9 @@ $ease = cubic-bezier(0.22, 0.61, 0.36, 1)
   --font-mono $font-mono
   --measure $measure
   --accent $accent-hex
+  --scope-ch1-raw $scope-ch1
+  --scope-ch2-raw $scope-ch2
+  --scope-ch3-raw $scope-ch3
 
   --ease $ease
   --header-h $header-h
@@ -45,6 +57,12 @@ $ease = cubic-bezier(0.22, 0.61, 0.36, 1)
   // of. Pulled 30% toward the ink for light schemes (3.2:1); dark schemes
   // need no help and use the accent as-is.
   --bar unquote('color-mix(in srgb, var(--accent) 70%, var(--ink))')
+  // Same problem as --bar, same fix. The trace colours are picked against
+  // the dark terminal; on paper they are pale enough to read as disabled
+  // text, so they are pulled toward the ink for light schemes.
+  --scope-ch1 unquote('color-mix(in srgb, var(--scope-ch1-raw) 50%, var(--ink))')
+  --scope-ch2 unquote('color-mix(in srgb, var(--scope-ch2-raw) 50%, var(--ink))')
+  --scope-ch3 unquote('color-mix(in srgb, var(--scope-ch3-raw) 50%, var(--ink))')
 
 html[data-scheme='dark']
   --paper #0d0d0d
@@ -59,3 +77,6 @@ html[data-scheme='dark']
   --shadow rgba(0, 0, 0, 0.5)
   --term-bg rgba(10, 10, 10, 0.97)
   --bar var(--accent)
+  --scope-ch1 var(--scope-ch1-raw)
+  --scope-ch2 var(--scope-ch2-raw)
+  --scope-ch3 var(--scope-ch3-raw)

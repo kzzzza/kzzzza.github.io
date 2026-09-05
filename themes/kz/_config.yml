@@ -74,6 +74,16 @@ accent: '#ffb000'
 # 'auto' | 'light' | 'dark'
 color_scheme: auto
 
+# ---- Scope trace colours -------------------------------------
+# `scope` in the shell draws three signals at once and needs three colours
+# the eye can separate. These are the only colours on the site besides the
+# accent, which the scope keeps for its axes, labels and rules. Light
+# schemes darken them automatically.
+scope:
+  channel_1: '#5ccfe6'   # message / bitstream
+  channel_2: '#c3a6ff'   # carrier
+  channel_3: '#7ee787'   # modulated output
+
 # ---- Entrance animation --------------------------------------
 banner:
   enable: true
