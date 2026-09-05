@@ -106,6 +106,28 @@
   color var(--accent)
   line-height 1.15
 
+// The scope is a dim caption over a fixed-pitch raster. `pre-wrap` from
+// .term-line would reflow the raster into nonsense, and line-height must be
+// exactly 1: the trace is drawn in half-block characters, and any leading at
+// all opens a gap between the rows they are supposed to tile across.
+.term-scope
+  margin 0.25rem 0
+
+.term-scope-cap
+  white-space pre-wrap
+  color var(--muted)
+
+.term-scope-grid
+  margin 0
+  white-space pre
+  overflow-x auto
+  color var(--accent)
+  line-height 1
+  scrollbar-width none
+
+  &::-webkit-scrollbar
+    display none
+
 .term-cols
   display grid
   grid-template-columns repeat(auto-fill, minmax(13rem, 1fr))

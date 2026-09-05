@@ -8,6 +8,8 @@
  * suggestions and zsh-style menu completion.
  */
 
+import { createScope, MODE_NAMES } from './scope.js';
+
 const PROMPT_HOME = '~';
 
 /* =============================================================
@@ -171,6 +173,8 @@ function parseFlags(argv, withValue = []) {
  *   out   — plain text, this is what flows through a pipe
  *   nodes — optional rich DOM, used only for the final stage
  * ========================================================== */
+
+const MAX_TRACES = 3;
 
 const COMMANDS = {};
 
@@ -539,6 +543,32 @@ def('neofetch', { usage: 'neofetch', desc: 'site summary' }, ctx => {
   return { out: LOGO.join('\n') + '\n' + info.join('\n'), nodes: [wrap] };
 });
 
+def('scope', {
+  usage: 'scope [mode] [-s]',
+  desc: 'oscilloscope: AM FM PM ASK FSK PSK'
+}, (ctx, argv) => {
+  const { flags, rest } = parseFlags(argv);
+  const want = (rest[0] || 'all').toLowerCase();
+
+  if (want !== 'all' && !MODE_NAMES.includes(want)) {
+    return fail('scope: no such mode: ' + want +
+      '\n       modes: ' + MODE_NAMES.join(' ') + ' all');
+  }
+
+  const scope = createScope({
+    modes: want === 'all' ? MODE_NAMES.slice() : [want],
+    still: flags.has('s')
+  });
+  ctx.anim.add(scope);
+
+  const hint = scope.still
+    ? 'still frame'
+    : (want === 'all' ? 'cycling all six · ctrl-c stops it' : 'ctrl-c stops it');
+
+  // `out` is the first frame, so the trace still pipes: `scope fm | wc -l`.
+  return { out: scope.text(), nodes: [scope.node, line('  ' + hint, 'is-dim')] };
+});
+
 def('help', { usage: 'help [command]', desc: 'list commands' }, (ctx, argv) => {
   if (argv[0]) {
     const c = COMMANDS[argv[0]];
@@ -810,6 +840,30 @@ export function createTerminal(root, siteConfig) {
     completion: null
   };
 
+  /**
+   * Running animations. A scope trace keeps a rAF loop alive, so something
+   * has to own it: the loops stop when the shell closes, when the scrollback
+   * they live in is wiped, and on ctrl-c, which is the key you would already
+   * reach for. Each also self-cancels once its node leaves the DOM, so a
+   * missed hook leaks a frame, not a loop.
+   */
+  const anim = {
+    live: new Set(),
+    add(h) {
+      this.live.add(h);
+      // A scrollback of running traces is a battery bill nobody asked for.
+      while (this.live.size > MAX_TRACES) {
+        const oldest = this.live.values().next().value;
+        oldest.stop();
+        this.live.delete(oldest);
+      }
+      h.start();
+    },
+    pause() { this.live.forEach(h => h.stop()); },
+    resume() { this.live.forEach(h => h.start()); },
+    kill() { this.live.forEach(h => h.stop()); this.live.clear(); }
+  };
+
   const ctx = {
     get fs() { return state.fs; },
     get cwd() { return state.cwd; },
@@ -819,7 +873,8 @@ export function createTerminal(root, siteConfig) {
     get history() { return state.history; },
     user,
     host,
-    clear: () => { out.innerHTML = ''; },
+    anim,
+    clear: () => { anim.kill(); out.innerHTML = ''; },
     close: () => close(),
     navigate: url => { window.location.href = url; }
   };
@@ -1108,9 +1163,10 @@ export function createTerminal(root, siteConfig) {
 
     if (e.ctrlKey || e.metaKey) {
       const k = e.key.toLowerCase();
-      if (k === 'l') { e.preventDefault(); out.innerHTML = ''; return; }
+      if (k === 'l') { e.preventDefault(); anim.kill(); out.innerHTML = ''; return; }
       if (k === 'c') {
         e.preventDefault();
+        anim.kill();
         echoCommand(input.value + '^C');
         input.value = '';
         ghost.textContent = '';
@@ -1182,6 +1238,7 @@ export function createTerminal(root, siteConfig) {
     requestAnimationFrame(() => root.classList.add('is-open'));
     boot().then(() => {
       if (cat) cat.start();
+      anim.resume();
       input.focus();
       scrollToEnd();
     });
@@ -1190,6 +1247,7 @@ export function createTerminal(root, siteConfig) {
   function close() {
     root.classList.remove('is-open');
     if (cat) cat.stop();
+    anim.pause();
     input.blur();
   }
 
