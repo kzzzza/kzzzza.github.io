@@ -10,12 +10,6 @@
     </div>
     <p class="footer-meta">
       <span>© <%= span %> <%= config.author %></span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span><%= t('footer.built_with') %></span>
-      <% if (theme.terminal && theme.terminal.enable) { %>
-        <span class="sep" aria-hidden="true">·</span>
-        <button class="footer-shell" type="button" data-open-terminal><%= t('footer.shell') %></button>
-      <% } %>
     </p>
     <% if (theme.footer && theme.footer.content) { %>
       <p class="footer-extra"><%- theme.footer.content %></p>

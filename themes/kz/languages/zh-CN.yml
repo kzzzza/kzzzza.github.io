@@ -32,9 +32,6 @@ pager:
   newer: 更新
   older: 更早
 
-footer:
-  built_with: 由 Hexo 构建
-  shell: 终端
 
 terminal:
   close_hint: Esc 关闭

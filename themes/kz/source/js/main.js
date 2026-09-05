@@ -135,6 +135,10 @@ function initTerminal() {
 
   const open = () => load().then(t => t.open()).catch(() => {});
 
+  // An extension point, not dead code: no template emits this attribute any
+  // more — the footer's shell button was removed — but `footer.content` takes
+  // raw HTML, so this is how you put a click target back without touching the
+  // theme. The chord below is the only trigger the theme ships with.
   document.querySelectorAll('[data-open-terminal]').forEach(btn => {
     btn.addEventListener('click', e => {
       e.preventDefault();

@@ -32,9 +32,6 @@ pager:
   newer: newer
   older: older
 
-footer:
-  built_with: built with Hexo
-  shell: shell
 
 terminal:
   close_hint: esc to close
