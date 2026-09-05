@@ -25,14 +25,28 @@ const TAU = Math.PI * 2;
  * is exactly periodic, so scrolling can wrap without a seam.
  * ========================================================== */
 
-const BITS = [1, 0, 1, 1, 0, 0, 1, 0];
+const BITS = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0];
 const FC = 2;      // carrier, cycles per bit period
 const FM = 0.25;   // analog message, cycles per bit period (one per screen)
-const WIN = 4;     // bit periods visible across the screen
+const COLS_PER_BIT = 32;  // horizontal resolution, held constant
+const MIN_WIN = 4;        // ...but never show less than one message cycle
 const H = 0.8;     // AM modulation index
 const BETA = 4;    // FM/PM peak phase deviation, radians
+const MSG_PERIOD = 1 / FM;  // bit periods per message cycle
 const F0 = 1;      // FSK space tone
 const F1 = 3;      // FSK mark tone
+
+/**
+ * How much time the screen shows.
+ *
+ * A scope has a timebase, not a fixed number of divisions: widening the
+ * window shows more signal at the same density, it does not stretch what
+ * was already there. So the window grows with the panel, and the trace
+ * keeps COLS_PER_BIT columns per symbol at every width. The floor keeps a
+ * narrow phone from showing less than one full message cycle, which is the
+ * least that makes AM or FM readable at all.
+ */
+const windowFor = cols => Math.max(MIN_WIN, cols / COLS_PER_BIT);
 
 const message = t => Math.cos(TAU * FM * t);
 const carrier = t => Math.cos(TAU * FC * t);
@@ -76,7 +90,7 @@ const MODES = {
     title: 'AM · amplitude modulation',
     formula: 's(t) = [1 + h·m(t)] · cos(2π·fc·t)',
     params: 'fc=2  fm=0.25  h=0.8',
-    period: WIN,
+    period: MSG_PERIOD,
     lanes: [
       { label: 'msg', fn: message, range: 1, rows: 6 },
       { label: 'car', fn: carrier, range: 1, rows: 5 },
@@ -95,7 +109,7 @@ const MODES = {
     title: 'FM · frequency modulation',
     formula: 's(t) = cos(2π·fc·t + β·∫m)',
     params: 'fc=2  fm=0.25  β=4',
-    period: WIN,
+    period: MSG_PERIOD,
     lanes: [
       { label: 'msg', fn: message, range: 1, rows: 6 },
       { label: 'car', fn: carrier, range: 1, rows: 5 },
@@ -114,7 +128,7 @@ const MODES = {
     title: 'PM · phase modulation',
     formula: 's(t) = cos(2π·fc·t + β·m(t))',
     params: 'fc=2  fm=0.25  β=4',
-    period: WIN,
+    period: MSG_PERIOD,
     lanes: [
       { label: 'msg', fn: message, range: 1, rows: 6 },
       { label: 'car', fn: carrier, range: 1, rows: 5 },
@@ -273,7 +287,7 @@ function drawLane(raster, lane, t0, dt, cols) {
 
 const GUTTER = 6;
 const MIN_COLS = 40;
-const MAX_COLS = 160;
+const MAX_COLS = 480;
 
 function gutterFor(label, rows) {
   const g = [];
@@ -349,7 +363,7 @@ export function captionHeight(names, width) {
 
 export function renderFrame(modeName, t0, cols, capRows) {
   const mode = MODES[modeName];
-  const dt = WIN / cols;
+  const dt = windowFor(cols) / cols;
   const edges = mode.bits ? symbolEdges(t0, dt, cols) : [];
   const lines = [];
 
