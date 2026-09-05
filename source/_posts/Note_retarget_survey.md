@@ -1,8 +1,6 @@
 ---
 title: 重定向革命：运动重定向何以成为人形机器人智能的关键
 tags: [Note, Robot, Summary]
-index_img: /img/wallpaper02.png
-banner_img: /img/wallpaper02.png
 date: 2026-06-09 12:00:00
 author: kzzzza
 hide: false

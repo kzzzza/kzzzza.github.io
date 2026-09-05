@@ -9,26 +9,6 @@ translator: deepseek/deepseek-v4-pro
 translated_at: '2026-09-04'
 reviewed: false
 albums:
-  - cover: /img/wallpaper01.png
-    name: Wallpapers
-    description: Background image used for the Blog
-    photos:
-      - src: /img/wallpaper01.png
-        caption: Wallpaper 1
-      - src: /img/wallpaper02.png
-        caption: Wallpaper 2
-      - src: /img/wallpaper03.png
-        caption: Wallpaper 3
-      - src: /img/wallpaper04.png
-        caption: Wallpaper 4
-      - src: /img/wallpaper05.png
-        caption: Wallpaper 5
-      - src: /img/wallpaper1.png
-        caption: Wallpaper 6
-      - src: /img/wallpaper2.png
-        caption: Wallpaper 7
-      - src: /img/wallpaper3.png
-        caption: Wallpaper 8
   - cover: /img/gallery/wallpaper001.jpg
     name: Reflections in NJU
     description: About my four years at NJU

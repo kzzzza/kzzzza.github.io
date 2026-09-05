@@ -90,6 +90,38 @@ async function readManifest() {
   }
 }
 
+/**
+ * Delete thumbnails whose source is no longer in the gallery.
+ *
+ * Without this a removed photo leaves its derivative behind forever, and
+ * Hexo copies `source/img/thumb/` wholesale — so a deleted album keeps
+ * shipping. Found the hard way when the Wallpapers album was dropped.
+ */
+async function prune(keep) {
+  let removed = 0;
+  async function sweep(dir) {
+    let entries;
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return;                                   // nothing generated yet
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await sweep(full);
+        // An emptied directory is itself an orphan.
+        if (!(await fs.readdir(full)).length) await fs.rmdir(full);
+      } else if (!keep.has('/' + path.relative(SOURCE, full).split(path.sep).join('/'))) {
+        await fs.unlink(full);
+        removed++;
+      }
+    }
+  }
+  await sweep(THUMB_DIR);
+  return removed;
+}
+
 async function main() {
   let sharp;
   try {
@@ -184,9 +216,12 @@ async function main() {
   await fs.mkdir(path.dirname(MANIFEST), { recursive: true });
   await fs.writeFile(MANIFEST, JSON.stringify({ edge: THUMB_EDGE, entries }, null, 1) + '\n');
 
+  const pruned = await prune(new Set(Object.values(entries).map(e => e.thumb)));
+
   const mb = n => (n / 1048576).toFixed(1);
   console.log(
-    `thumbs: ${made} generated, ${skipped} cached — ` +
+    `thumbs: ${made} generated, ${skipped} cached` +
+    (pruned ? `, ${pruned} pruned` : '') + ' — ' +
     `grid payload ${mb(srcBytes)} MB -> ${mb(outBytes)} MB ` +
     `(${(srcBytes / Math.max(outBytes, 1)).toFixed(0)}x smaller)`
   );

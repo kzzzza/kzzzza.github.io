@@ -1,8 +1,6 @@
 ---
 title: RL个人入门路径分享           
 tags: [Note,RL,Summary]                        
-index_img: /img/wallpaper02.png
-banner_img: /img/wallpaper02.png
 date: 2026-3-14 14:21:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章

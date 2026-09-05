@@ -1,8 +1,6 @@
 ---
 title: agent怎么管理科研资料库
 tags: [Tool, RAG , MCP, Summary]
-index_img: /img/wallpaper05.png
-banner_img: /img/wallpaper05.png
 date: 2026-06-10 2:00:00
 author: kzzzza
 ---

@@ -8,34 +8,6 @@
 # =============================================================
 
 albums:
-  - name: Wallpapers
-    cover: /img/wallpaper01.png
-    description: Blog 使用的背景图片
-    photos:
-      - src: /img/wallpaper01.png
-        caption: Wallpaper 1
-        watermark: false
-      - src: /img/wallpaper02.png
-        caption: Wallpaper 2
-        watermark: false
-      - src: /img/wallpaper03.png
-        caption: Wallpaper 3
-        watermark: false
-      - src: /img/wallpaper04.png
-        caption: Wallpaper 4
-        watermark: false
-      - src: /img/wallpaper05.png
-        caption: Wallpaper 5
-        watermark: false
-      - src: /img/wallpaper1.png
-        caption: Wallpaper 6
-        watermark: false
-      - src: /img/wallpaper2.png
-        caption: Wallpaper 7
-        watermark: false
-      - src: /img/wallpaper3.png
-        caption: Wallpaper 8
-        watermark: false
   - name: Reflections in NJU
     cover: /img/gallery/wallpaper001.jpg
     description: 关于我在NJU的四年

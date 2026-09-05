@@ -1,8 +1,6 @@
 ---
 title: 从 Dayan 的后继表征到人形机器人的BFM：环境动态与任务奖励的解耦
 tags: [Note, RL, Robot, Summary]
-index_img: /img/wallpaper02.png
-banner_img: /img/wallpaper02.png
 date: 2026-05-27 13:15:36
 author: kzzzza
 hide: false

@@ -1,8 +1,6 @@
 ---
 title: 关于Blog          
 tags: []                        
-index_img: /img/tx.jpg         #文章在首页的封面图
-banner_img: /img/tx.jpg    #文章页顶部大图
 date: 2026-3-15 00:43:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章
