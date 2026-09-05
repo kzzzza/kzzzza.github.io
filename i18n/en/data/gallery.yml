@@ -3,10 +3,10 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: 6147d452053a482fb3ee163881eabbf670a2141a089abe0692b1f122e2f5a7e3
+source_hash: 289489a0fb48add2b7053ac0c65ef35e8058fc44d2f20964c7cbf635a9c14949
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-09-04'
+translated_at: '2026-09-05'
 reviewed: false
 albums:
   - cover: /img/gallery/wallpaper001.jpg
@@ -14,19 +14,19 @@ albums:
     description: About my four years at NJU
     photos:
       - src: /img/gallery/ds1.jpg
-        caption: Electronic Design Contest amulet
+        caption: Electronic Design Contest lucky charm
       - src: /img/gallery/ds2.jpg
         caption: C4 (forged version)
       - src: /img/gallery/ds3.jpg
-        caption: 2025 Problem F national second prize on-site evaluation photo archive
+        caption: 2025 Problem F national second prize on-site evaluation photos kept for the record
       - src: /img/gallery/ds4.jpg
-        caption: 'The most satisfying spectrogram: analog-digital hybrid transmit-receive system'
+        caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
       - src: /img/gallery/food.jpg
         caption: taste
       - src: /img/gallery/wallpaper001.jpg
-        caption: Summer 2025, the most beautiful clouds in Nanjing, photo 1
+        caption: Summer 2025, the most beautiful clouds in Nanjing, photo one
       - src: /img/gallery/wallpaper002.jpg
-        caption: Summer 2025, the most beautiful clouds in Nanjing, photo 2
+        caption: Summer 2025, the most beautiful clouds in Nanjing, photo two
       - src: /img/gallery/wallpaper003.jpg
         caption: The asphalt road at the west gate of Xianlin Campus
       - src: /img/gallery/wallpaper004.jpg
@@ -42,4 +42,4 @@ albums:
       - src: /img/gallery/sy_26328_4.jpg
         caption: Xuanwu Lake
       - src: /img/gallery/sy_26328_5.jpg
-        caption: 2026.3.28, back in Xianlin, candid shot outside Fang Zhaozhou Gymnasium
+        caption: 2026.3.28, back in Xianlin, snapped outside Fang Zhaozhou Gymnasium
