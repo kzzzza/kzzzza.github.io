@@ -320,12 +320,13 @@ def('cat', { usage: 'cat <file...>', desc: 'show a post summary and its link' },
       [node.date, node.words + ' words', (node.tags || []).map(t => '#' + t).join(' ')]
         .filter(Boolean).join('  ·  ')
     ];
-    chunks.push(head.join('\n') + '\n\n' + (node.excerpt || '') + '\n\n' + node.url);
+    const blurb = excerptOf(node);
+    chunks.push(head.join('\n') + '\n\n' + blurb + '\n\n' + node.url);
 
     nodes.push(line(node.title, 'is-accent'));
     nodes.push(line(head[1], 'is-dim'));
     nodes.push(line(''));
-    nodes.push(line(node.excerpt || ''));
+    nodes.push(line(blurb));
     nodes.push(line(''));
     nodes.push(linkLine('open →', node.url));
   }
@@ -375,17 +376,36 @@ def('tail', { usage: 'tail [-n N] [file]', desc: 'last lines of input' }, (ctx, 
   return ok(lines.slice(Math.max(0, lines.length - n)).join('\n'));
 });
 
+/** A post's prose, one paragraph per line — the body of a "file". */
+function bodyText(node) {
+  return (node.lines || []).join('\n');
+}
+
+/** The one-paragraph blurb a `cat` card shows. */
+function excerptOf(node) {
+  return (node.lines || []).join(' ').slice(0, 400);
+}
+
+/**
+ * A file reads as a short header and then the post itself. It used to stop at
+ * a 400-character excerpt flattened onto a single line, which left `tail` and
+ * `wc -l` nothing to bite on: every file was the same five lines, so `tail`
+ * returned what `head` did.
+ */
 function readFileText(ctx, arg) {
   if (!arg) return '';
   const node = deref(ctx.fs.tree, getNode(ctx.fs.tree, resolve(ctx.cwd, arg)));
   if (!node || isDir(node)) return null;
-  return [node.title, node.date, (node.tags || []).map(t => '#' + t).join(' '), '', node.excerpt || '']
-    .join('\n');
+  const tags = (node.tags || []).map(t => '#' + t).join(' ');
+  // A page carries no tags; without this it gets a blank line where the tag
+  // line would have been, and then another for the separator.
+  const header = [node.title, node.date].concat(tags ? [tags] : [], ['']);
+  return header.concat(node.lines || []).join('\n');
 }
 
 /* ---- searching -------------------------------------------- */
 
-def('grep', { usage: 'grep [-i] [-n] <pattern> [path...]', desc: 'search titles, tags and excerpts' },
+def('grep', { usage: 'grep [-i] [-n] <pattern> [path...]', desc: 'search titles, tags and post text' },
   (ctx, argv, stdin) => {
     const { flags, rest } = parseFlags(argv);
     const pattern = rest.shift();
@@ -411,7 +431,7 @@ def('grep', { usage: 'grep [-i] [-n] <pattern> [path...]', desc: 'search titles,
       const start = getNode(ctx.fs.tree, segs);
       if (!start) continue;
       walkFiles(ctx.fs.tree, start, segs, (node, path) => {
-        const hay = [node.title, (node.tags || []).join(' '), node.excerpt || ''].join('\n');
+        const hay = [node.title, (node.tags || []).join(' '), bodyText(node)].join('\n');
         if (!re.test(hay)) return;
         const where = '/' + path.join('/');
         out.push(where + ': ' + node.title);

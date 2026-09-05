@@ -11,15 +11,27 @@
 
 const CJK_RE = /[㐀-䶿一-鿿豈-﫿぀-ヿ]/g;
 
-function toPlain(html) {
+// Block elements end a line; everything else is inline. Without this the
+// whole post collapses to a single line and the shell's line tools — head,
+// tail, grep, wc -l — have nothing to work with.
+const BLOCK_RE = /<\/(?:p|div|h[1-6]|li|tr|blockquote|section|article|ul|ol|table|figure|figcaption|dt|dd)\s*>/gi;
+
+function toLines(html) {
   return String(html || '')
     .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(BLOCK_RE, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&[a-z#0-9]+;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .split('\n')
+    .map(l => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+function toPlain(html) {
+  return toLines(html).join(' ');
 }
 
 function countWords(text) {
@@ -57,7 +69,8 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
     .filter(p => !p.hide)
     .sort('-date')
     .each(post => {
-      const plain = toPlain(post.content);
+      const lines = toLines(post.content);
+      const plain = lines.join(' ');
       const words = countWords(plain);
       totalWords += words;
 
@@ -75,17 +88,25 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
         tags: (post.tags && post.tags.map(t => t.name)) || [],
         words: words,
         size: plain.length,
-        excerpt: plain.slice(0, 400)
+        lines: lines
       };
       posts.children[section].children[name] = node;
 
       node.tags.forEach(tag => {
         if (!tags.children[tag]) tags.children[tag] = dir();
-        // Tag entries are links back into posts/, like symlinks.
-        tags.children[tag].children[name] = Object.assign({}, node, {
+        // Tag entries are links back into posts/, like symlinks. They carry
+        // only what a listing needs — the body lives at the target, and
+        // copying it here would serialise every post once per tag.
+        tags.children[tag].children[name] = {
           type: 'link',
-          target: '/posts/' + section + '/' + name
-        });
+          target: '/posts/' + section + '/' + name,
+          title: node.title,
+          url: node.url,
+          date: node.date,
+          tags: node.tags,
+          words: node.words,
+          size: node.size
+        };
       });
     });
 
@@ -93,7 +114,8 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
   // to model as pages (stray .css/.js under source/) are not content.
   locals.pages.each(page => {
     if (!/\.md$/i.test(String(page.source || ''))) return;
-    const plain = toPlain(page.content);
+    const lines = toLines(page.content);
+    const plain = lines.join(' ');
     const base = String(page.source || '').replace(/\/index\.md$/, '').replace(/\.md$/, '');
     const name = (base.split('/').pop() || 'page') + '.md';
     if (name === 'index.md') return; // the landing page itself
@@ -105,7 +127,7 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
       tags: [],
       words: countWords(plain),
       size: plain.length,
-      excerpt: plain.slice(0, 400)
+      lines: lines
     };
   });
 
