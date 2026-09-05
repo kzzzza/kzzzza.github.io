@@ -114,6 +114,8 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
   // to model as pages (stray .css/.js under source/) are not content.
   locals.pages.each(page => {
     if (!/\.md$/i.test(String(page.source || ''))) return;
+    // A `redirect:` page is a signpost left at a retired URL, not a file.
+    if (page.redirect) return;
     const lines = toLines(page.content);
     const plain = lines.join(' ');
     const base = String(page.source || '').replace(/\/index\.md$/, '').replace(/\.md$/, '');

@@ -5,8 +5,6 @@
 
 nav:
   posts: posts
-  archives: archives
-  tags: tags
   categories: categories
   gallery: gallery
   links: links
@@ -14,12 +12,37 @@ nav:
 
 page:
   posts: posts
-  archives: archives
-  tags: tags
   categories: categories
   links: links
   entries: '%d entries'
   tag_count: '%d tags'
+
+# The merged index: density switch and filters.
+feed:
+  stats: '%d entries · %d tags · %s words'
+  kind: kind
+  tags: tags
+  all: all
+  reset: clear
+  compact: compact
+  excerpt: summary
+  empty: nothing matches
+
+# Month group headings. Dotted keys (month.1), not a YAML list — t()
+# looks up a flattened dotted path.
+month:
+  '1': January
+  '2': February
+  '3': March
+  '4': April
+  '5': May
+  '6': June
+  '7': July
+  '8': August
+  '9': September
+  '10': October
+  '11': November
+  '12': December
 
 post:
   toc: contents
@@ -27,11 +50,6 @@ post:
   minutes: '%s min'
   prev: previous
   next: next
-
-pager:
-  newer: newer
-  older: older
-
 
 terminal:
   close_hint: esc to close
@@ -51,7 +69,6 @@ ui:
   menu: Main
   site_index: Site index
   elsewhere: Elsewhere
-  pagination: Pagination
   adjacent: Adjacent posts
   translated_notice: This page is machine-translated and may contain errors.
   view_original: Read the Chinese original

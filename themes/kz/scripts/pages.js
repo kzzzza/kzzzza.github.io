@@ -14,12 +14,6 @@ function missing(...segments) {
   return !fs.existsSync(path.join(hexo.source_dir, ...segments));
 }
 
-if (missing('tags', 'index.md')) {
-  hexo.extend.generator.register('kz-tags', function(locals) {
-    return { path: 'tags/index.html', data: { title: 'tags' }, layout: 'tags' };
-  });
-}
-
 if (missing('categories', 'index.md')) {
   hexo.extend.generator.register('kz-categories', function(locals) {
     // Only worth a page once something is actually categorised.

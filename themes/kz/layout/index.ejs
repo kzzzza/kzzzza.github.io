@@ -1,26 +1,152 @@
 <%
+  /*
+   * The one index page. It used to be a paginated list of excerpts, with
+   * /archives/ repeating the same posts densely and /tags/ repeating them
+   * a third time as a bar chart. All three were the same 10 rows; what
+   * actually differed was density and whether a subset was selected — so
+   * both became controls on this page instead of separate URLs.
+   *
+   * Everything is rendered server-side. feed.js only hides rows, which
+   * means the page is complete and readable with JS off.
+   */
   var list = page.posts.toArray ? page.posts.toArray() : page.posts;
-  var count = page.kz_entry_count != null
-    ? page.kz_entry_count
-    : site.posts.filter(function(p) { return !p.hide; }).length;
+
+  // Chronological, regardless of `sticky`. Sticky floats a post to the top
+  // of a feed; it must not float it out of the month it was written in.
+  var byDate = list.slice().sort(function(a, b) {
+    return new Date(b.date) - new Date(a.date);
+  });
+
+  var years = [];
+  var yearMap = {};
+  byDate.forEach(function(post) {
+    var y = date(post.date, 'YYYY');
+    var m = date(post.date, 'M');
+    if (!yearMap[y]) { yearMap[y] = { year: y, months: [], map: {} }; years.push(yearMap[y]); }
+    var Y = yearMap[y];
+    if (!Y.map[m]) { Y.map[m] = { month: m, posts: [] }; Y.months.push(Y.map[m]); }
+    Y.map[m].posts.push(post);
+  });
+
+  // Kinds come from the source filename (Note_/Tool_/Bug_...), the same
+  // rule the terminal's virtual filesystem uses, so the two agree.
+  var kinds = [];
+  var kindCount = {};
+  byDate.forEach(function(post) {
+    var k = kz_section(post);
+    if (kindCount[k] == null) { kindCount[k] = 0; kinds.push(k); }
+    kindCount[k]++;
+  });
+  kinds.sort();
+
+  /*
+   * Tag counts. The English mirror hands us `kz_terms` because site.tags is
+   * the Chinese set — the same field i18n.js already feeds the taxonomy
+   * index pages.
+   */
+  var terms = page.kz_terms;
+  if (!terms) {
+    terms = (site.tags.toArray ? site.tags.toArray() : []).map(function(tag) {
+      return { name: tag.name, length: tag.length, path: tag.path };
+    }).filter(function(t) { return t.length > 0; });
+  }
+  terms = terms.slice().sort(function(a, b) {
+    return b.length - a.length || String(a.name).localeCompare(String(b.name));
+  });
+
+  var words = 0;
+  byDate.forEach(function(post) { words += kz_wordcount(post.content); });
+  // Six bare digits read as noise in a one-line summary.
+  var wordLabel = String(words).replace(/\B(?=(\d{3})+$)/g, ',');
 %>
 <div class="wrap">
   <header class="page-head">
     <h1 class="page-title"><%= t('page.posts') %></h1>
-    <p class="page-sub"><%= t('page.entries', count) %></p>
+    <p class="page-sub"><%= t('feed.stats', byDate.length, terms.length, wordLabel) %></p>
   </header>
 
-  <%- partial('_partials/post-list', { posts: list }) %>
+  <div class="feed" id="feed">
+    <aside class="feed-rail">
+      <section class="feed-facet" hidden data-facet="kind">
+        <h2 class="feed-facet-label"><%= t('feed.kind') %></h2>
+        <ul class="feed-facet-list">
+          <li><button type="button" class="feed-pick is-on" data-kind=""><%= t('feed.all') %><span class="feed-n"><%= byDate.length %></span></button></li>
+          <% kinds.forEach(function(k) { %>
+            <li><button type="button" class="feed-pick" data-kind="<%= k %>"><%= k %><span class="feed-n"><%= kindCount[k] %></span></button></li>
+          <% }) %>
+        </ul>
+      </section>
 
-  <% if (page.total > 1) { %>
-    <nav class="pager" aria-label="<%= t('ui.pagination') %>">
-      <% if (page.prev) { %>
-        <a class="pager-link" href="<%- url_for(page.prev_link) %>">← <%= t('pager.newer') %></a>
-      <% } else { %><span class="pager-link is-disabled">← <%= t('pager.newer') %></span><% } %>
-      <span class="pager-pos"><%= page.current %> / <%= page.total %></span>
-      <% if (page.next) { %>
-        <a class="pager-link" href="<%- url_for(page.next_link) %>"><%= t('pager.older') %> →</a>
-      <% } else { %><span class="pager-link is-disabled"><%= t('pager.older') %> →</span><% } %>
-    </nav>
-  <% } %>
+      <section class="feed-facet" data-facet="tag">
+        <h2 class="feed-facet-label">
+          <%= t('feed.tags') %>
+          <button type="button" class="feed-clear" hidden><%= t('feed.reset') %></button>
+        </h2>
+        <ul class="feed-facet-list">
+          <% terms.forEach(function(term) { %>
+            <li>
+              <%
+                 /* A real link, not a button: with JS off this still goes to
+                    /tags/<name>/, which is why those pages stay. */
+              %>
+              <% var href = String(kz_localized_url(term.path)); if (href.charAt(0) !== '/') href = '/' + href; %>
+              <a class="feed-pick" href="<%- url_for(href) %>" data-tag="<%= term.name %>">#<%= term.name %><span class="feed-n"><%= term.length %></span></a>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    </aside>
+
+    <div class="feed-main">
+      <div class="feed-bar">
+        <div class="feed-density" hidden>
+          <button type="button" class="feed-mode is-on" data-density="compact"><%= t('feed.compact') %></button>
+          <button type="button" class="feed-mode" data-density="excerpt"><%= t('feed.excerpt') %></button>
+        </div>
+        <p class="feed-count" data-total="<%= byDate.length %>"><%= t('page.entries', byDate.length) %></p>
+      </div>
+
+      <p class="feed-empty" hidden><%= t('feed.empty') %></p>
+
+      <% years.forEach(function(Y) { %>
+        <section class="feed-year" data-year="<%= Y.year %>">
+          <h2 class="feed-year-label">
+            <span><%= Y.year %></span>
+            <span class="feed-n" data-year-count><%= t('page.entries', Y.months.reduce(function(n, M) { return n + M.posts.length; }, 0)) %></span>
+          </h2>
+
+          <% Y.months.forEach(function(M) { %>
+            <section class="feed-month" data-month="<%= M.month %>">
+              <h3 class="feed-month-label"><%= t('month.' + M.month) %></h3>
+              <ul class="feed-list">
+                <% M.posts.forEach(function(post) { %>
+                  <li class="feed-item"
+                      data-kind="<%= kz_section(post) %>"
+                      data-tags="<%= (post.tags || []).map(function(tag) { return tag.name; }).join('|') %>">
+                    <a class="feed-link" href="<%- url_for(post.path) %>">
+                      <time class="feed-day" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'DD') %></time>
+                      <span class="feed-kind" aria-hidden="true"><%= kz_section(post) %></span>
+                      <span class="feed-body">
+                        <span class="feed-title"><%= post.title %></span>
+                        <span class="feed-excerpt"><%= kz_excerpt(post) %></span>
+                        <span class="feed-meta">
+                          <span><%= date(post.date, 'YYYY-MM-DD') %></span>
+                          <span class="sep" aria-hidden="true">·</span>
+                          <span><%= t('post.minutes', kz_readtime(post.content)) %></span>
+                          <% if (post.tags && post.tags.length) { %>
+                            <span class="sep" aria-hidden="true">·</span>
+                            <% post.tags.forEach(function(tag) { %><span class="feed-chip">#<%= tag.name %></span><% }) %>
+                          <% } %>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                <% }) %>
+              </ul>
+            </section>
+          <% }) %>
+        </section>
+      <% }) %>
+    </div>
+  </div>
 </div>

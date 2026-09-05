@@ -1,0 +1,275 @@
+// ---- Post index (/posts/) ------------------------------------
+// One page replacing /posts/ + /archives/ + /tags/. The prefix is `feed-`
+// because check-css.mjs refuses a class styled by two stylesheets, and
+// `post-item-*` / `archive-*` / `tax-*` already belong to _chrome.styl.
+//
+// Compact is the default so the page is a dense index on arrival; the
+// excerpt view is opt-in and remembered. Only `.feed.is-excerpt` reveals
+// the extra lines, which means the markup is identical either way and the
+// switch costs no reflow beyond the one it asks for.
+
+.feed
+  display grid
+  gap 2.5rem
+  align-items start
+  margin-bottom 5rem
+
+@media (min-width 60rem)
+  .feed
+    grid-template-columns 11rem 1fr
+    gap 3rem
+
+// ---- Filter rail ---------------------------------------------
+.feed-rail
+  display grid
+  gap 1.6rem
+  font-family var(--font-mono)
+  font-size 0.78rem
+
+@media (min-width 60rem)
+  .feed-rail
+    position sticky
+    // Clear the fixed header, then breathe.
+    top calc(var(--header-h) + 1.5rem)
+
+.feed-facet-label
+  display flex
+  align-items baseline
+  justify-content space-between
+  gap 0.75rem
+  margin 0 0 0.6rem
+  font-family inherit
+  font-size 0.7rem
+  font-weight normal
+  letter-spacing 0.08em
+  text-transform uppercase
+  color var(--faint)
+  border-bottom 1px solid var(--line-soft)
+  padding-bottom 0.35rem
+
+.feed-clear
+  border 0
+  background none
+  padding 0
+  font-family inherit
+  font-size 0.7rem
+  letter-spacing 0.04em
+  color var(--muted)
+  cursor pointer
+  transition color 0.18s var(--ease)
+
+  &:hover
+    color var(--accent)
+
+.feed-facet-list
+  list-style none
+  margin 0
+  padding 0
+  display flex
+  flex-wrap wrap
+  gap 0.15rem 0.9rem
+
+@media (min-width 60rem)
+  .feed-facet-list
+    display block
+
+.feed-pick
+  display flex
+  align-items baseline
+  justify-content space-between
+  gap 0.6rem
+  width 100%
+  border 0
+  background none
+  padding 0.2rem 0
+  font-family inherit
+  font-size inherit
+  text-align left
+  color var(--muted)
+  cursor pointer
+  transition color 0.18s var(--ease)
+
+  &:hover
+    color var(--accent)
+
+  &.is-on
+    color var(--ink)
+
+    .feed-n
+      color var(--accent)
+
+.feed-n
+  flex none
+  color var(--faint)
+  font-variant-numeric tabular-nums
+  transition color 0.18s var(--ease)
+
+// ---- Toolbar -------------------------------------------------
+.feed-bar
+  display flex
+  align-items baseline
+  justify-content space-between
+  gap 1rem
+  margin-bottom 1.5rem
+  font-family var(--font-mono)
+  font-size 0.78rem
+
+.feed-density
+  display inline-flex
+  border 1px solid var(--line)
+  border-radius 2px
+  overflow hidden
+
+.feed-mode
+  border 0
+  background none
+  padding 0.25em 0.7em
+  font-family inherit
+  font-size inherit
+  color var(--faint)
+  cursor pointer
+  transition all 0.18s var(--ease)
+
+  & + &
+    border-left 1px solid var(--line)
+
+  &:hover
+    color var(--accent)
+
+  &.is-on
+    color var(--paper)
+    background var(--ink)
+
+.feed-count
+  margin 0
+  color var(--faint)
+  font-variant-numeric tabular-nums
+
+.feed-empty
+  margin 3rem 0
+  font-family var(--font-mono)
+  font-size 0.85rem
+  color var(--faint)
+
+// ---- The list ------------------------------------------------
+.feed-year
+  margin-bottom 2.5rem
+
+.feed-year-label
+  display flex
+  align-items baseline
+  justify-content space-between
+  gap 1rem
+  margin 0 0 1rem
+  font-family var(--font-mono)
+  font-size 1rem
+  font-weight normal
+  color var(--faint)
+  border-bottom 1px solid var(--line-soft)
+  padding-bottom 0.4rem
+
+.feed-month
+  margin-bottom 1.2rem
+
+.feed-month-label
+  margin 0 0 0.3rem
+  font-family var(--font-mono)
+  font-size 0.7rem
+  font-weight normal
+  letter-spacing 0.1em
+  text-transform uppercase
+  color var(--faint)
+
+.feed-list
+  list-style none
+  margin 0
+  padding 0
+
+.feed-link
+  display grid
+  grid-template-columns 2.5rem 4.5rem 1fr
+  gap 0.75rem
+  align-items baseline
+  padding 0.4rem 0
+  font-family var(--font-mono)
+  font-size 0.85rem
+
+  &:hover .feed-title
+    color var(--accent)
+
+  &:hover .feed-kind
+    color var(--accent)
+
+.feed-day
+  color var(--faint)
+  font-variant-numeric tabular-nums
+
+.feed-kind
+  color var(--faint)
+  font-size 0.72rem
+  transition color 0.18s var(--ease)
+
+.feed-body
+  min-width 0
+
+.feed-title
+  display block
+  font-family var(--font-serif)
+  font-size 0.97rem
+  transition color 0.18s var(--ease)
+
+// Hidden by default; the density switch is the only thing that shows them.
+.feed-excerpt
+  display none
+
+.feed-meta
+  display none
+
+.feed-chip
+  color var(--faint)
+  margin-left 0.5em
+
+.feed.is-excerpt
+  .feed-item
+    border-top 1px solid var(--line-soft)
+
+    &:last-child
+      border-bottom 1px solid var(--line-soft)
+
+  .feed-month
+    margin-bottom 2rem
+
+  // The rows grow borders in this mode, so the month heading needs air
+  // above it or it sits on the previous item's rule.
+  .feed-month-label
+    margin-top 1.4rem
+    margin-bottom 0.5rem
+
+  .feed-link
+    padding 1.1rem 0
+
+  .feed-excerpt
+    display -webkit-box
+    margin-top 0.4rem
+    color var(--muted)
+    font-family var(--font-serif)
+    font-size 0.92rem
+    line-height 1.7
+    -webkit-line-clamp 2
+    -webkit-box-orient vertical
+    overflow hidden
+
+  .feed-meta
+    display flex
+    align-items center
+    flex-wrap wrap
+    margin-top 0.55rem
+    font-size 0.72rem
+    color var(--faint)
+
+@media (max-width 600px)
+  .feed-link
+    grid-template-columns 2.2rem 1fr
+
+  .feed-kind
+    display none

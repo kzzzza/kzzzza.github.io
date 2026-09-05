@@ -108,6 +108,16 @@ function initScrollbar() {
 }
 
 /* ---------------------------------------------------------------
+ * Post index — filters and the density switch
+ * ------------------------------------------------------------- */
+function initFeed() {
+  // Only /posts/ has it, and the page reads fine without the module,
+  // so it costs every other page nothing.
+  if (!document.getElementById('feed')) return;
+  import('./feed.js').then(m => m.mountFeed());
+}
+
+/* ---------------------------------------------------------------
  * Terminal — lazy loaded on first summon
  * ------------------------------------------------------------- */
 function initTerminal() {
@@ -190,6 +200,7 @@ function boot() {
   initScheme();
   initHome();
   initToc();
+  initFeed();
   initScrollbar();
   initTerminal();
 }

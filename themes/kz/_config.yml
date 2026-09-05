@@ -22,8 +22,6 @@ profile:
 # The short list of destinations shown under the intro line.
 nav:
   - { text: 'posts', url: /posts/ }
-  - { text: 'archives', url: /archives/ }
-  - { text: 'tags', url: /tags/ }
   - { text: 'gallery', url: /gallery/ }
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }

@@ -381,9 +381,9 @@ hexo.extend.generator.register('kz-translations', function(locals) {
     });
 
     /* ---- Paginated listings --------------------------------
-     * One helper for the post index and the date archives, so the mirror
-     * paginates exactly the way Hexo's own generators do — otherwise
-     * /archives/2026/page/2/ would exist in Chinese and 404 in English.
+     * Only the post index goes through here now, and at perPage 0 it is a
+     * single page. The pagination arithmetic stays because it is what makes
+     * the mirror match Hexo's own generators the moment paging comes back.
      */
     const paginationDir = hexo.config.pagination_dir || 'page';
 
@@ -423,60 +423,19 @@ hexo.extend.generator.register('kz-translations', function(locals) {
       }
     }
 
-    /* ---- Post index ---------------------------------------- */
-    const indexPath = (hexo.config.index_generator && hexo.config.index_generator.path) || 'posts';
-    paginate(indexPath + '/', items, 'index', {
-      perPage: (hexo.config.index_generator && hexo.config.index_generator.per_page) || 10,
-      data: {}
-    });
-
-    /* ---- Archive, and the year/month pages under it --------
-     * Nothing in the theme links to the date archives, but Hexo generates
-     * them and search engines index them, so a visitor can land on one.
-     * A page a visitor can land on needs the switcher.
-     */
-    const archiveDir = hexo.config.archive_dir || 'archives';
-    const archivePerPage = hexo.config.archive_generator
-      && hexo.config.archive_generator.per_page != null
-      ? hexo.config.archive_generator.per_page
-      : (hexo.config.per_page != null ? hexo.config.per_page : 10);
-
-    paginate(archiveDir + '/', items, 'archive', { perPage: 0, data: {} });
-
-    const byYear = new Map();
-    const byMonth = new Map();
-    items.forEach(entry => {
-      const d = entry.date;
-      const year = d.year ? d.year() : new Date(d).getFullYear();
-      const month = d.month ? d.month() + 1 : new Date(d).getMonth() + 1;
-      const mKey = year + '/' + String(month).padStart(2, '0');
-      if (!byYear.has(year)) byYear.set(year, []);
-      byYear.get(year).push(entry);
-      if (!byMonth.has(mKey)) byMonth.set(mKey, { year, month, list: [] });
-      byMonth.get(mKey).list.push(entry);
-    });
-
-    byYear.forEach((list, year) => {
-      paginate(`${archiveDir}/${year}/`, list, 'archive', {
-        perPage: archivePerPage,
-        data: { year }
-      });
-    });
-    byMonth.forEach(({ year, month, list }) => {
-      paginate(`${archiveDir}/${year}/${String(month).padStart(2, '0')}/`, list, 'archive', {
-        perPage: archivePerPage,
-        data: { year, month }
-      });
-    });
-
     /* ---- Taxonomies ----------------------------------------
      * Counts come from the translated posts, not the source ones: a tag
      * page in the English section lists what actually exists in English.
      * A tag with nothing translated under it is skipped, so the index
      * never links to an empty page.
      */
+    const termIndex = {};
+
     [
-      { collection: 'tags', dirKey: 'tag_dir', fallbackDir: 'tags', field: 'tag_names', pageKeyName: 'tag', indexLayout: 'tags', itemLayout: 'tag' },
+      // `indexLayout: null` — /tags/ was folded into the post index, so the
+      // terms are still counted (the index page's rail needs them) but no
+      // page of their own is emitted.
+      { collection: 'tags', dirKey: 'tag_dir', fallbackDir: 'tags', field: 'tag_names', pageKeyName: 'tag', indexLayout: null, itemLayout: 'tag' },
       { collection: 'categories', dirKey: 'category_dir', fallbackDir: 'categories', field: 'category_names', pageKeyName: 'category', indexLayout: 'categories', itemLayout: 'category' }
     ].forEach(spec => {
       const source = locals[spec.collection];
@@ -507,8 +466,12 @@ hexo.extend.generator.register('kz-translations', function(locals) {
         });
       });
 
-      routes[dir + '/'] = target + '/' + dir + '/';
       listed.sort((a, b) => b.length - a.length);
+      termIndex[spec.collection] = listed;
+
+      if (!spec.indexLayout) return;
+
+      routes[dir + '/'] = target + '/' + dir + '/';
       pages.push({
         path: outPath(target + '/' + dir + '/'),
         layout: [spec.indexLayout],
@@ -519,6 +482,17 @@ hexo.extend.generator.register('kz-translations', function(locals) {
           kz_terms: listed
         }
       });
+    });
+
+    /* ---- Post index ----------------------------------------
+     * Last, because the rail lists the English tag counts and those are
+     * only known once the taxonomies above have been walked. `perPage: 0`
+     * mirrors the site config: the whole index is one page now.
+     */
+    const indexPath = (hexo.config.index_generator && hexo.config.index_generator.path) || 'posts';
+    paginate(indexPath + '/', items, 'index', {
+      perPage: (hexo.config.index_generator && hexo.config.index_generator.per_page) || 0,
+      data: { kz_terms: termIndex.tags || [] }
     });
 
     hexo.locals.set('kz_localized_routes', () => routes);

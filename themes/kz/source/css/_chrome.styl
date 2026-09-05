@@ -191,54 +191,7 @@ html[data-scheme='dark'] .scheme-toggle-mark
   &:hover
     color var(--accent)
 
-// ---- Archives ------------------------------------------------
-.archive-year
-  margin-bottom 2.5rem
-
-.archive-year-label
-  margin 0 0 0.8rem
-  font-size 1rem
-  color var(--faint)
-  border-bottom 1px solid var(--line-soft)
-  padding-bottom 0.4rem
-
-.archive-list
-  list-style none
-  margin 0
-  padding 0
-
-.archive-item a
-  display grid
-  grid-template-columns 4rem 4.5rem 1fr
-  gap 0.75rem
-  align-items baseline
-  padding 0.4rem 0
-  font-family var(--font-mono)
-  font-size 0.85rem
-
-  time
-    color var(--faint)
-
-  .archive-section
-    color var(--faint)
-    font-size 0.72rem
-
-  .archive-title
-    font-family var(--font-serif)
-    font-size 0.97rem
-    transition color 0.18s var(--ease)
-
-  &:hover .archive-title
-    color var(--accent)
-
-@media (max-width 600px)
-  .archive-item a
-    grid-template-columns 4rem 1fr
-
-    .archive-section
-      display none
-
-// ---- Taxonomy index (/tags/, /categories/) --------------------
+// ---- Taxonomy index (/categories/) ----------------------------
 // Namespaced `tax-`, NOT `term-`: the terminal owns `term-*` and already
 // has a `.term-bar` (its title bar). The two collided the first time round.
 // A ranked bar chart rather than a row of identical chips: with the counts
@@ -331,30 +284,6 @@ html[data-scheme='dark'] .scheme-toggle-mark
     grid-template-columns var(--label, 8ch) 1fr 3ch
     gap 0 0.7rem
     font-size 0.8rem
-
-// ---- Pagination ----------------------------------------------
-.pager
-  display flex
-  align-items center
-  justify-content space-between
-  gap 1rem
-  margin 3rem 0 4rem
-  font-family var(--font-mono)
-  font-size 0.82rem
-
-.pager-link
-  color var(--muted)
-  transition color 0.18s var(--ease)
-
-  &:hover
-    color var(--accent)
-
-  &.is-disabled
-    color var(--line)
-    pointer-events none
-
-.pager-pos
-  color var(--faint)
 
 // ---- Footer --------------------------------------------------
 .site-footer
