@@ -4,8 +4,9 @@
  *   node tools/asciify.mjs ~/Downloads/maodie.jpg.gif --name maodie
  *
  * --cols N sets the width, --invert flips the tone for a subject shot
- * against a light background, and --out DIR writes somewhere else (for
- * looking at a candidate before committing to it).
+ * against a light background, --sharpen and --clip tune the tone mapping
+ * (see below), and --out DIR writes somewhere else (for looking at a
+ * candidate before committing to it).
  *
  * Writes themes/kz/source/js/<name>-frames.js. The output is committed and
  * the GIF is not: the text *is* the asset, and keeping image bytes out of
@@ -42,14 +43,24 @@ const flag = (name, fallback) => {
 };
 
 if (!src) {
-  console.error('usage: node tools/asciify.mjs <animated.gif> ' +
-    '[--name NAME] [--cols N] [--invert] [--out DIR]');
+  console.error('usage: node tools/asciify.mjs <animated.gif> [--name NAME] ' +
+    '[--cols N] [--invert] [--sharpen SIGMA] [--clip PERCENTILE] [--out DIR]');
   process.exit(2);
 }
 
 const name = flag('name', path.basename(src).replace(/\..*$/, ''));
 const cols = parseInt(flag('cols', '48'), 10);
 const invert = argv.includes('--invert');
+// Unsharp radius, applied to the character grid. Sharpening the *source*
+// instead does almost nothing: averaging 7x11 source pixels into one cell
+// undoes it again, which is visible when the two are rendered side by side.
+// sharp applies sharpen after resize whatever order you call them in, so
+// this is what it was always going to do — now it is deliberate.
+const sharpen = parseFloat(flag('sharpen', '1.5'));
+// Black and white points, as a percentile of the clip rather than its
+// min and max. One blown highlight or one black corner otherwise takes the
+// whole range and leaves the subject spanning two of the five levels.
+const clip = parseFloat(flag('clip', '0.02'));
 const dest = path.resolve(flag('out', 'themes/kz/source/js'), name + '-frames.js');
 
 const meta = await sharp(src, { animated: true }).metadata();
@@ -62,27 +73,42 @@ const pages = meta.pages || 1;
 const first = await sharp(src, { page: 0 }).metadata();
 const rows = Math.max(1, Math.round(cols * CELL_RATIO * (first.height / first.width)));
 
-const grey = page => sharp(src, { page })
-  .resize(cols, rows, { fit: 'fill' })
-  .flatten({ background: '#000000' })
-  .greyscale()
-  .raw()
-  .toBuffer();
+const grey = page => {
+  let pipe = sharp(src, { page })
+    .flatten({ background: '#000000' })
+    .greyscale()
+    .resize(cols, rows, { fit: 'fill' });
+  if (sharpen > 0) pipe = pipe.sharpen({ sigma: sharpen });
+  return pipe.toColourspace('b-w').raw().toBuffer();
+};
 
 // One histogram for the whole clip. Normalising each frame against its own
 // range would make the brightness pulse as the subject moves — the levels
 // have to be fixed across the animation, not per frame.
 const buffers = [];
-let lo = 255;
-let hi = 0;
+const hist = new Uint32Array(256);
+let total = 0;
 for (let p = 0; p < pages; p++) {
   const buf = await grey(p);
   buffers.push(buf);
-  for (const v of buf) {
-    if (v < lo) lo = v;
-    if (v > hi) hi = v;
-  }
+  for (const v of buf) { hist[v]++; total++; }
 }
+
+// Black and white points at a percentile of that histogram. The extremes
+// are usually a handful of cells — a specular highlight, a shadow in a
+// corner — and letting them define the range wastes most of it.
+function percentile(q) {
+  let seen = 0;
+  const want = q * (total - 1);
+  for (let v = 0; v < 256; v++) {
+    seen += hist[v];
+    if (seen > want) return v;
+  }
+  return 255;
+}
+
+const lo = percentile(clip);
+const hi = percentile(1 - clip);
 const span = hi - lo || 1;
 
 const levels = buffers.map(buf => {
@@ -126,5 +152,6 @@ const kb = n => (n / 1024).toFixed(1) + ' KB';
 console.log(
   `asciify: ${levels.length} frames ${cols}x${rows} -> ` +
   `${path.relative(process.cwd(), dest)} ` +
-  `(${kb(Buffer.byteLength(out, 'utf8'))} on disk, levels ${lo}..${hi})`
+  `(${kb(Buffer.byteLength(out, 'utf8'))} on disk, ` +
+  `black/white ${lo}..${hi}, sharpen ${sharpen})`
 );
