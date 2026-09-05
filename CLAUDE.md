@@ -19,7 +19,7 @@ This is a personal blog ("Blog of Kz") built with **Hexo 8.x** using the in-repo
 - **`_config.yml`** — Main Hexo configuration (site metadata, URL, permalink structure, theme selection)
 - **`_config.kz.yml`** — `kz` theme configuration (overrides `themes/kz/_config.yml` without modifying the theme directory)
 - **`i18n/en/`** — machine-translated content, committed; the theme turns it into `/en/` pages. `*.md` are posts, `pages/*.md` are standalone pages, `data/gallery.yml` holds album and photo captions
-- **`tools/`** — build-time tooling: `translate.mjs` (DeepSeek translation), `check-protect.mjs` (its tests), `check-css.mjs` (stylesheet invariants), `thumbs.mjs` (gallery thumbnails, runs as part of `npm run build`), `images.mjs` (downsize tracked originals; opt-in write)
+- **`tools/`** — build-time tooling: `translate.mjs` (DeepSeek translation), `check-protect.mjs` (its tests), `check-css.mjs` (stylesheet invariants), `thumbs.mjs` (gallery thumbnails, runs as part of `npm run build`), `images.mjs` (downsize tracked originals; opt-in write), `asciify.mjs` (GIF → character-grid animation for the shell; run by hand, output committed)
 - **`.env`** — local secrets and tooling config, gitignored. `.env.example` is the committed template; add every new variable to both
 - **`source/_posts/`** — Blog post markdown files (front matter: title, date, tags)
 - **`source/img/`** — Image assets referenced by posts and theme config

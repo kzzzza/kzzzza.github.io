@@ -154,6 +154,20 @@
   &.is-ch3
     color var(--scope-ch3)
 
+// A frame animation from tools/asciify.mjs. Same constraints as the scope
+// raster: a fixed grid, so no wrapping, and line-height exactly 1 so the
+// shade blocks tile into a continuous image instead of a venetian blind.
+.term-frames
+  margin 0.25rem 0
+  white-space pre
+  overflow-x auto
+  color var(--accent)
+  line-height 1
+  scrollbar-width none
+
+  &::-webkit-scrollbar
+    display none
+
 .term-cols
   display grid
   grid-template-columns repeat(auto-fill, minmax(13rem, 1fr))

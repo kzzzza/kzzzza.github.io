@@ -9,6 +9,7 @@
  */
 
 import { createScope, MODE_NAMES } from './scope.js';
+import { createFramePlayer } from './frames.js';
 
 const PROMPT_HOME = '~';
 
@@ -567,6 +568,26 @@ def('scope', {
 
   // `out` is the first frame, so the trace still pipes: `scope fm | wc -l`.
   return { out: scope.text(), nodes: [scope.node, line('  ' + hint, 'is-dim')] };
+});
+
+def('maodie', { usage: 'maodie [-s]', desc: 'a cat, screaming' }, (ctx, argv) => {
+  const { flags } = parseFlags(argv);
+
+  const cat = createFramePlayer({
+    label: 'a cat opening its mouth and screaming, in characters',
+    // Frame 27 is mid-scream — the one frame worth holding still on.
+    poster: 27,
+    still: flags.has('s'),
+    load: () => import('./maodie-frames.js')
+  });
+  ctx.anim.add(cat);
+
+  // The frames arrive a moment later, so unlike `scope` there is nothing to
+  // hand a pipe yet. A summary is more use downstream than an empty string.
+  return {
+    out: 'maodie: 30 frames, 48x29',
+    nodes: [cat.node, line(cat.still ? '  still frame' : '  ctrl-c stops it', 'is-dim')]
+  };
 });
 
 def('help', { usage: 'help [command]', desc: 'list commands' }, (ctx, argv) => {

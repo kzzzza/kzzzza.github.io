@@ -10,6 +10,7 @@
     "thumbs": "node tools/thumbs.mjs",
     "thumbs:check": "node tools/thumbs.mjs --check",
     "images": "node tools/images.mjs",
+    "asciify": "node tools/asciify.mjs",
     "translate": "node tools/translate.mjs",
     "translate:dry": "node tools/translate.mjs --dry-run",
     "translate:check": "node tools/check-protect.mjs",
