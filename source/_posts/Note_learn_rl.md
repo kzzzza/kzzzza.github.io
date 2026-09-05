@@ -1,6 +1,7 @@
 ---
 title: RL个人入门路径分享           
-tags: [Note,RL,Summary]                        
+tags: [RL]
+kind: guide
 date: 2026-3-14 14:21:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章

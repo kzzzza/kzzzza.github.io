@@ -1,6 +1,7 @@
 ---
 title: Mac 开发工具流配置记录
-tags: [Tool, Others, Summary]
+tags: [OS]
+kind: toolchain
 date: 2026-05-31 12:00:00
 author: kzzzza
 ---

@@ -7,7 +7,7 @@
     <li class="post-item">
       <a class="post-item-link" href="<%- url_for(post.path) %>">
         <div class="post-item-head">
-          <span class="post-item-section" aria-hidden="true"><%= kz_section(post) %></span>
+          <span class="post-item-section" aria-hidden="true"><%= t('kind.' + kz_kind(post)) %></span>
           <h2 class="post-item-title"><%= post.title %></h2>
         </div>
         <p class="post-item-excerpt"><%= kz_excerpt(post) %></p>

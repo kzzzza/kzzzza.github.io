@@ -1,6 +1,7 @@
 ---
 title: agent怎么管理科研资料库
-tags: [Tool, RAG , MCP, Summary]
+tags: [Agent]
+kind: toolchain
 date: 2026-06-10 2:00:00
 author: kzzzza
 ---

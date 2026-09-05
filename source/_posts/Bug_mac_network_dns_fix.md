@@ -1,6 +1,7 @@
 ---
 title: MAC网络修复：手动DNS导致校园网认证失败
-tags: [Bug, Others, Focus]
+tags: [OS]
+kind: bug
 date: 2026-06-12 12:00:00
 author: kzzzza
 ---

@@ -48,15 +48,36 @@ hexo.extend.helper.register('kz_excerpt', function(post) {
 });
 
 /**
- * Group posts by the leading token of their source filename
- * (Note_/Tool_/Bug_...). This is the same grouping the terminal's
- * virtual filesystem uses, so the two views agree.
+ * The site has two streams, and a post says which one it is in:
+ *
+ *   section: notes      technical writing — carries `kind` and `tags`
+ *   section: thoughts    everything else — no taxonomy at all
+ *
+ * `notes` is the default, so only a thought has to declare itself.
  */
-hexo.extend.helper.register('kz_section', function(post) {
-  const src = String(post.source || '');
-  const base = src.split('/').pop() || '';
+hexo.extend.helper.register('kz_stream', function(post) {
+  return String(post.section || '').trim().toLowerCase() === 'thoughts' ? 'thoughts' : 'notes';
+});
+
+/**
+ * A note's genre — why it was written, one of five, declared in front
+ * matter. The filename prefix (Note_/Tool_/Bug_...) is the fallback for
+ * anything written before `kind:` existed; it is a sort key now, not a
+ * classification, so renaming a file no longer moves a post between
+ * groups (and no longer changes its URL).
+ */
+const KINDS = ['project', 'paper', 'bug', 'toolchain', 'guide'];
+
+hexo.extend.helper.register('kz_kind', function(post) {
+  const declared = String(post.kind || '').trim().toLowerCase();
+  if (KINDS.indexOf(declared) !== -1) return declared;
+  const base = String(post.source || '').split('/').pop() || '';
   const m = base.match(/^([A-Za-z]+)_/);
-  return m ? m[1] : 'misc';
+  return m ? m[1].toLowerCase() : 'misc';
+});
+
+hexo.extend.helper.register('kz_kinds', function() {
+  return KINDS;
 });
 
 /** Serialise theme values that the client-side modules need. */

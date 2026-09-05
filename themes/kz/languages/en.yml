@@ -4,14 +4,16 @@
 # =============================================================
 
 nav:
-  posts: posts
+  notes: notes
+  thoughts: thoughts
   categories: categories
   gallery: gallery
   links: links
   about: about
 
 page:
-  posts: posts
+  notes: notes
+  thoughts: thoughts
   categories: categories
   links: links
   entries: '%d entries'
@@ -19,14 +21,36 @@ page:
 
 # The merged index: density switch and filters.
 feed:
-  stats: '%d entries · %d tags · %s words'
+  stats: '%d entries · %d fields · %s words'
   kind: kind
-  tags: tags
+  field: field
   all: all
   reset: clear
   compact: compact
   excerpt: summary
   empty: nothing matches
+
+# A note's genre, single-valued. The values are what `kind:` takes.
+kind:
+  project: project
+  paper: paper
+  bug: bug
+  toolchain: toolchain
+  guide: guide
+  misc: misc
+
+thoughts:
+  empty: Nothing written yet.
+  read: read on
+
+weekday:
+  '0': Sun
+  '1': Mon
+  '2': Tue
+  '3': Wed
+  '4': Thu
+  '5': Fri
+  '6': Sat
 
 # Month group headings. Dotted keys (month.1), not a YAML list — t()
 # looks up a flattened dotted path.
@@ -58,7 +82,7 @@ terminal:
 error:
   message: no such file or directory
   home: cd ~
-  posts: ls posts
+  posts: ls notes
 
 lang:
   switch_to: 切换到中文

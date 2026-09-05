@@ -4,14 +4,16 @@
 # =============================================================
 
 nav:
-  posts: 文章
+  notes: 笔记
+  thoughts: 随想
   categories: 分类
   gallery: 相册
   links: 友链
   about: 关于
 
 page:
-  posts: 文章
+  notes: 笔记
+  thoughts: 随想
   categories: 分类
   links: 友链
   entries: '%d 篇'
@@ -19,14 +21,36 @@ page:
 
 # 合并后的索引页：密度开关与筛选
 feed:
-  stats: '%d 篇 · %d 个标签 · %s 字'
+  stats: '%d 篇 · %d 个领域 · %s 字'
   kind: 类型
-  tags: 标签
+  field: 领域
   all: 全部
   reset: 清空
   compact: 紧凑
   excerpt: 摘要
   empty: 没有符合条件的文章
+
+# 笔记的体裁，单选。取值即 front matter 里的 kind。
+kind:
+  project: 项目
+  paper: 论文
+  bug: 调试
+  toolchain: 工具链
+  guide: 指南
+  misc: 其他
+
+thoughts:
+  empty: 还没有记录。
+  read: 读全文
+
+weekday:
+  '0': 周日
+  '1': 周一
+  '2': 周二
+  '3': 周三
+  '4': 周四
+  '5': 周五
+  '6': 周六
 
 # 月份分组的小标题。用点号键（month.1）而不是 YAML 列表，
 # t() 的查找是扁平化的点号路径。
@@ -58,7 +82,7 @@ terminal:
 error:
   message: 没有那个文件或目录
   home: 回到首页
-  posts: 查看文章
+  posts: 查看笔记
 
 lang:
   switch_to: 切换到 English

@@ -1,0 +1,68 @@
+<%
+  /*
+   * /thoughts/ — the other stream. Deliberately not the notes page with a
+   * filter applied: there is no taxonomy here at all, so there is nothing
+   * to filter by and nothing to collapse. It reads as a journal — date on
+   * the left, the entry beside it, opening paragraph always showing.
+   */
+  var list = page.posts.toArray ? page.posts.toArray() : page.posts;
+  var byDate = list.slice().sort(function(a, b) {
+    return new Date(b.date) - new Date(a.date);
+  });
+
+  var years = [];
+  var yearMap = {};
+  byDate.forEach(function(post) {
+    var y = date(post.date, 'YYYY');
+    var m = date(post.date, 'M');
+    if (!yearMap[y]) { yearMap[y] = { year: y, months: [], map: {} }; years.push(yearMap[y]); }
+    var Y = yearMap[y];
+    if (!Y.map[m]) { Y.map[m] = { month: m, posts: [] }; Y.months.push(Y.map[m]); }
+    Y.map[m].posts.push(post);
+  });
+%>
+<div class="wrap">
+  <header class="page-head">
+    <h1 class="page-title"><%= t('page.thoughts') %></h1>
+    <p class="page-sub"><%= t('page.entries', byDate.length) %></p>
+  </header>
+
+  <div class="journal">
+    <% if (!byDate.length) { %>
+      <p class="journal-empty"><%= t('thoughts.empty') %></p>
+    <% } %>
+
+    <% years.forEach(function(Y) { %>
+      <section class="journal-year">
+        <h2 class="journal-year-label">
+          <span><%= Y.year %></span>
+          <span class="journal-n"><%= t('page.entries', Y.months.reduce(function(n, M) { return n + M.posts.length; }, 0)) %></span>
+        </h2>
+
+        <% Y.months.forEach(function(M) { %>
+          <section class="journal-month">
+            <h3 class="journal-month-label"><%= t('month.' + M.month) %></h3>
+
+            <% M.posts.forEach(function(post) { %>
+              <article class="journal-entry">
+                <time class="journal-date" datetime="<%= date_xml(post.date) %>">
+                  <span class="journal-day"><%= date(post.date, 'DD') %></span>
+                  <span class="journal-weekday"><%= t('weekday.' + date(post.date, 'd')) %></span>
+                </time>
+                <div class="journal-body">
+                  <h4 class="journal-title"><a href="<%- url_for(post.path) %>"><%= post.title %></a></h4>
+                  <p class="journal-excerpt"><%= kz_excerpt(post) %></p>
+                  <p class="journal-meta">
+                    <span><%= t('post.minutes', kz_readtime(post.content)) %></span>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <a href="<%- url_for(post.path) %>"><%= t('thoughts.read') %></a>
+                  </p>
+                </div>
+              </article>
+            <% }) %>
+          </section>
+        <% }) %>
+      </section>
+    <% }) %>
+  </div>
+</div>

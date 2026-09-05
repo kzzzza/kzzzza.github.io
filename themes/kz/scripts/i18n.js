@@ -292,6 +292,9 @@ hexo.extend.generator.register('kz-translations', function(locals) {
           tags: post.tags,
           tag_names: (post.tags && post.tags.toArray ? post.tags.toArray() : []).map(t => t.name),
           source: post.source,
+          // The filing is the source post's; only the prose is translated.
+          section: post.section,
+          kind: post.kind,
           content: rendered.content,
           excerpt: '',
           reviewed: data.reviewed === true,
@@ -362,6 +365,13 @@ hexo.extend.generator.register('kz-translations', function(locals) {
   return Promise.all([Promise.all(postJobs), Promise.all(pageJobs)]).then(([postResults]) => {
     const items = postResults.filter(Boolean);
     items.sort((a, b) => b.date - a.date);
+
+    // The same split the site makes: notes carry the taxonomy, thoughts
+    // carry none. prev/next below still walks every translated post, so
+    // reading order inside an article is unaffected.
+    const isThought = e => String(e.section || '').trim().toLowerCase() === 'thoughts';
+    const noteItems = items.filter(e => !isThought(e));
+    const thoughtItems = items.filter(isThought);
 
     /* ---- Post pages ---------------------------------------- */
     items.forEach((entry, i) => {
@@ -445,7 +455,7 @@ hexo.extend.generator.register('kz-translations', function(locals) {
       const listed = [];
 
       source.each(term => {
-        const tagged = items.filter(e => (e[spec.field] || []).indexOf(term.name) !== -1);
+        const tagged = noteItems.filter(e => (e[spec.field] || []).indexOf(term.name) !== -1);
         if (!tagged.length) return; // exists in the source language only
 
         const originalRoute = routeKey(term.path);
@@ -489,10 +499,29 @@ hexo.extend.generator.register('kz-translations', function(locals) {
      * only known once the taxonomies above have been walked. `perPage: 0`
      * mirrors the site config: the whole index is one page now.
      */
-    const indexPath = (hexo.config.index_generator && hexo.config.index_generator.path) || 'posts';
-    paginate(indexPath + '/', items, 'index', {
+    const indexPath = (hexo.config.index_generator && hexo.config.index_generator.path) || 'notes';
+    paginate(indexPath + '/', noteItems, 'index', {
       perPage: (hexo.config.index_generator && hexo.config.index_generator.per_page) || 0,
       data: { kz_terms: termIndex.tags || [] }
+    });
+
+    /* ---- Thoughts ------------------------------------------
+     * Mirrored even when empty: the nav links to it from every English
+     * page, and a nav item that 404s is worse than an empty page.
+     */
+    const thoughtsDir = (hexo.theme.config && hexo.theme.config.thoughts_dir) || 'thoughts';
+    const thoughtsRoute = thoughtsDir.replace(/^\/*|\/*$/g, '') + '/';
+    routes[thoughtsRoute] = target + '/' + thoughtsRoute;
+    pages.push({
+      path: outPath(target + '/' + thoughtsRoute),
+      layout: ['thoughts'],
+      data: {
+        lang: target,
+        kz_forced_lang: target,
+        canonical_path: thoughtsRoute,
+        posts: thoughtItems,
+        kz_entry_count: thoughtItems.length
+      }
     });
 
     hexo.locals.set('kz_localized_routes', () => routes);

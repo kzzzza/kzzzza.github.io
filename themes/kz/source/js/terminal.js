@@ -729,8 +729,8 @@ def('help', { usage: 'help [command]', desc: 'list commands' }, (ctx, argv) => {
   const intro = [
     'kz-sh — this blog as a filesystem.',
     '',
-    'Pipes work: `ls posts/Note | grep rl | wc -l`.',
-    'Globs work: `cat posts/*/l*.md`. Tab completes, ↑/↓ walks history,',
+    'Pipes work: `ls notes/paper | grep rl | wc -l`.',
+    'Globs work: `cat notes/*/l*.md`. Tab completes, ↑/↓ walks history,',
     '→ accepts the grey suggestion. Esc closes.',
     ''
   ].join('\n');

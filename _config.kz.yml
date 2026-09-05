@@ -13,7 +13,8 @@ profile:
     - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', icon: mail, text: 'mail' }
 
 nav:
-  - { text: 'posts', url: /posts/ }
+  - { text: 'notes', url: /notes/ }
+  - { text: 'thoughts', url: /thoughts/ }
   - { text: 'gallery', url: /gallery/ }
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }

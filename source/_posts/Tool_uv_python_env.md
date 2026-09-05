@@ -1,7 +1,8 @@
 ---
 title: uv入门使用记录
 date: 2026-05-27 16:00:00
-tags: [Tool, Python, Summary]
+tags: [Python]
+kind: toolchain
 author: kzzzza
 ---
 

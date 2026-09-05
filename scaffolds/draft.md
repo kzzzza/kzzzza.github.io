@@ -1,4 +1,5 @@
 ---
 title: {{ title }}
+kind:
 tags:
 ---

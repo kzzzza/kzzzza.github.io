@@ -21,7 +21,8 @@ profile:
 # ---- Landing page index --------------------------------------
 # The short list of destinations shown under the intro line.
 nav:
-  - { text: 'posts', url: /posts/ }
+  - { text: 'notes', url: /notes/ }
+  - { text: 'thoughts', url: /thoughts/ }
   - { text: 'gallery', url: /gallery/ }
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }

@@ -1,6 +1,7 @@
 ---
 title: 基于力估计的力位混合控制在人形机器人中的应用
-tags: [Note,Summary,Robot]
+tags: [Robotics]
+kind: paper
 date: 2026-5-12 19:00:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章

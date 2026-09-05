@@ -40,12 +40,31 @@ function countWords(text) {
   return cjk + latin;
 }
 
-/** `source/_posts/Note_learn_rl.md` -> { section: 'Note', name: 'learn_rl.md' } */
-function splitSource(source) {
+const KINDS = ['project', 'paper', 'bug', 'toolchain', 'guide'];
+
+/**
+ * The shell mirrors the site's own filing, so `ls /notes/paper/` and the
+ * paper row in the /notes/ rail always hold the same posts. `kind` comes
+ * from front matter; the filename prefix is the fallback for posts
+ * written before it existed.
+ */
+function kindOf(post) {
+  const declared = String(post.kind || '').trim().toLowerCase();
+  if (KINDS.indexOf(declared) !== -1) return declared;
+  const base = String(post.source || '').split('/').pop() || '';
+  const m = base.match(/^([A-Za-z]+)_/);
+  return m ? m[1].toLowerCase() : 'misc';
+}
+
+function isThought(post) {
+  return String(post.section || '').trim().toLowerCase() === 'thoughts';
+}
+
+/** `source/_posts/Note_learn_rl.md` -> 'learn_rl.md' — the filename is a name. */
+function fileName(source) {
   const base = String(source || '').split('/').pop() || 'untitled.md';
   const m = base.match(/^([A-Za-z]+)_(.+)$/);
-  if (m) return { section: m[1], name: m[2] };
-  return { section: 'misc', name: base };
+  return m ? m[2] : base;
 }
 
 function dir() {
@@ -57,9 +76,11 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
   const theme = this.theme.config || {};
 
   const root = dir();
-  const posts = dir();
+  const notes = dir();
+  const thoughts = dir();
   const tags = dir();
-  root.children.posts = posts;
+  root.children.notes = notes;
+  root.children.thoughts = thoughts;
   root.children.tags = tags;
 
   let totalWords = 0;
@@ -77,29 +98,33 @@ hexo.extend.generator.register('kz-terminal-fs', function(locals) {
       const when = post.date ? post.date.toDate() : null;
       if (when && (!earliest || when < earliest)) earliest = when;
 
-      const { section, name } = splitSource(post.source);
-      if (!posts.children[section]) posts.children[section] = dir();
+      const name = fileName(post.source);
+      const thought = isThought(post);
+      const kind = thought ? null : kindOf(post);
+      if (kind && !notes.children[kind]) notes.children[kind] = dir();
 
       const node = {
         type: 'file',
         title: post.title || name,
         url: cfg.root.replace(/\/$/, '') + '/' + String(post.path).replace(/^\//, ''),
         date: post.date ? post.date.format('YYYY-MM-DD') : '',
-        tags: (post.tags && post.tags.map(t => t.name)) || [],
+        // A thought has no taxonomy anywhere else, so it has none here.
+        tags: thought ? [] : ((post.tags && post.tags.map(t => t.name)) || []),
         words: words,
         size: plain.length,
         lines: lines
       };
-      posts.children[section].children[name] = node;
+      if (thought) thoughts.children[name] = node;
+      else notes.children[kind].children[name] = node;
 
       node.tags.forEach(tag => {
         if (!tags.children[tag]) tags.children[tag] = dir();
-        // Tag entries are links back into posts/, like symlinks. They carry
+        // Tag entries are links back into notes/, like symlinks. They carry
         // only what a listing needs — the body lives at the target, and
         // copying it here would serialise every post once per tag.
         tags.children[tag].children[name] = {
           type: 'link',
-          target: '/posts/' + section + '/' + name,
+          target: '/notes/' + kind + '/' + name,
           title: node.title,
           url: node.url,
           date: node.date,

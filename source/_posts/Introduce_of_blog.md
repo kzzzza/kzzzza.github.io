@@ -1,6 +1,7 @@
 ---
 title: 关于Blog          
-tags: []                        
+tags: [Web]
+kind: project
 date: 2026-3-15 00:43:00
 author: kzzzza
 hide: false                          # 全部页隐藏文章

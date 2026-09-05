@@ -1,10 +1,15 @@
 <%
   /*
-   * The one index page. It used to be a paginated list of excerpts, with
-   * /archives/ repeating the same posts densely and /tags/ repeating them
-   * a third time as a bar chart. All three were the same 10 rows; what
-   * actually differed was density and whether a subset was selected — so
-   * both became controls on this page instead of separate URLs.
+   * /notes/ — the technical stream. It absorbed /posts/, /archives/ and
+   * /tags/, which were three URLs describing the same posts and differing
+   * only in density and whether a subset was selected; both are controls
+   * here instead.
+   *
+   * The rail carries the two axes a note is filed under: `kind` says why
+   * it was written (one of five, single-valued) and `tags` say what field
+   * it is in (many, and allowed to be empty — a toolchain note often has
+   * no field worth naming). They never share a vocabulary, so a row in
+   * one group can never mean the same thing as a row in the other.
    *
    * Everything is rendered server-side. feed.js only hides rows, which
    * means the page is complete and readable with JS off.
@@ -28,29 +33,43 @@
     Y.map[m].posts.push(post);
   });
 
-  // Kinds come from the source filename (Note_/Tool_/Bug_...), the same
-  // rule the terminal's virtual filesystem uses, so the two agree.
-  var kinds = [];
+  // Declared order, not alphabetical: project → paper → bug → toolchain →
+  // guide reads as a rough arc from "I built" to "I explain".
   var kindCount = {};
   byDate.forEach(function(post) {
-    var k = kz_section(post);
-    if (kindCount[k] == null) { kindCount[k] = 0; kinds.push(k); }
-    kindCount[k]++;
+    var k = kz_kind(post);
+    kindCount[k] = (kindCount[k] || 0) + 1;
   });
-  kinds.sort();
+  var kinds = kz_kinds().filter(function(k) { return kindCount[k]; });
+  // Anything a fallback produced (an old filename prefix) still gets a row.
+  Object.keys(kindCount).sort().forEach(function(k) {
+    if (kinds.indexOf(k) === -1) kinds.push(k);
+  });
 
   /*
-   * Tag counts. The English mirror hands us `kz_terms` because site.tags is
-   * the Chinese set — the same field i18n.js already feeds the taxonomy
-   * index pages.
+   * Field counts come from the posts on this page, never from site.tags:
+   * Hexo indexes tags across every post, thoughts included, so a stray
+   * `tags:` on a personal entry would otherwise show up here with a count
+   * that no filter on this page could ever produce.
+   *
+   * Only the URLs are looked up — from `kz_terms` in the English mirror,
+   * whose routes live under /en/, and from site.tags in the source language.
    */
-  var terms = page.kz_terms;
-  if (!terms) {
-    terms = (site.tags.toArray ? site.tags.toArray() : []).map(function(tag) {
-      return { name: tag.name, length: tag.length, path: tag.path };
-    }).filter(function(t) { return t.length > 0; });
-  }
-  terms = terms.slice().sort(function(a, b) {
+  var termPath = {};
+  (page.kz_terms || (site.tags.toArray ? site.tags.toArray() : [])).forEach(function(term) {
+    termPath[term.name] = term.path;
+  });
+
+  var termCount = {};
+  byDate.forEach(function(post) {
+    (post.tags || []).forEach(function(tag) {
+      termCount[tag.name] = (termCount[tag.name] || 0) + 1;
+    });
+  });
+
+  var terms = Object.keys(termCount).map(function(name) {
+    return { name: name, length: termCount[name], path: termPath[name] || '/tags/' + name + '/' };
+  }).sort(function(a, b) {
     return b.length - a.length || String(a.name).localeCompare(String(b.name));
   });
 
@@ -61,7 +80,7 @@
 %>
 <div class="wrap">
   <header class="page-head">
-    <h1 class="page-title"><%= t('page.posts') %></h1>
+    <h1 class="page-title"><%= t('page.notes') %></h1>
     <p class="page-sub"><%= t('feed.stats', byDate.length, terms.length, wordLabel) %></p>
   </header>
 
@@ -72,14 +91,14 @@
         <ul class="feed-facet-list">
           <li><button type="button" class="feed-pick is-on" data-kind=""><%= t('feed.all') %><span class="feed-n"><%= byDate.length %></span></button></li>
           <% kinds.forEach(function(k) { %>
-            <li><button type="button" class="feed-pick" data-kind="<%= k %>"><%= k %><span class="feed-n"><%= kindCount[k] %></span></button></li>
+            <li><button type="button" class="feed-pick" data-kind="<%= k %>"><%= t('kind.' + k) %><span class="feed-n"><%= kindCount[k] %></span></button></li>
           <% }) %>
         </ul>
       </section>
 
       <section class="feed-facet" data-facet="tag">
         <h2 class="feed-facet-label">
-          <%= t('feed.tags') %>
+          <%= t('feed.field') %>
           <button type="button" class="feed-clear" hidden><%= t('feed.reset') %></button>
         </h2>
         <ul class="feed-facet-list">
@@ -121,11 +140,11 @@
               <ul class="feed-list">
                 <% M.posts.forEach(function(post) { %>
                   <li class="feed-item"
-                      data-kind="<%= kz_section(post) %>"
+                      data-kind="<%= kz_kind(post) %>"
                       data-tags="<%= (post.tags || []).map(function(tag) { return tag.name; }).join('|') %>">
                     <a class="feed-link" href="<%- url_for(post.path) %>">
                       <time class="feed-day" datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'DD') %></time>
-                      <span class="feed-kind" aria-hidden="true"><%= kz_section(post) %></span>
+                      <span class="feed-kind" aria-hidden="true"><%= t('kind.' + kz_kind(post)) %></span>
                       <span class="feed-body">
                         <span class="feed-title"><%= post.title %></span>
                         <span class="feed-excerpt"><%= kz_excerpt(post) %></span>
