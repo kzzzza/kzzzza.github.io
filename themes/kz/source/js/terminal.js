@@ -11,7 +11,7 @@
 import { createScope, MODE_NAMES } from './scope.js';
 import { createPid, LOOP_NAMES } from './pid.js';
 import { createDonut } from './donut.js';
-import { createFramePlayer } from './frames.js';
+import { createClip, CLIP_NAMES, DEFAULT_CLIP, clipDesc } from './maodie.js';
 
 const PROMPT_HOME = '~';
 
@@ -151,10 +151,16 @@ function pipeline(tokens) {
 /** Pull short flags (-la, -n 5) out of an argv list. */
 function parseFlags(argv, withValue = []) {
   const flags = new Set();
+  const long = new Set();
   const values = {};
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    // `--name` is one option, not a cluster of five single-letter ones.
+    if (a.length > 2 && a[0] === '-' && a[1] === '-') {
+      long.add(a.slice(2));
+      continue;
+    }
     if (a.length > 1 && a[0] === '-' && a !== '--') {
       const body = a.slice(1);
       if (withValue.includes(body)) {
@@ -166,7 +172,7 @@ function parseFlags(argv, withValue = []) {
       rest.push(a);
     }
   }
-  return { flags, values, rest };
+  return { flags, long, values, rest };
 }
 
 /* =============================================================
@@ -629,22 +635,34 @@ def('donut', { usage: 'donut [-s]', desc: 'a torus, rotating' }, (ctx, argv) => 
   };
 });
 
-def('maodie', { usage: 'maodie [-s]', desc: 'a cat, screaming' }, (ctx, argv) => {
-  const { flags } = parseFlags(argv);
+def('maodie', {
+  usage: 'maodie [--clip] [-s]',
+  desc: 'a cat, in seven moods'
+}, (ctx, argv) => {
+  const { flags, long } = parseFlags(argv);
 
-  const cat = createFramePlayer({
-    label: 'a cat opening its mouth and screaming, in characters',
-    // Frame 27 is mid-scream — the one frame worth holding still on.
-    poster: 27,
-    still: flags.has('s'),
-    load: () => import('./maodie-frames.js')
-  });
+  if (long.has('list')) {
+    return ok(CLIP_NAMES.map(n =>
+      '  --' + n.padEnd(8) + clipDesc(n) + (n === DEFAULT_CLIP ? '  (default)' : '')
+    ).join('\n'));
+  }
+
+  const picked = CLIP_NAMES.filter(n => long.has(n));
+  const unknown = [...long].filter(n => !CLIP_NAMES.includes(n));
+  if (unknown.length) {
+    return fail('maodie: no such clip: --' + unknown[0] +
+      '\n        clips: ' + CLIP_NAMES.map(n => '--' + n).join(' ') + ' --list');
+  }
+
+  const name = picked[0] || DEFAULT_CLIP;
+  const cat = createClip(name, { still: flags.has('s') });
   ctx.anim.add(cat);
 
   // The frames arrive a moment later, so unlike `scope` there is nothing to
-  // hand a pipe yet. A summary is more use downstream than an empty string.
+  // hand a pipe yet. The clip's name is more use downstream than an empty
+  // string.
   return {
-    out: 'maodie: 30 frames, 48x29',
+    out: 'maodie: ' + name,
     nodes: [cat.node, line(cat.still ? '  still frame' : '  ctrl-c stops it', 'is-dim')]
   };
 });

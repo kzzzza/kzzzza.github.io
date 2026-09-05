@@ -3,6 +3,10 @@
  *
  *   node tools/asciify.mjs ~/Downloads/maodie.jpg.gif --name maodie
  *
+ * --cols N sets the width, --invert flips the tone for a subject shot
+ * against a light background, and --out DIR writes somewhere else (for
+ * looking at a candidate before committing to it).
+ *
  * Writes themes/kz/source/js/<name>-frames.js. The output is committed and
  * the GIF is not: the text *is* the asset, and keeping image bytes out of
  * git history is the whole point of the thumbnail pipeline next door.
@@ -38,17 +42,25 @@ const flag = (name, fallback) => {
 };
 
 if (!src) {
-  console.error('usage: node tools/asciify.mjs <animated.gif> [--name NAME] [--cols N]');
+  console.error('usage: node tools/asciify.mjs <animated.gif> ' +
+    '[--name NAME] [--cols N] [--invert] [--out DIR]');
   process.exit(2);
 }
 
 const name = flag('name', path.basename(src).replace(/\..*$/, ''));
 const cols = parseInt(flag('cols', '48'), 10);
-const rows = Math.round(cols * CELL_RATIO);
-const dest = path.resolve('themes/kz/source/js', name + '-frames.js');
+const invert = argv.includes('--invert');
+const dest = path.resolve(flag('out', 'themes/kz/source/js'), name + '-frames.js');
 
 const meta = await sharp(src, { animated: true }).metadata();
 const pages = meta.pages || 1;
+
+// Rows follow from the source's own aspect ratio, not from the column count
+// alone: a cell is 0.602 as wide as it is tall, so a square source needs
+// 0.602 rows per column and anything else needs that scaled by its shape.
+// Assuming square silently stretched every clip that was not.
+const first = await sharp(src, { page: 0 }).metadata();
+const rows = Math.max(1, Math.round(cols * CELL_RATIO * (first.height / first.width)));
 
 const grey = page => sharp(src, { page })
   .resize(cols, rows, { fit: 'fill' })
@@ -78,7 +90,11 @@ const levels = buffers.map(buf => {
   for (let y = 0; y < rows; y++) {
     let line = '';
     for (let x = 0; x < cols; x++) {
-      const v = Math.max(0, Math.min(1, (buf[y * cols + x] - lo) / span));
+      let v = Math.max(0, Math.min(1, (buf[y * cols + x] - lo) / span));
+      // A subject shot against white inverts into a solid block of
+      // background with a hole where the subject is. --invert puts the ink
+      // back on the subject.
+      if (invert) v = 1 - v;
       line += String(Math.min(RAMP.length - 1, Math.floor(v * RAMP.length)));
     }
     // Level 0 is blank, so a run of it at the end of a row is nothing.
