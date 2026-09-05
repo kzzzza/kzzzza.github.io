@@ -109,13 +109,19 @@ function measure(sig) {
   };
 }
 
-// Simulating all three costs a few hundred thousand integration steps, which
-// is a couple of milliseconds once, at import. Nothing is precomputed into
-// the file — the module is maths, not data.
+// A controller costs a few hundred thousand integration steps to simulate,
+// and all three together are ~7ms. On first use, not at import: this module
+// is reachable from the shell's own chunk, so at import time it would be
+// 7ms of blocking work on every summon for a visitor who never runs it.
+// Nothing is precomputed into the file — this module is maths, not data.
 const RUNS = Object.create(null);
-for (const name of LOOP_NAMES) {
-  const sig = simulate(LOOPS[name].gains);
-  RUNS[name] = { sig, stats: measure(sig) };
+
+function runFor(name) {
+  if (!RUNS[name]) {
+    const sig = simulate(LOOPS[name].gains);
+    RUNS[name] = { sig, stats: measure(sig) };
+  }
+  return RUNS[name];
 }
 
 // Sample the stored period. Modulo, so the scroll never reaches an end.
@@ -213,7 +219,7 @@ function caption(name, width) {
   const loop = LOOPS[name];
   const g = loop.gains;
   const gains = 'Kp=' + g.kp + (g.ki ? '  Ki=' + g.ki : '') + (g.kd ? '  Kd=' + g.kd : '');
-  const lines = [' ' + loop.title, ' ' + loop.law + '   ' + gains, ' ' + fmt(RUNS[name].stats)];
+  const lines = [' ' + loop.title, ' ' + loop.law + '   ' + gains, ' ' + fmt(runFor(name).stats)];
   return lines.map(l => (l.length > width ? l.slice(0, width - 1) + '…' : l));
 }
 
@@ -222,7 +228,7 @@ export function captionHeight(names, width) {
 }
 
 export function renderFrame(name, t0, cols, capRows) {
-  const run = RUNS[name];
+  const run = runFor(name);
   const dt = windowFor(cols) / cols;
   const edges = stepEdges(t0, dt, cols);
 

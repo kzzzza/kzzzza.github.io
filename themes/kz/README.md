@@ -20,7 +20,11 @@ Four things make it what it is:
    tmux-style chord, so nothing opens by accident on a page you came to
    read. Real pipes, globs, tab completion and ghost suggestions over a
    build-time snapshot of the site's content. It boots with an ASCII cat
-   that changes pose while the shell is open.
+   that changes pose while the shell is open, and it draws: `scope` (six
+   modulation schemes), `pid` (a step response under P, PI and PID),
+   `donut` (a z-buffered torus) and `maodie`. All four share `raster.js`,
+   all four stop on ctrl-c, and all four hold a single frame when the
+   visitor prefers reduced motion. `size` sets the panel height.
 5. **Optional bilingual mode.** Posts stay in one language; machine
    translations are generated ahead of time into real static pages under
    `/<lang>/`, cross-linked by hreflang. Off by default — a monolingual

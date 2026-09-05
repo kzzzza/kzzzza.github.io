@@ -10,6 +10,7 @@
 
 import { createScope, MODE_NAMES } from './scope.js';
 import { createPid, LOOP_NAMES } from './pid.js';
+import { createDonut } from './donut.js';
 import { createFramePlayer } from './frames.js';
 
 const PROMPT_HOME = '~';
@@ -616,6 +617,16 @@ def('pid', {
     : (want === 'all' ? 'P → PI → PID · ctrl-c stops it' : 'ctrl-c stops it');
 
   return { out: loop.text(), nodes: [loop.node, line('  ' + hint, 'is-dim')] };
+});
+
+def('donut', { usage: 'donut [-s]', desc: 'a torus, rotating' }, (ctx, argv) => {
+  const { flags } = parseFlags(argv);
+  const donut = createDonut({ still: flags.has('s') });
+  ctx.anim.add(donut);
+  return {
+    out: donut.text(),
+    nodes: [donut.node, line(donut.still ? '  still frame' : '  ctrl-c stops it', 'is-dim')]
+  };
 });
 
 def('maodie', { usage: 'maodie [-s]', desc: 'a cat, screaming' }, (ctx, argv) => {
