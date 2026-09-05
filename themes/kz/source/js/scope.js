@@ -15,7 +15,7 @@
  */
 
 import {
-  createRaster, toRow, trimEnd, columnsFor, createStack, createLoop, onViewportChange
+  createRaster, drawBand, trimEnd, columnsFor, createStack, createLoop, onViewportChange
 } from './raster.js';
 
 const TAU = Math.PI * 2;
@@ -194,46 +194,10 @@ export const MODE_NAMES = Object.keys(MODES);
  * Raster
  * ========================================================== */
 
-const SUPERSAMPLE = 6;
-
-/**
- * Draw one lane. Each column takes the min and max of the signal over the
- * slice of time it covers and fills between them, which is what an analogue
- * scope does: past a few columns per cycle the trace stops being a curve
- * and becomes a filled band whose thickness *is* the waveform. Sampling
- * the shared boundary between neighbouring columns keeps the trace joined.
- */
 function drawLane(raster, lane, t0, dt, cols) {
-  const { sub } = raster;
-
-  for (let x = 0; x < cols; x++) {
-    let lo = Infinity;
-    let hi = -Infinity;
-    let dlo = Infinity;
-    let dhi = -Infinity;
-
-    for (let s = 0; s <= SUPERSAMPLE; s++) {
-      const t = t0 + (x + s / SUPERSAMPLE) * dt;
-      const y = lane.fn(t);
-      if (y < lo) lo = y;
-      if (y > hi) hi = y;
-
-      if (lane.dots) {
-        const e = lane.dots(t);
-        if (e < dlo) dlo = e;
-        if (e > dhi) dhi = e;
-      }
-    }
-
-    if (lane.dots) {
-      raster.span('env', x, toRow(dlo, lane.range, sub), toRow(dhi, lane.range, sub));
-      if (lane.mirror) {
-        raster.span('env', x, toRow(-dhi, lane.range, sub), toRow(-dlo, lane.range, sub));
-      }
-    }
-
-    raster.span('ink', x, toRow(lo, lane.range, sub), toRow(hi, lane.range, sub));
-  }
+  const band = { t0, dt, cols, range: lane.range };
+  if (lane.dots) drawBand(raster, 'env', lane.dots, { ...band, mirror: lane.mirror });
+  drawBand(raster, 'ink', lane.fn, band);
 }
 
 /* =============================================================

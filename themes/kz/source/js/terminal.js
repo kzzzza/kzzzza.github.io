@@ -9,6 +9,7 @@
  */
 
 import { createScope, MODE_NAMES } from './scope.js';
+import { createPid, LOOP_NAMES } from './pid.js';
 import { createFramePlayer } from './frames.js';
 
 const PROMPT_HOME = '~';
@@ -590,6 +591,31 @@ def('scope', {
 
   // `out` is the first frame, so the trace still pipes: `scope fm | wc -l`.
   return { out: scope.text(), nodes: [scope.node, line('  ' + hint, 'is-dim')] };
+});
+
+def('pid', {
+  usage: 'pid [p|pi|pid] [-s]',
+  desc: 'control loop: step response under P, PI and PID'
+}, (ctx, argv) => {
+  const { flags, rest } = parseFlags(argv);
+  const want = (rest[0] || 'all').toLowerCase();
+
+  if (want !== 'all' && !LOOP_NAMES.includes(want)) {
+    return fail('pid: no such controller: ' + want +
+      '\n     controllers: ' + LOOP_NAMES.join(' ') + ' all');
+  }
+
+  const loop = createPid({
+    loops: want === 'all' ? LOOP_NAMES.slice() : [want],
+    still: flags.has('s')
+  });
+  ctx.anim.add(loop);
+
+  const hint = loop.still
+    ? 'still frame'
+    : (want === 'all' ? 'P → PI → PID · ctrl-c stops it' : 'ctrl-c stops it');
+
+  return { out: loop.text(), nodes: [loop.node, line('  ' + hint, 'is-dim')] };
 });
 
 def('maodie', { usage: 'maodie [-s]', desc: 'a cat, screaming' }, (ctx, argv) => {

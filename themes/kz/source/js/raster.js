@@ -106,6 +106,38 @@ export function createRaster(cols, rows, planeNames) {
   };
 }
 
+/**
+ * Draw a function of time as a filled band.
+ *
+ * Each column takes the min and max of the signal over the slice of time it
+ * covers and fills between them, which is what an analogue scope does: past
+ * a few columns per cycle the trace stops being a curve and becomes a filled
+ * band whose thickness *is* the waveform. Sampling the shared boundary
+ * between neighbouring columns keeps the trace joined.
+ */
+export function drawBand(raster, plane, fn, opts) {
+  const { t0, dt, range } = opts;
+  const cols = opts.cols || raster.cols;
+  const n = opts.supersample || 6;
+  const sub = raster.sub;
+
+  for (let x = 0; x < cols; x++) {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let s = 0; s <= n; s++) {
+      const y = fn(t0 + (x + s / n) * dt);
+      if (y < lo) lo = y;
+      if (y > hi) hi = y;
+    }
+    raster.span(plane, x, toRow(lo, range, sub), toRow(hi, range, sub));
+    // An envelope is two curves, and the lower one is the reflection of the
+    // upper — drawing it here keeps the pair in one pass over the columns.
+    if (opts.mirror) {
+      raster.span(plane, x, toRow(-hi, range, sub), toRow(-lo, range, sub));
+    }
+  }
+}
+
 /* =============================================================
  * Fitting the panel
  * ========================================================== */
