@@ -256,7 +256,11 @@ def('ls', { usage: 'ls [-l] [-a] [path...]', desc: 'list directory contents' }, 
         nodes.push(longRow(kind, size, date, e, n, ctx));
       }
     } else {
-      chunks.push(visible.map(e => e.name + (isDir(e.node) ? '/' : '')).join('  '));
+      // One entry per line down the pipe — real `ls` only columnises for a
+      // tty. Space-joining made the whole listing a single line, so `head`,
+      // `tail`, `wc -l` and `grep` downstream all saw exactly one. The
+      // on-screen rendering stays in columns; that is `nodes`, not `out`.
+      for (const e of visible) chunks.push(e.name + (isDir(e.node) ? '/' : ''));
       nodes.push(columns(visible, ctx));
     }
   }
@@ -328,17 +332,43 @@ def('cat', { usage: 'cat <file...>', desc: 'show a post summary and its link' },
   return { out: chunks.join('\n\n'), nodes };
 });
 
+/**
+ * `head` and `tail` count lines the way coreutils does: `-n 5`, `-n5` and the
+ * bare `-5` all say five. parseFlags only knows the spaced form, so `-5` used
+ * to shred into five one-letter flags and `-n5` into two — the count then fell
+ * back to 10 and, on input shorter than that, `tail` printed what `head` did.
+ */
+function lineCount(argv) {
+  let n = 10;
+  let bad = null;
+  const rest = [];
+  for (let i = 0; i < argv.length && bad === null; i++) {
+    const a = argv[i];
+    let raw;
+    if (a === '-n') raw = argv[++i];
+    else if (/^-n\d+$/.test(a)) raw = a.slice(2);
+    else if (/^-\d+$/.test(a)) raw = a.slice(1);
+    else { rest.push(a); continue; }
+    // A count is a plain non-negative integer. The old `parseInt(...) || 10`
+    // read both `0` and outright garbage as the default.
+    if (raw === undefined) bad = 'option requires an argument -- n';
+    else if (!/^\d+$/.test(raw)) bad = raw + ': invalid number of lines';
+    else n = parseInt(raw, 10);
+  }
+  return { n, rest, bad };
+}
+
 def('head', { usage: 'head [-n N] [file]', desc: 'first lines of input' }, (ctx, argv, stdin) => {
-  const { values, rest } = parseFlags(argv, ['n']);
-  const n = parseInt(values.n, 10) || 10;
+  const { n, rest, bad } = lineCount(argv);
+  if (bad) return fail('head: ' + bad);
   const text = stdin != null ? stdin : readFileText(ctx, rest[0]);
   if (text == null) return fail('head: ' + rest[0] + ': no such file or directory');
   return ok(text.split('\n').slice(0, n).join('\n'));
 });
 
 def('tail', { usage: 'tail [-n N] [file]', desc: 'last lines of input' }, (ctx, argv, stdin) => {
-  const { values, rest } = parseFlags(argv, ['n']);
-  const n = parseInt(values.n, 10) || 10;
+  const { n, rest, bad } = lineCount(argv);
+  if (bad) return fail('tail: ' + bad);
   const text = stdin != null ? stdin : readFileText(ctx, rest[0]);
   if (text == null) return fail('tail: ' + rest[0] + ': no such file or directory');
   const lines = text.split('\n');
