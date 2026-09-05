@@ -8,8 +8,11 @@
   left 0
   right 0
   z-index 90
-  height 62vh
-  max-height 32rem
+  // Height is a variable so `size` can drive it from the shell. The old
+  // `max-height 32rem` cap is deliberately gone: on a tall display it cut
+  // 62vh down to ~39% and the panel read as half-height.
+  --term-h 75vh
+  height var(--term-h)
   display flex
   flex-direction column
   background var(--term-bg)
@@ -20,7 +23,7 @@
   font-size 0.82rem
   line-height 1.65
   transform translateY(-100%)
-  transition transform 220ms var(--ease)
+  transition transform 220ms var(--ease), height 180ms var(--ease)
 
   &[hidden]
     display none
@@ -255,5 +258,5 @@
 
 @media (max-width 700px)
   .term
-    height 70vh
+    --term-h 70vh
     font-size 0.78rem

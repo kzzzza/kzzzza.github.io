@@ -492,6 +492,28 @@ def('theme', { usage: 'theme [dark|light]', desc: 'switch colour scheme' }, (ctx
   return ok('scheme → ' + want);
 });
 
+// Null-prototype: a bare object would make `size constructor` resolve to
+// Function and fall through the numeric guard as NaN.
+const SIZE_WORDS = Object.assign(Object.create(null), { full: 100, half: 50, min: 30 });
+const SIZE_MIN = 20;
+const SIZE_MAX = 100;
+
+def('size', { usage: 'size [full|half|min|<percent>|reset]', desc: 'resize the shell' },
+  (ctx, argv) => {
+    const arg = argv[0];
+    if (!arg) return ok(ctx.size() + 'vh');
+    if (arg === 'reset' || arg === '-') return ok('size → ' + ctx.size(null) + 'vh');
+    let pct = SIZE_WORDS[arg];
+    if (pct === undefined) {
+      // Anchored, because Number('') is 0 — `size vh` must not read as 0%.
+      const m = /^(\d+(?:\.\d+)?)(?:vh|%)?$/.exec(arg);
+      if (!m) return fail('size: expected `full`, `half`, `min`, `reset` or a percent');
+      pct = Number(m[1]);
+    }
+    pct = Math.round(Math.min(SIZE_MAX, Math.max(SIZE_MIN, pct)));
+    return ok('size → ' + ctx.size(pct) + 'vh');
+  });
+
 def('exit', { usage: 'exit', desc: 'close the shell' }, ctx => {
   ctx.close();
   return ok('');
@@ -885,6 +907,29 @@ export function createTerminal(root, siteConfig) {
     kill() { this.live.forEach(h => h.stop()); this.live.clear(); }
   };
 
+  /* ---- size ------------------------------------------------ */
+  // `size` drives the panel through --term-h. An inline custom property
+  // outranks both the stylesheet default and the mobile override, so
+  // setting one is enough and `reset` is just removing it again. Read the
+  // property rather than the box: height is transitioned, so a rect
+  // measured right after the change still reports the old value.
+  function readPct() {
+    const n = parseFloat(getComputedStyle(root).getPropertyValue('--term-h'));
+    return Number.isFinite(n) ? Math.round(n) : 0;
+  }
+
+  function resize(pct) {
+    if (pct === undefined) return readPct();
+    if (pct === null) root.style.removeProperty('--term-h');
+    else root.style.setProperty('--term-h', pct + 'vh');
+    // Once now, once after the height transition: the first keeps the view
+    // pinned, the second corrects for the scroll extent moving under it
+    // while the panel is still animating.
+    scrollToEnd();
+    setTimeout(scrollToEnd, 220);
+    return pct === null ? readPct() : pct;
+  }
+
   const ctx = {
     get fs() { return state.fs; },
     get cwd() { return state.cwd; },
@@ -896,6 +941,7 @@ export function createTerminal(root, siteConfig) {
     host,
     anim,
     clear: () => { anim.kill(); out.innerHTML = ''; },
+    size: resize,
     close: () => close(),
     navigate: url => { window.location.href = url; }
   };
