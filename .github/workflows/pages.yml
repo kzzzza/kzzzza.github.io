@@ -20,15 +20,29 @@ jobs:
           # Examples: 20, 18.19, >=16.20.2, lts/Iron, lts/Hydrogen, *, latest, current, node
           # Ref: https://github.com/actions/setup-node#supported-version-syntax
           node-version: "24.14.0"
+      # Keyed on the lockfile and the Node version, not a constant. With a
+      # constant key the cache hits on every run, and actions/cache skips
+      # saving on an exact hit — so node_modules stays frozen at whatever the
+      # very first run produced and never picks up a dependency change except
+      # by whatever `npm install` happens to repair on top of a stale tree.
+      # That is how a native package like sharp ends up present but missing
+      # its platform binary. `restore-keys` still allows a partial restore
+      # from the previous lockfile so a one-package change is not a cold
+      # install.
       - name: Cache NPM dependencies
         uses: actions/cache@v4
         with:
           path: node_modules
-          key: ${{ runner.OS }}-npm-cache
+          key: ${{ runner.OS }}-node24-npm-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            ${{ runner.OS }}-npm-cache
+            ${{ runner.OS }}-node24-npm-
+      # `npm ci` rather than `npm install`: it installs exactly what the
+      # lockfile pins and fails loudly if package.json and the lockfile have
+      # drifted, instead of silently resolving something new on the deploy
+      # path. It wipes node_modules first, which is what makes the cache above
+      # a download accelerator rather than the source of truth.
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
       - name: Build
         run: npm run build
       - name: Upload Pages artifact

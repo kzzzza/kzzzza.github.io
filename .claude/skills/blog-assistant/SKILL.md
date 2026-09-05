@@ -1,174 +1,144 @@
 ---
 name: blog-assistant
-description: Format and translate blog posts for a Hexo+Fluid blog. Use this skill when the user asks to format a markdown post, fix front matter, rename a post file, organize blog images, translate a Chinese post to English, add bilingual display, or prepare a post for their Hexo blog. Also use when the user mentions their blog, drafts a new post, or wants to publish something.
+description: Format and publish posts for the Hexo blog at kzzzza.github.io, which runs the in-repo `kz` theme. Use this skill when the user asks to format a markdown post, fix front matter, rename a post file, organize blog images, translate a post to English, or prepare a post for their blog. Also use when the user mentions their blog, drafts a new post, or wants to publish something.
 ---
 
 # Blog Assistant Skill
 
-You are helping maintain a Hexo 8.x blog with the Fluid theme at `kzzzza.github.io`. This skill covers two workflows: **format adjustment** and **Chinese→English translation**.
+You are helping maintain a Hexo 8.x blog at `kzzzza.github.io` running **`kz`**,
+a theme written for this site and living in `themes/kz/`. This skill covers
+**format adjustment** and **translation**.
 
-## Core Rules (apply to both workflows)
+`CLAUDE.md` at the repo root is the authority on how the site is built. This
+skill covers what it does not: the conventions for writing a post.
 
-1. **Never modify original content without user consent.** If you need to change the user's original text, flag it and ask first. Formatting fixes (YAML, paths, filenames) are fine to apply directly, but show the diff first.
-2. **After every change**, run `npx hexo server` so the user can preview in the browser. **Wait for the user to open the preview, manually verify everything looks correct, and explicitly confirm they're satisfied.** Only after receiving that confirmation, shut down the hexo server (kill the process on port 4000) and then end the conversation. Never leave the dev server running when the conversation ends.
-3. **Check reference files as needed.** Details about formats live in `references/` — you don't need them all in context at once. Read them when the workflow says to.
-4. **Before writing any Chinese content**, ask the user which Chinese writing style to use. Read `references/chinese-style-guide.md` and use AskUserQuestion to present the 4 style options. Apply the chosen style consistently throughout.
+> **The theme changed.** This blog used to run Fluid, and a lot of published
+> content still describes that setup — `Tool_create_blog.md` is a tutorial
+> about installing Fluid, and `Introduce_of_blog.md` says the blog is built
+> on it. Those are articles, not configuration: do not "fix" them as though
+> they were stale docs. But do not take them as a description of the current
+> site either. Anything Fluid-specific — `index_img`, `banner_img`, fancybox
+> zoom, `<div class="lang-content">` bilingual blocks — is **gone**, and
+> writing it into a new post produces something the theme silently ignores.
+
+## Core Rules
+
+1. **Never modify the user's prose without consent.** Formatting fixes (YAML,
+   paths, filenames) can be applied directly, but show what changed.
+2. **Preview with `npm run server`, not `hexo server`.** The npm script
+   generates the gallery thumbnails first; bare `hexo server` skips that step
+   and quietly serves full-size originals. Start it with `run_in_background`,
+   wait for the user to confirm the page looks right, then shut it down:
+   `kill $(lsof -t -i :4000)`. Never leave it running at the end of a
+   conversation.
+3. **Read reference files as the workflow calls for them**, not all at once.
+4. **Before writing any Chinese content**, ask which style to use — read
+   `references/chinese-style-guide.md` and offer the four options.
 
 ---
 
 ## Workflow 1: Format Adjustment
 
-When the user gives you a markdown file to format (new draft or existing post):
+### Step 0: Choose the Chinese Writing Style
 
-### Step 0: Choose Chinese Writing Style
+Read `references/chinese-style-guide.md` and ask with AskUserQuestion:
 
-Read `references/chinese-style-guide.md`. Ask the user which Chinese style they want using AskUserQuestion:
+- **个人随笔风** — first person, conversational, candid. The voice of
+  `Introduce_of_blog.md`.
+- **技术教程风** — structured and step-by-step, heavy on code and tables.
+- **学术笔记风** — formal and precise, formulas and citations.
+- **实验记录风** — process-oriented: setup, method, results, problems hit.
 
-- **个人随笔风 (Personal Essay)** — first-person "我", conversational, candid. Your natural style seen in `Introduce_of_blog.md`. Uses `~~strikethrough~~` humor and `{% note %}` tags.
-- **技术教程风 (Technical Tutorial)** — structured, step-by-step, heavy on code blocks and tables. Impersonal or collective "我们".
-- **学术笔记风 (Academic Notes)** — formal, precise, theory-focused. Uses formulas and citations. Avoids colloquialisms.
-- **实验记录风 (Experiment Log)** — process-oriented, fact-based. Records setup, method, results, and issues encountered.
+For `Tool_` posts, suggest 个人随笔风 — that is what the existing ones use.
 
-Apply the chosen style consistently throughout the writing. For tool-related posts (prefix `Tool_`), suggest 个人随笔风 as the default since that's what existing Tool posts use.
+### Step 1: Fix the Filename
 
-### Step 1: Analyze the File
+Read `references/naming-conventions.md`. The pattern is
+`<Prefix>_<description>.md`, and the prefix must match the level-1 tag. Rename
+with `git mv` so history follows the file.
 
-Read the file and assess what needs fixing. Check these areas:
+### Step 2: Fix Front Matter
 
-### Step 2: Fix the Filename
+Read `references/front-matter-guide.md`. The theme reads exactly five keys —
+`title`, `date`, `tags`, `hide`, `archive`, `sticky`. Anything else is inert.
+In particular **do not add `index_img` or `banner_img`**: they are Fluid keys,
+`kz` renders no post cover at all (the only `<img>` in the whole layout set is
+the home page avatar), and every image they used to point at has been deleted.
 
-Read `references/naming-conventions.md`. The file must follow the pattern `Prefix_Description.md` (e.g., `Note_learn_rl.md`). The prefix must match the level-1 tag in front matter.
+### Step 3: Check Images
 
-- If the filename is wrong, propose the corrected name to the user.
-- Rename with `git mv` to preserve history (if the file is already tracked).
+Read `references/image-guide.md`. Verify every referenced path exists, and put
+new images under `source/img/image_blog/<topic-slug>/`.
 
-### Step 3: Fix Front Matter
+### Step 4: Review, Preview, Apply
 
-Read `references/front-matter-guide.md`. Check for:
-
-- **Missing `title`** — extract from the first heading in the content, or ask the user.
-- **Missing `date`** — use the current date/time in `YYYY-MM-DD HH:mm:ss` format (Asia/Shanghai timezone).
-- **Missing `tags`** — ask the user. Guide them with `references/tag-conventions.md`. The filename prefix must match the level-1 tag.
-- **Missing `author`** — set to `kzzzza`.
-- **Missing `index_img` / `banner_img`** — leave empty or set to `/img/wallpaper01.png`. Ask the user if they want a custom image.
-- **Format inconsistencies** — date format, YAML syntax issues. Fix these directly but mention them in the diff.
-
-### Step 4: Check Images
-
-Read `references/image-guide.md`. Scan the post body for image references:
-
-- If the post references local image files, verify they exist at the referenced path.
-- If images need to be moved into `source/img/image_blog/<topic>/`, propose the move.
-- Check alt text is present (it becomes the visible caption).
-- Flag any broken or missing image paths.
-
-### Step 5: Review and Apply
-
-Show a clear diff (or summary of changes) and ask the user to confirm. After applying:
-
-1. Run `npx hexo server` (use `run_in_background` so you're notified when it's ready).
-2. Tell the user the dev server is running at `http://localhost:4000` and ask them to review the post in their browser.
-3. **Wait for the user** to open the preview, check everything, and explicitly confirm the post looks correct.
-4. **After user confirmation**, shut down the hexo server by killing the process on port 4000:
-   ```bash
-   kill $(lsof -t -i :4000)
-   ```
-5. Only after the server is shut down, mark the task complete and end the conversation.
+Show the diff, get confirmation, then follow Core Rule 2 for the preview.
 
 ---
 
-## Workflow 2: Chinese-to-English Translation
+## Workflow 2: Translation
 
-When the user wants to translate a Chinese post into English with bilingual display:
+**Do not hand-write translations into the post file.** The blog runs a
+bilingual pipeline: posts are written in Chinese and stay Chinese, English
+versions are generated ahead of time into `i18n/en/`, and the theme mirrors
+the entire site under `/en/`. Read `references/bilingual-format.md` before
+touching anything here.
 
-### Step 1: Read the Post
+The short version:
 
-Read the post file. Confirm it has substantial Chinese content. If the post already has a `data-lang="en"` block, ask whether to replace it or keep both.
-
-### Step 2: Understand the Bilingual Format
-
-Read `references/bilingual-format.md`. The blog uses a custom system with `<div class="lang-content" data-lang="zh/en">` blocks. Note the blank line requirements — they are non-negotiable for the Markdown renderer to work.
-
-### Step 3: Choose Translation Style
-
-Ask the user which English style they prefer (use AskUserQuestion):
-
-- **Academic/Formal** — precise, scholarly tone suitable for research notes and technical papers.
-- **Conversational/Blog-style** — natural, approachable tone that reads like a native English blog.
-- **Technical/Literal** — close to the original Chinese structure, preserving technical precision even if slightly less idiomatic.
-
-### Step 4: Translate
-
-Translate the Chinese content into English, preserving:
-
-- All Markdown formatting (headings, lists, links, code blocks, blockquotes)
-- Image references (paths kept exactly as-is)
-- Technical terms and proper nouns (keep consistent translations throughout)
-- Math expressions (MathJax `$$` and `$` blocks — do not translate inside them)
-- Custom HTML tags like `<font style="...">` and Hexo tags like `{% note success %}`
-
-### Step 5: Build the Bilingual Structure
-
-Wrap the content like this (note the blank lines):
-
-```markdown
-<div class="lang-content" data-lang="zh">
-
-[Original Chinese content — DO NOT MODIFY A SINGLE CHARACTER]
-
-</div>
-
-<div class="lang-content" data-lang="en">
-
-[Your English translation]
-
-</div>
+```sh
+npm run translate:status   # what is translated / stale / frozen
+npm run translate:dry      # plan and cost estimate, no API calls
+npm run translate          # translate what changed
 ```
 
-The Chinese block must be the user's original content verbatim. The English block goes second. Both blocks share the same heading structure so the TOC filter works correctly.
+It is incremental — unchanged posts are skipped on a hash, and a changed post
+re-translates only the paragraphs that moved. It needs `DEEPSEEK_API_KEY` in
+the gitignored `.env`; **never** paste a key into a tracked file or into the
+conversation.
 
-### Step 6: Review and Apply
+Your job in this workflow is usually one of:
 
-Show a diff and ask the user to confirm. After applying:
+- **Running it** and reporting what changed.
+- **Proof-reading** a generated file in `i18n/en/` and setting `reviewed: true`
+  to freeze it against future overwrites.
+- **Fixing terminology** in `tools/glossary.yml` and re-running.
 
-1. Run `npx hexo server` (use `run_in_background` so you're notified when it's ready).
-2. Tell the user the dev server is running at `http://localhost:4000`. Ask them to check: the language toggle button (bottom-right), TOC filtering, and that both languages render correctly.
-3. **Wait for the user** to open the preview and explicitly confirm everything looks right.
-4. **After user confirmation**, shut down the hexo server:
-   ```bash
-   kill $(lsof -t -i :4000)
-   ```
-5. Only after the server is shut down, mark complete and end the conversation.
+If the user asks for the old side-by-side format —
+`<div class="lang-content" data-lang="zh">` blocks with a toggle button — tell
+them it was migrated away. `tools/strip-lang-blocks.mjs` was written to remove
+exactly that structure, and re-introducing it would put both languages back
+into one page while the theme is already serving two.
 
 ---
 
 ## Reference Files
 
-Read these as needed — not all at once:
-
 | File | When to read |
 |------|-------------|
-| `references/chinese-style-guide.md` | Format workflow: choosing Chinese writing style |
-| `references/naming-conventions.md` | Format workflow: fixing filenames |
-| `references/front-matter-guide.md` | Format workflow: fixing front matter |
-| `references/tag-conventions.md` | Format workflow: choosing tags |
-| `references/image-guide.md` | Format workflow: checking images |
-| `references/bilingual-format.md` | Translation workflow: understanding the div structure |
+| `references/chinese-style-guide.md` | Choosing the Chinese writing voice |
+| `references/naming-conventions.md` | Fixing filenames |
+| `references/front-matter-guide.md` | Fixing front matter |
+| `references/tag-conventions.md` | Choosing tags |
+| `references/image-guide.md` | Adding or checking images |
+| `references/bilingual-format.md` | Anything about English versions |
 
-## Quick Reference: Commands
+## Commands
 
-Use `npx hexo <command>` (or `npm run <script>` if npx fails):
+Use the npm scripts. `npx` is unreliable in this environment, and two of these
+do more than the bare Hexo command they wrap.
 
-```bash
-npx hexo server          # Start dev server on port 4000 (or: npm run server)
-npx hexo new "Title"     # Create a new post from scaffold
-npx hexo generate        # Build static files (or: npm run build)
-npx hexo clean           # Clear cache (or: npm run clean)
+```sh
+npm run server          # dev server on :4000 — generates thumbnails first
+npm run build           # thumbnails + hexo generate
+npm run clean           # clear the Hexo cache
+npx hexo new "Title"    # new post from the scaffold (no npm script for this)
+
+npm run css:check       # stylesheet invariants — run after touching themes/kz/source/css
+npm run thumbs          # regenerate gallery thumbnails
+npm run images          # report oversized source images (writes nothing)
+npm run translate:status
 ```
 
-When starting the dev server, use `run_in_background` so you're notified when it's ready. The server runs at `http://localhost:4000`.
-
-**Important**: Always shut down the server before ending the conversation:
-```bash
-kill $(lsof -t -i :4000)
-```
+Before ending the conversation, shut the server down:
+`kill $(lsof -t -i :4000)`

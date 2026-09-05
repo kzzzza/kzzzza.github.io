@@ -23,7 +23,14 @@ The subject area. At least one required, can have multiple.
 | `ML` | Machine Learning (general) |
 | `Robot` | Robotics |
 | `Linux` | Linux system related |
+| `Python` | Python tooling and environments |
+| `MCP` | Model Context Protocol |
+| `RAG` | Retrieval-augmented generation |
 | `Others` | Topics that don't fit the above |
+
+This level grows as posts need it — add a tag rather than forcing something
+into `Others`. Check the current list at `/tags/` before inventing one, so the
+same idea does not end up under two names.
 
 ## Level 3: Perspective
 
@@ -44,11 +51,18 @@ The depth/scope of the article. Exactly one required.
 | Deep analysis of PPO algorithm details | `[Note, RL, Focus]` |
 | Experiment reproducing a paper's results | `[Exp, Robot, Summary]` |
 
-## Existing Posts for Reference
+## Tags Actually in Use
 
-- `Note_learn_rl.md` → `[Note, RL, Summary]`
-- `Note_forcectrl4wbc.md` → `[Note, Summary, Robot]`
-- `Tool_create_blog.md` → `[Tool, Summary]`
+Counted across `source/_posts/`, most used first:
+
+```
+Summary 8   Note 4   Tool 4   Robot 3   Others 2   RL 2
+Bug 1   Focus 1   RAG 1   MCP 1   Python 1
+```
+
+Worth noticing: `Summary` outnumbers `Focus` eight to one, and `Exp` has never
+been used. The three-level scheme is the intent, not a description of what is
+there — do not force a post into a level-3 tag if neither fits.
 
 ## Notes
 

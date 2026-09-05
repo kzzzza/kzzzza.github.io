@@ -1,71 +1,106 @@
 # Image Guide
 
-How images are organized and referenced in this blog.
+How images are organized, referenced and processed.
 
 ## Directory Structure
 
 ```
 source/img/
-  gallery/              # Personal photos (album feature)
-    ds1.jpg, ds2.jpg, ...
+  gallery/          # Personal photos, shown by the /gallery/ page
   image_blog/
-    fp/                 # Paper figures for blog posts
-      portela2024-fig1-force-control-demo.jpg
-      zhi2025-fig1-unified-policy.jpg
-      ...
-  random/               # Unused random banner images
-    wallpaper1.png, ...
-  tx.jpg                # Favicon / avatar
-  wallpaper01.png       # Banner / cover images
-  wallpaper02.png, ...
+    bfm/            # Paper figures, grouped by post topic
+    fp/
+    retarget/
+  thumb/            # GENERATED — never edit, never commit (see below)
+  tx.jpg            # Avatar / favicon
 ```
 
-## How Images Are Referenced in Posts
+There is no `random/` directory and there are no `wallpaper*.png` files. Both
+belonged to Fluid's random-banner feature and were deleted.
 
-All image paths are root-relative, starting with `/img/`:
+`post_asset_folder: false` — there is no per-post asset folder. Every image
+lives under `source/img/`.
 
-**In Markdown body:**
+## Referencing Images
+
+Paths are root-relative, starting with `/img/`:
+
 ```markdown
 ![Portela2024 Fig.1](/img/image_blog/fp/portela2024-fig1-force-control-demo.jpg)
 ```
 
-**In front matter:**
-```yaml
-index_img: /img/wallpaper01.png
-banner_img: /img/wallpaper01.png
-```
+Front matter takes **no** image keys — see `front-matter-guide.md`. `kz`
+renders no post cover or banner.
 
-## Image Naming Convention
+## Naming
 
-For paper/blog figures in `source/img/image_blog/fp/`:
+Paper and blog figures:
+
 ```
 <firstauthor><year>-fig<number>-<short-description>.jpg
 ```
 
-Examples:
 - `portela2024-fig1-force-control-demo.jpg`
 - `zhi2025-fig1-unified-policy.jpg`
 - `quietwalk2026-fig3-pinn-structure.jpg`
 
-For general blog images, create a subdirectory under `source/img/image_blog/<topic-slug>/` and use descriptive filenames.
+For a new post, create `source/img/image_blog/<topic-slug>/` and use
+descriptive filenames.
 
-## Key Config Notes
+## Adding Images for a New Post
 
-- `post_asset_folder: false` — there is NO per-post asset folder. All images go under `source/img/`.
-- Fluid theme features enabled: image zoom (fancybox), image captions, lazy loading.
-- The `default_index_img` in theme config is `/img/wallpaper01.png` — used when a post has no `index_img`.
+1. `mkdir source/img/image_blog/<topic-slug>/`
+2. Copy the images in with descriptive names.
+3. Reference them as `/img/image_blog/<topic-slug>/<filename>`.
+4. Give every image real alt text.
+5. **Keep them small.** Post figures are screenshots and diagrams — they
+   should be tens of KB, not megabytes. Only gallery photos get the
+   downsizing treatment below; nothing resizes an oversized post figure for
+   you.
 
-## When Adding Images for a New Post
+## The Gallery Pipeline
 
-1. Create a subdirectory: `source/img/image_blog/<topic-slug>/`
-2. Copy images there with descriptive names
-3. Reference them in the post as `/img/image_blog/<topic-slug>/<filename>`
-4. For front matter cover (`index_img`/`banner_img`), choose from existing wallpapers or create a custom one
+This applies to `source/img/gallery/` only, and it is easy to break by hand.
 
-## Image Display Settings
+**Thumbnails are generated, not written.** `tools/thumbs.mjs` produces 800px
+JPEGs into `source/img/thumb/` plus a manifest at `.cache/thumbs.json`, and
+`npm run build` and `npm run server` both run it first. Both outputs are
+gitignored on purpose: they are derivatives of `source/img/`, and committing
+them would put image bytes back into git history, which is the thing the
+pipeline exists to avoid.
 
-The Fluid theme applies these automatically:
-- **Image zoom**: Click to enlarge (via fancybox)
-- **Image captions**: Alt text becomes visible caption below image
-- **Lazy loading**: Images load as you scroll
-- Always provide meaningful alt text in `![alt text](path)` since it becomes the visible caption.
+- **Never commit anything under `source/img/thumb/`.**
+- **Never edit a thumbnail** — it is overwritten on the next build.
+- Use `npm run build`, not bare `hexo generate`. The bare command skips
+  thumbnail generation and the gallery silently serves full-size originals.
+- Adding a photo to `source/_data/gallery.yml` is enough; the next build
+  generates its thumbnail and prunes any orphans.
+
+**Source photos are capped at 2560px** on the long edge:
+
+```sh
+npm run images              # report what is oversized — writes nothing
+npm run images -- --write   # apply. Lossy and irreversible.
+```
+
+Run the reporting form first and read the table. `--write` overwrites the
+originals in place, so make sure the camera originals exist somewhere else
+before you run it.
+
+## Display Behaviour
+
+`kz` does very little to images, and none of what Fluid did:
+
+- **No fancybox zoom** and **no automatic captions** in post bodies. Alt text
+  is alt text; it is not rendered as a visible caption.
+- The **gallery** has its own lightbox with keyboard navigation and an
+  optional tiled watermark, driven by `source/_data/gallery.yml`.
+- Gallery images are lazy-loaded and the grid loads thumbnails, so an album
+  page costs well under a megabyte.
+
+## Gallery Data
+
+Album names, descriptions and photo captions live in
+`source/_data/gallery.yml` — they are content, so they get translated into
+`i18n/en/data/gallery.yml` like a post. Image paths, watermark flags and album
+order always come from the source file; a translation can only change words.

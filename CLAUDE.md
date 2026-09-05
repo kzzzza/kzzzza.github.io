@@ -27,7 +27,6 @@ This is a personal blog ("Blog of Kz") built with **Hexo 8.x** using the in-repo
 - **`source/about/`** — About page content
 - **`scaffolds/`** — Templates for `hexo new` (post, page, draft)
 - **`themes/kz/`** — the active theme. `languages/` holds UI strings, `scripts/` holds Hexo extensions, `source/css` is Stylus
-- **`themes/fluid/`** — the previous theme, still vendored but inactive
 
 ## Deployment
 

@@ -24,12 +24,23 @@ Post filenames follow this strict format:
 
 ## Existing Post Filenames
 
+Everything currently in `source/_posts/`:
+
 | File | Pattern Check |
 |------|---------------|
-| `Note_learn_rl.md` | Correct |
+| `Bug_mac_network_dns_fix.md` | Correct |
+| `Note_bfm_survey.md` | Correct |
 | `Note_forcectrl4wbc.md` | Correct |
+| `Note_learn_rl.md` | Correct |
+| `Note_retarget_survey.md` | Correct |
+| `Tool_agent_paper_research.md` | Correct |
 | `Tool_create_blog.md` | Correct |
-| `Introduce_of_blog.md` | Wrong — missing prefix, should be `Note_Introduce_of_blog.md` or similar |
+| `Tool_mac_dev_toolchain.md` | Correct |
+| `Tool_uv_python_env.md` | Correct |
+| `Introduce_of_blog.md` | No prefix. Predates the convention — leave it; renaming changes a published URL. |
+| `demo.md` | Not a post. `hide: true` template kept as a reference. |
+
+No post uses the `Exp_` prefix yet.
 
 ## Rules
 
