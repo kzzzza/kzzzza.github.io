@@ -136,3 +136,19 @@ post:
 footer:
   since: 2026
   content: ''
+
+# ---- Links -------------------------------------------------
+# Filled in by _config.kz.yml. Each entry:
+#   - title:  the site's name
+#     intro:  one line, optional
+#     link:   the URL
+#     avatar: image URL, optional
+#     group:  'blog' (a friend's) or 'site' (worth recommending);
+#             defaults to 'blog'. Groups render as columns, and a
+#             group with no entries draws no column.
+#
+# title, intro and link each take an `_<target language>` twin —
+# title_en, intro_en, link_en — used on the translated side of the site
+# and falling back to the original when absent. Config strings never
+# reach the translation pipeline, which reads markdown, not YAML.
+friends: []

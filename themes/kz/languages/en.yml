@@ -68,6 +68,11 @@ month:
   '11': November
   '12': December
 
+# The two columns on /links/
+links:
+  blog: blogroll
+  site: worth a look
+
 post:
   toc: contents
   words: '%s words'

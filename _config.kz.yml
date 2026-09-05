@@ -53,3 +53,57 @@ terminal:
   enable: true
   user: 'kz'
   host: 'blog'
+
+# ---- 导航 ----------------------------------------------------
+# group 分栏：blog = 朋友的博客，site = 推荐的站点。缺省是 blog。
+# link 是站点地址；intro 和 avatar 都可以留空。
+#
+# 加 _en 后缀就是英文版页面上用的那一份（title_en / intro_en / link_en）。
+# 不写就沿用中文那份，所以只翻一半也不会漏行。
+friends:
+  - title: LoveApple14434
+    intro: 一条爱苹果的水煮鱼
+    intro_en: A poached fish that loves Apple
+    link: https://loveapple.space
+    avatar: https://loveapple.space/img/machinist.jpg
+    group: blog
+
+  - title: Pi Coding Agent
+    intro: 跑在终端里的 coding agent
+    intro_en: A terminal-based coding agent
+    link: https://pi.dev
+    group: site
+  - title: 谱全了
+    intro: 免费吉他谱与尤克里里谱
+    intro_en: Free guitar and ukulele tabs
+    link: https://guistudy.com
+    group: site
+  - title: HelloGitHub
+    intro: 发现有趣、入门级的开源项目
+    intro_en: Interesting, beginner-friendly open source projects
+    link: https://hellogithub.com
+    group: site
+  - title: 菜鸟教程
+    title_en: runoob
+    intro: 各种语言的基础教程与在线实例
+    intro_en: Beginner tutorials for a lot of languages, with runnable examples
+    link: https://www.runoob.com
+    group: site
+  - title: 人形机器人运动控制 Know-How
+    title_en: Humanoid Locomotion Know-How
+    intro: RoboParty 公开知识库
+    intro_en: RoboParty's public knowledge base
+    link: https://roboparty.feishu.cn/wiki/GvUxwKVeNiGa7kku6vEcvqfKn87
+    group: site
+  - title: Tbox 导航
+    title_en: Tbox
+    intro: 只收录优质在线工具的导航站
+    intro_en: A directory of online tools worth keeping
+    link: https://www.tboxn.com
+    group: site
+  - title: Hexo
+    intro: 本站用的博客框架，中文文档
+    intro_en: The blog framework this site runs on
+    link: https://hexo.io/zh-cn/
+    link_en: https://hexo.io/
+    group: site

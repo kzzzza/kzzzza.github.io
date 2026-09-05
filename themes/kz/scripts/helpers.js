@@ -6,6 +6,8 @@
  * Registered automatically by Hexo at startup.
  */
 
+const i18nConfig = require('./lib/i18n-config');
+
 const CJK_RE = /[㐀-䶿一-鿿豈-﫿぀-ヿ]/g;
 
 /** Strip HTML tags and collapse whitespace. */
@@ -100,4 +102,31 @@ hexo.extend.helper.register('kz_client_config', function() {
       avatar: (t.profile && t.profile.avatar) || ''
     }
   });
+});
+
+/**
+ * Pick a config string for the page's language.
+ *
+ * Config values do not go through the translation pipeline — that reads
+ * markdown, not YAML — so an entry that wants an English form carries it
+ * beside the original, suffixed with the target language:
+ *
+ *   title: 菜鸟教程          title_en: runoob
+ *   link:  https://hexo.io/zh-cn/    link_en: https://hexo.io/
+ *
+ * The suffix is the configured target language rather than a literal
+ * `_en`, so renaming the target does not silently strip every override.
+ * Anything without an override falls back to the original, which is why
+ * a half-translated list still renders completely.
+ */
+hexo.extend.helper.register('kz_l10n', function(entry, field) {
+  if (!entry) return '';
+  const cfg = i18nConfig.config(hexo);
+  const lang = (this.page && this.page.lang) || '';
+
+  if (cfg.mode === 'bilingual' && lang === cfg.target_language) {
+    const localized = entry[field + '_' + cfg.target_language];
+    if (localized != null && String(localized) !== '') return localized;
+  }
+  return entry[field];
 });
