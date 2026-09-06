@@ -1,0 +1,181 @@
+// =============================================================
+// mine — the board for the shell's minesweeper.
+//
+// Geometry lives here rather than in the characters: the cells are a grid
+// of fixed boxes, so a glyph rendering wide in some mono fallback cannot
+// shear the board. Every rule head is `mine-*`; the states are nested as
+// `&.is-*` so they never register as classes of their own.
+// =============================================================
+
+// The eight numbers. Classic minesweeper wants eight distinguishable
+// colours and this palette has five, so they are derived rather than
+// invented — the scope's three trace colours are already tuned per scheme
+// in _tokens.styl, and everything here inherits that work. Only the red is
+// a literal, and it is the one .is-err already uses.
+:root
+  --mine-1 var(--scope-ch1)
+  --mine-2 var(--scope-ch3)
+  --mine-3 #d9534f
+  --mine-4 var(--scope-ch2)
+  --mine-5 var(--accent)
+  --mine-6 unquote('color-mix(in srgb, var(--scope-ch3) 55%, var(--scope-ch1))')
+  --mine-7 var(--ink-strong)
+  --mine-8 var(--muted)
+
+.mine
+  flex 1 1 auto
+  min-width 0
+  display flex
+  flex-direction column
+  align-items center
+  justify-content center
+  gap 0.75rem
+  padding 0.9rem
+  overflow hidden
+
+.mine-status
+  flex none
+  display flex
+  gap 1.8rem
+  align-items baseline
+  color var(--ink-strong)
+  font-variant-numeric tabular-nums
+
+.mine-stat
+  min-width 3.4em
+  text-align center
+
+  &.is-best
+    color var(--faint)
+    min-width 8em
+
+.mine-msg
+  flex none
+  min-height 1.4em
+  color var(--faint)
+
+  &.is-won
+    color var(--accent)
+
+  &.is-lost
+    color #d9534f
+
+// Hard mode is 30 columns wide; on a phone that is never going to fit, and
+// a horizontal scroll is the only honest answer — .term-frames already
+// makes the same trade.
+.mine-scroll
+  min-height 0
+  max-width 100%
+  overflow auto
+  scrollbar-width none
+
+  &::-webkit-scrollbar
+    display none
+
+.mine-board
+  --cell 1.45rem
+  display grid
+  grid-template-columns auto repeat(var(--cols), var(--cell))
+  // The 1px seams are the paper showing through, which is what makes a
+  // covered tile read as a tile and a cleared one as a hole.
+  gap 1px
+  line-height 1
+  user-select none
+
+.mine-rule
+  display flex
+  align-items center
+  justify-content flex-end
+  padding 0 0.35em
+  color var(--faint)
+  font-size 0.72rem
+
+.mine-cell
+  width var(--cell)
+  height var(--cell)
+  display flex
+  align-items center
+  justify-content center
+  position relative
+  cursor pointer
+  color var(--accent)
+  // A covered cell is a tile, not a character. The obvious spelling is a
+  // shade block, and it only works in a font the site never serves:
+  // JetBrains Mono is named in the stack and nowhere loaded, so almost
+  // everyone gets a system mono, where `▓` comes out as a narrow dither
+  // that reads as noise rather than as a lid. A filled box has no font to
+  // go wrong in.
+  background var(--line)
+  transition background 0.12s var(--ease)
+
+  // Revealed ground is paper with a dot on it: the numbers need something
+  // to sit on, and that something is the absence of a tile.
+  &.is-clear
+    background none
+    color var(--faint)
+    cursor default
+
+  &.n-1
+    color var(--mine-1)
+  &.n-2
+    color var(--mine-2)
+  &.n-3
+    color var(--mine-3)
+  &.n-4
+    color var(--mine-4)
+  &.n-5
+    color var(--mine-5)
+  &.n-6
+    color var(--mine-6)
+  &.n-7
+    color var(--mine-7)
+  &.n-8
+    color var(--mine-8)
+
+  &.n-1, &.n-2, &.n-3, &.n-4, &.n-5, &.n-6, &.n-7, &.n-8
+    font-weight 600
+
+  &.is-flag
+    color var(--accent)
+
+  &.is-mine
+    color var(--ink-strong)
+
+  &.is-wrong
+    color #d9534f
+
+  &.is-boom
+    background #d9534f
+    color var(--paper)
+
+  // The keyboard cursor. A ring rather than the [brackets] a terminal
+  // would reach for: at 1.45rem a cell has room for one glyph, and two
+  // brackets crowding a third is unreadable at the size you actually play
+  // at. Drawn with the same 1px line as the rest of the theme, and as a
+  // shadow so it costs no layout — the grid must not twitch as the cursor
+  // crosses it.
+  &.is-cursor
+    box-shadow inset 0 0 0 1px var(--accent)
+
+// Lit only while the game is still a game. As its own rule rather than a
+// `&:hover` inside .mine-cell because it has to outrank .is-boom, which a
+// nested hover does by accident — the fatal cell lost its red the moment
+// the pointer that killed you came to rest on it. Once .is-over is set the
+// tiles are a record of what happened, not buttons.
+.mine-board:not(.is-over) .mine-cell:not(.is-clear):hover
+  background unquote('color-mix(in srgb, var(--accent) 30%, var(--line))')
+
+.mine-legend
+  flex none
+  white-space pre-line
+  text-align center
+  font-size 0.72rem
+  line-height 1.7
+  color var(--faint)
+
+@media (max-width 700px)
+  .mine-board
+    --cell 1.7rem
+
+  .mine-legend
+    font-size 0.68rem

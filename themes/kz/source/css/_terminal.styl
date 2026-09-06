@@ -73,6 +73,20 @@
   &::-webkit-scrollbar
     display none
 
+// Where a foreground program runs. It replaces the scrollback rather than
+// covering it: same box, same flex slot, so nothing reflows on the way in
+// or out. Focusable only so it can hold the keyboard — never ringed, since
+// the "focused" thing a player sees is the cursor on the board.
+.term-app
+  flex 1 1 auto
+  min-height 0
+  display flex
+  overflow hidden
+  outline 0
+
+  &[hidden]
+    display none
+
 .term-line
   white-space pre-wrap
   word-break break-word
@@ -191,6 +205,11 @@
   gap 0.5rem
   padding 0.6rem 0.9rem 0.9rem
   border-top 1px solid var(--line-soft)
+
+  // `display flex` outranks the UA's [hidden] rule, so hiding the prompt
+  // for a foreground program needs saying twice.
+  &[hidden]
+    display none
 
 .term-prompt
   flex none

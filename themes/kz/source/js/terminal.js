@@ -12,6 +12,9 @@ import { createScope, MODE_NAMES } from './scope.js';
 import { createPid, LOOP_NAMES } from './pid.js';
 import { createDonut } from './donut.js';
 import { createClip, CLIP_NAMES, DEFAULT_CLIP, clipDesc } from './maodie.js';
+import {
+  createMine, MINE_LEVELS, LEVEL_NAMES, DEFAULT_LEVEL, MAX_SIDE, bestText, helpText
+} from './mine.js';
 
 const PROMPT_HOME = '~';
 
@@ -178,9 +181,10 @@ function parseFlags(argv, withValue = []) {
 /* =============================================================
  * Commands
  *
- * Each returns { out, nodes?, err? }:
+ * Each returns { out, nodes?, err?, app? }:
  *   out   — plain text, this is what flows through a pipe
  *   nodes — optional rich DOM, used only for the final stage
+ *   app   — a foreground program that takes the panel over (see runApp)
  * ========================================================== */
 
 const MAX_TRACES = 3;
@@ -717,6 +721,65 @@ def('maodie', {
   };
 });
 
+const MINE_OPTS = ['best', 'help'];
+// Every way of getting the arguments wrong ends by saying where the
+// answer is. `-h` is worth nothing if you only find it by reading source.
+const HINT = '\n      try `mine -h`';
+
+def('mine', {
+  usage: 'mine [easy|medium|hard] [W H N] [--best] [-h]',
+  desc: 'minesweeper, in the panel'
+}, (ctx, argv) => {
+  const { flags, long, rest } = parseFlags(argv);
+
+  // Answered before the arguments are judged, so it still replies on a
+  // line that is otherwise nonsense — which is the line you are most
+  // likely to be typing when you reach for it.
+  if (flags.has('h') || long.has('help')) return ok(helpText());
+  if (long.has('best')) return ok(bestText());
+
+  const badLong = [...long].filter(f => !MINE_OPTS.includes(f));
+  if (badLong.length) return fail('mine: no such option: --' + badLong[0] + HINT);
+  // parseFlags collects short flags and this command reads only one, so
+  // anything else used to be dropped in silence: `mine -H`, a plausible
+  // stab at help, started a game instead of answering.
+  const badShort = [...flags].filter(f => f !== 'h');
+  if (badShort.length) return fail('mine: no such option: -' + badShort[0] + HINT);
+
+  let spec = null;
+  let level = null;
+
+  if (!rest.length) {
+    level = DEFAULT_LEVEL;
+    spec = MINE_LEVELS[DEFAULT_LEVEL];
+  } else if (rest.length === 1) {
+    level = rest[0].toLowerCase();
+    spec = MINE_LEVELS[level];
+    if (!spec) {
+      return fail('mine: no such level: ' + rest[0] +
+        '\n      levels: ' + LEVEL_NAMES.join(' ') + '  or  mine W H N' + HINT);
+    }
+  } else if (rest.length === 3) {
+    const [w, h, n] = rest.map(Number);
+    if (![w, h, n].every(v => Number.isInteger(v) && v > 0)) {
+      return fail('mine: W, H and N must be positive whole numbers' + HINT);
+    }
+    if (w > MAX_SIDE || h > MAX_SIDE) {
+      return fail('mine: board is capped at ' + MAX_SIDE + '×' + MAX_SIDE + HINT);
+    }
+    // One safe cell is the least a first click can open into, and a board
+    // that is all mines has nothing to play.
+    if (n >= w * h) {
+      return fail('mine: ' + n + ' mines will not fit in ' + w * h + ' cells' + HINT);
+    }
+    spec = { w, h, n };
+  } else {
+    return fail('mine: usage: ' + COMMANDS.mine.usage + HINT);
+  }
+
+  return { out: '', app: createMine({ w: spec.w, h: spec.h, n: spec.n, level }) };
+});
+
 def('help', { usage: 'help [command]', desc: 'list commands' }, (ctx, argv) => {
   if (argv[0]) {
     const c = COMMANDS[argv[0]];
@@ -952,6 +1015,15 @@ export function createTerminal(root, siteConfig) {
   out.setAttribute('role', 'log');
   out.setAttribute('aria-live', 'polite');
 
+  // Where a foreground program lives. It sits alongside the scrollback
+  // rather than inside it, so taking the panel over is hiding one element
+  // and showing another — and giving it back leaves the scrollback exactly
+  // as the program found it.
+  const appLayer = document.createElement('div');
+  appLayer.className = 'term-app';
+  appLayer.tabIndex = -1;
+  appLayer.hidden = true;
+
   const menu = document.createElement('div');
   menu.className = 'term-menu';
   menu.hidden = true;
@@ -974,7 +1046,7 @@ export function createTerminal(root, siteConfig) {
   inputWrap.append(ghost, input);
   form.append(prompt, inputWrap);
 
-  root.append(bar, out, menu, form);
+  root.append(bar, out, appLayer, menu, form);
 
   /* ---- state ----------------------------------------------- */
   const state = {
@@ -985,7 +1057,8 @@ export function createTerminal(root, siteConfig) {
     histIndex: -1,
     draft: '',
     lastStatus: 0,
-    completion: null
+    completion: null,
+    app: null
   };
 
   /**
@@ -1011,6 +1084,68 @@ export function createTerminal(root, siteConfig) {
     resume() { this.live.forEach(h => h.start()); },
     kill() { this.live.forEach(h => h.stop()); this.live.clear(); }
   };
+
+  /* ---- foreground programs ----------------------------------
+   * The shell runs one at a time, the way a tty does. A program is
+   * { node, title, start, stop, key }, the same start/stop contract the
+   * animations use, plus `key(e) -> handled` — and the shell hands it back
+   * an `exit` so it can quit itself. While one runs the scrollback and the
+   * prompt are hidden, not destroyed, so exiting is a restore rather than a
+   * redraw.
+   * ------------------------------------------------------------- */
+  function runApp(app) {
+    state.app = app;
+    app.exit = exitApp;
+    // Traces in the hidden scrollback would keep a rAF loop alive behind a
+    // display:none — their own is-connected guard cannot see that.
+    anim.pause();
+    hideMenu();
+    out.hidden = true;
+    form.hidden = true;
+    appLayer.hidden = false;
+    appLayer.innerHTML = '';
+    appLayer.appendChild(app.node);
+    barTitle.textContent = 'kz-sh — ' + (app.title || 'app');
+    barHint.textContent = 'q to quit';
+    input.blur();
+    appLayer.focus();
+    app.start();
+  }
+
+  function exitApp() {
+    const app = state.app;
+    if (!app) return;
+    state.app = null;
+    app.stop();
+    appLayer.hidden = true;
+    appLayer.innerHTML = '';
+    out.hidden = false;
+    form.hidden = false;
+    barTitle.textContent = 'kz-sh';
+    barHint.textContent = 'esc to close';
+    anim.resume();
+    input.focus();
+    scrollToEnd();
+  }
+
+  /**
+   * Keys for the running program. On `root` and in the capture phase rather
+   * than on the program's own node: focus can land on the close button or
+   * be lost to a click on the bar, and a program that goes deaf when you
+   * miss the board is not a program.
+   */
+  root.addEventListener('keydown', e => {
+    if (!state.app) return;
+    if (e.key === 'Escape') { e.preventDefault(); exitApp(); return; }
+    // ctrl-c already means "stop whatever is running" everywhere else here.
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      exitApp();
+      return;
+    }
+    // Arrows and space would otherwise scroll the page under the panel.
+    if (state.app.key(e)) e.preventDefault();
+  }, true);
 
   /* ---- size ------------------------------------------------ */
   // `size` drives the panel through --term-h. An inline custom property
@@ -1125,6 +1260,22 @@ export function createTerminal(root, siteConfig) {
         printText(result.out, 'is-err');
         renderPrompt();
         scrollToEnd();
+        return;
+      }
+      // A foreground program takes the whole panel, so it has nowhere to
+      // send output and nothing to read from a pipe. Say so rather than
+      // silently swallowing the rest of the line.
+      if (result.app) {
+        if (stages.length > 1) {
+          state.lastStatus = 1;
+          printText(name + ': cannot be used in a pipeline', 'is-err');
+          renderPrompt();
+          scrollToEnd();
+          return;
+        }
+        state.lastStatus = 0;
+        renderPrompt();
+        runApp(result.app);
         return;
       }
       stdin = result.out;
@@ -1358,6 +1509,13 @@ export function createTerminal(root, siteConfig) {
 
   // Clicking anywhere in the shell focuses the prompt, except on links.
   root.addEventListener('mousedown', e => {
+    // With a program running there is no prompt to focus, and swallowing
+    // the default would swallow its clicks. Keep the keys pointed at it
+    // and otherwise stay out of the way.
+    if (state.app) {
+      if (!appLayer.contains(document.activeElement)) appLayer.focus();
+      return;
+    }
     if (e.target.closest('a') || e.target === input) return;
     e.preventDefault();
     input.focus();
@@ -1410,6 +1568,11 @@ export function createTerminal(root, siteConfig) {
     requestAnimationFrame(() => root.classList.add('is-open'));
     boot().then(() => {
       if (cat) cat.start();
+      if (state.app) {
+        state.app.start();
+        appLayer.focus();
+        return;
+      }
       anim.resume();
       input.focus();
       scrollToEnd();
@@ -1420,7 +1583,15 @@ export function createTerminal(root, siteConfig) {
     root.classList.remove('is-open');
     if (cat) cat.stop();
     anim.pause();
-    input.blur();
+    // A program keeps its state across a close — but not its clock. Nothing
+    // is running while the panel is up the ceiling.
+    if (state.app) state.app.stop();
+    // Focus has to leave the *panel*, not just the input. The summon chord
+    // in main.js ignores any key whose target is inside #term, so a program
+    // still holding the keyboard would make the shell unsummonable — closed,
+    // and no way back to it.
+    const focused = document.activeElement;
+    if (focused && root.contains(focused)) focused.blur();
   }
 
   function toggle() {
