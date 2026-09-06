@@ -6,18 +6,18 @@
 
 profile:
   name: 'Kzzzza'
-  intro: 'EE undergrad @ NJU · robotics, RL, control'
+  intro: 'EE undergrad @ NJU · CITE LAB · Robotics'
   avatar: /img/tx.jpg
   social:
     - { label: 'GitHub', url: 'https://github.com/kzzzza', icon: github, text: 'github' }
     - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', icon: mail, text: 'mail' }
 
 nav:
-  - { text: 'notes', url: /notes/ }
-  - { text: 'thoughts', url: /thoughts/ }
-  - { text: 'gallery', url: /gallery/ }
-  - { text: 'links', url: /links/ }
-  - { text: 'about', url: /about/ }
+  - { text: 'Notes', url: /notes/ }
+  - { text: 'Thoughts', url: /thoughts/ }
+  - { text: 'Gallery', url: /gallery/ }
+  - { text: 'Links', url: /links/ }
+  - { text: 'About', url: /about/ }
 
 accent: '#ffb000'
 color_scheme: auto
