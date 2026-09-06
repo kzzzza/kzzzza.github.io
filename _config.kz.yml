@@ -55,7 +55,22 @@ terminal:
   host: 'blog'
 
 # ---- 导航 ----------------------------------------------------
-# group 分栏：blog = 朋友的博客，site = 推荐的站点。缺省是 blog。
+# link_groups 决定分组的显示顺序，也是加新分类的唯一入口：
+#
+#   1. 在这里加一个 slug；
+#   2. 在 themes/kz/languages/{zh-CN,en}.yml 的 links: 下加同名的标签。
+#
+# 第 2 步忘了也不会坏——t() 找不到 key 会退化成 slug 本身，页面照样出，
+# 只是标题显示成 `math` 这种原文，一眼就能看出漏了什么。
+# 不在这个列表里的 group 排在所有列出的分组之后，所以打错一个字是「多出
+# 一节」而不是「悄悄归错组」。缺省 group 是 site，一个忘了分类的条目会落
+# 进末尾的「值得一看」里，而不是混进朋友的博客。
+link_groups:
+  - blog   # 朋友的博客
+  - learn  # 学习
+  - tool   # 工具
+  - find   # 找东西
+
 # link 是站点地址；intro 和 avatar 都可以留空。
 #
 # 加 _en 后缀就是英文版页面上用的那一份（title_en / intro_en / link_en）。
@@ -72,49 +87,68 @@ friends:
     intro: 跑在终端里的 coding agent
     intro_en: A terminal-based coding agent
     link: https://pi.dev
-    group: site
+    group: tool
   - title: 谱全了
     intro: 免费吉他谱与尤克里里谱
     intro_en: Free guitar and ukulele tabs
     link: https://guistudy.com
-    group: site
+    group: find
   - title: HelloGitHub
     intro: 发现有趣、入门级的开源项目
     intro_en: Interesting, beginner-friendly open source projects
     link: https://hellogithub.com
-    group: site
+    group: find
   - title: 菜鸟教程
     title_en: runoob
     intro: 各种语言的基础教程与在线实例
     intro_en: Beginner tutorials for a lot of languages, with runnable examples
     link: https://www.runoob.com
-    group: site
+    group: learn
   - title: 人形机器人运动控制 Know-How
     title_en: Humanoid Locomotion Know-How
     intro: RoboParty 公开知识库
     intro_en: RoboParty's public knowledge base
     link: https://roboparty.feishu.cn/wiki/GvUxwKVeNiGa7kku6vEcvqfKn87
-    group: site
+    group: learn
   - title: Tbox 导航
     title_en: Tbox
     intro: 只收录优质在线工具的导航站
     intro_en: A directory of online tools worth keeping
     link: https://www.tboxn.com
-    group: site
+    group: find
   - title: Hexo
     intro: 本站用的博客框架，中文文档
     intro_en: The blog framework this site runs on
     link: https://hexo.io/zh-cn/
     link_en: https://hexo.io/
-    group: site
+    group: tool
   - title: Missing Lessons
     intro: 计算机教育中缺失的一课
     intro_en: The Missing Semester of Your CS Education
     link: https://missing-semester-cn.github.io
     link_en: https://missing.csail.mit.edu
-    group: site
+    group: learn
   - title: kickstart.nvim
     intro: Noevim入门推荐资源
     intro_en: Learn How to use Noevim
     link: https://github.com/nvim-lua/kickstart.nvim
-    group: site
+    group: tool
+  - title: 线性代数的艺术
+    title_en: The Art of Linear Algebra
+    intro: 用图把矩阵乘法看明白，Strang 教材的图解笔记
+    intro_en: Graphic notes on Gilbert Strang's "Linear Algebra for Everyone"
+    link: https://github.com/kf-liu/The-Art-of-Linear-Algebra-zh-CN
+    link_en: https://github.com/kenjihiranabe/The-Art-of-Linear-Algebra
+    group: learn
+  - title: 3Blue1Brown
+    intro: 把线性代数和微积分做成动画的数学频道
+    intro_en: Animated intuition for linear algebra, calculus and more
+    link: https://www.3blue1brown.com
+    group: learn
+  - title: CS 自学指南
+    title_en: CSDIY
+    intro: 计算机自学路线，挑好课再按顺序啃
+    intro_en: A self-taught CS curriculum, built out of the best public courses
+    link: https://csdiy.wiki
+    link_en: https://csdiy.wiki/en/
+    group: learn

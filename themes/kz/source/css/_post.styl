@@ -46,6 +46,19 @@
   min-width 0
   max-width var(--measure)
 
+// ---- Wide variant --------------------------------------------
+// For a body that is a directory rather than prose. /links/ lays its
+// entries out in columns, and the reading measure only fits two of them —
+// while 210px of the column it sits in went unused. The head takes the
+// same width so the title still lines up with the first entry, and any
+// real prose in the body keeps the narrow measure: 50em of running text
+// is not a measure, it is a wall.
+.post.is-wide
+  --measure 50em
+
+  .content
+    max-width $measure
+
 .post.has-toc
   @media (min-width 1300px)
     .wrap

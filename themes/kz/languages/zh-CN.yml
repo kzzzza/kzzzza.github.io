@@ -71,6 +71,10 @@ month:
 # 导航页的两栏
 links:
   blog: 朋友的博客
+  learn: 学习
+  tool: 工具
+  find: 找东西
+  # 缺省分组，给忘了写 group 的条目兜底
   site: 值得一看
 
 post:

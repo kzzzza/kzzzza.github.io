@@ -1,4 +1,4 @@
-<article class="post">
+<article class="post is-wide">
   <div class="wrap">
     <header class="post-head">
       <div class="post-head-rule" aria-hidden="true"></div>
@@ -11,18 +11,31 @@
       </div>
       <%
          /*
-          * Two columns, one per group: `blog` is a friend's site, `site` is
-          * one worth recommending. A group with nothing in it draws no
-          * column at all, so the page is never half an empty grid — with
-          * one group it is simply one wide column.
+          * One section per group, stacked; the entries inside a section flow
+          * across columns. Groups used to sit side by side, which meant the
+          * tallest one set the height and every other column ended in a void
+          * — with 12 recommendations against 1 blogroll entry that void was
+          * most of the page. Stacked, a one-entry group costs one row.
+          *
+          * `link_groups` in _config.kz.yml is the order, and adding a
+          * category is a config edit: a group not listed there still renders,
+          * after the listed ones, so a typo shows up as an extra section
+          * instead of quietly landing in the wrong one. An entry with no
+          * group at all falls into `site`, the catch-all.
           */
-         var GROUPS = ['blog', 'site'];
+         var ORDER = theme.link_groups || ['blog', 'site'];
+         var DEFAULT_GROUP = 'site';
          var grouped = {};
+         var extra = [];
          (theme.friends || []).forEach(function(f) {
-           var g = GROUPS.indexOf(f.group) !== -1 ? f.group : 'blog';
-           (grouped[g] = grouped[g] || []).push(f);
+           var g = f.group || DEFAULT_GROUP;
+           if (!grouped[g]) {
+             grouped[g] = [];
+             if (ORDER.indexOf(g) === -1) extra.push(g);
+           }
+           grouped[g].push(f);
          });
-         var shown = GROUPS.filter(function(g) { return grouped[g]; });
+         var shown = ORDER.filter(function(g) { return grouped[g]; }).concat(extra);
       %>
       <% if (shown.length) { %>
         <div class="link-groups">

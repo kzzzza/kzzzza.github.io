@@ -311,14 +311,14 @@ html[data-scheme='dark'] .scheme-toggle-mark
   margin 0.5rem 0 0
 
 // ---- Links (/links/) -----------------------------------------
-// Two columns, one per group. auto-fit rather than a fixed 1fr 1fr: with
-// only one group populated the single column takes the full width instead
-// of leaving a gap where the other would have been.
+// Sections stack; the entries inside one flow across columns. The columns
+// are therefore always full — the old layout put the *groups* side by side,
+// so the shortest group left a column of dead space as tall as the longest.
 .link-groups
-  display grid
-  grid-template-columns repeat(auto-fit, minmax(19rem, 1fr))
-  gap 2.5rem 3rem
   margin-top 2.5rem
+
+.link-group + .link-group
+  margin-top 2.2rem
 
 .link-group-label
   display flex
@@ -338,27 +338,38 @@ html[data-scheme='dark'] .scheme-toggle-mark
 .link-group-n
   font-variant-numeric tabular-nums
 
+// 15rem is the narrowest a name-over-description cell reads at: below it
+// the mono names start wrapping. One column on a phone, three on a laptop,
+// no media query needed. The row gap is 0 — each cell's own rule is the
+// separator, and grid stretches the cells in a row to equal height, so
+// those rules line up across the row.
 .link-list
   list-style none
   margin 0.4rem 0 0
   padding 0
   display grid
-  gap 0.25rem
+  grid-template-columns repeat(auto-fill, minmax(15rem, 1fr))
+  gap 0 2rem
+
+// A grid item stretches, the anchor inside it does not, so the rule is on
+// the item: otherwise the shortest cell in a row underlines itself halfway
+// up. Cells sharing a row therefore share one continuous hairline.
+.link-item
+  display flex
+  border-bottom 1px solid var(--line-soft)
 
 .link-item a
+  flex 1 1 auto
   display flex
-  align-items center
-  gap 0.9rem
-  padding 0.7rem 0
-  // Matches the avatar, so rows keep the same height in a column that has
-  // no avatars — the two groups then line up row for row.
-  min-height 2.4rem
-  border-bottom 1px solid var(--line-soft)
+  align-items flex-start
+  gap 0.6rem
+  padding 0.55rem 0
+  min-width 0
 
   .link-avatar
     flex none
-    width 2.4rem
-    height 2.4rem
+    width 1.75rem
+    height 1.75rem
     border-radius 50%
     object-fit cover
     // A neutral disc while it loads, and if it never does.
@@ -366,26 +377,49 @@ html[data-scheme='dark'] .scheme-toggle-mark
     filter grayscale(1)
     transition filter 0.25s var(--ease)
 
+  // Stacked, not on one baseline. Sharing a line is what made a long name
+  // and its description fight over a column and both wrap.
   .link-text
     display flex
-    align-items baseline
-    flex-wrap wrap
-    gap 0.25rem 0.75rem
+    flex-direction column
+    gap 0.1rem
     min-width 0
 
   .link-name
     font-family var(--font-mono)
-    font-size 0.9rem
+    font-size 0.86rem
+    line-height 1.35
 
+  // Two lines is the budget. A description long enough to need a third is
+  // too long for a link list, and clamping keeps a row from towering over
+  // its neighbours.
   .link-desc
     color var(--faint)
-    font-size 0.85rem
+    font-size 0.78rem
+    line-height 1.45
+    display -webkit-box
+    -webkit-box-orient vertical
+    -webkit-line-clamp 2
+    overflow hidden
 
   &:hover .link-name
     color var(--accent)
 
   &:hover .link-avatar
     filter none
+
+// One column, so the section headings buy nothing back in width — four of
+// them plus their gaps is the whole reason this page is taller on a phone
+// than the unsorted single list was. Tighten what is only breathing room.
+@media (max-width 700px)
+  .link-group + .link-group
+    margin-top 1.4rem
+
+  .link-list
+    margin-top 0.2rem
+
+  .link-item a
+    padding 0.45rem 0
 
 // ---- 404 -----------------------------------------------------
 .error-page

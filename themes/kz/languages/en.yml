@@ -71,6 +71,10 @@ month:
 # The two columns on /links/
 links:
   blog: blogroll
+  learn: learning
+  tool: tools
+  find: finding things
+  # the default group, for an entry that forgot to name one
   site: worth a look
 
 post:
