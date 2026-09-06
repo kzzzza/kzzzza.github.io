@@ -107,3 +107,12 @@ friends:
     link: https://hexo.io/zh-cn/
     link_en: https://hexo.io/
     group: site
+  - title: Missing Lessons
+    intro: 计算机教育中缺失的一课
+    intro_en: The Missing Semester of Your CS Education
+    link: https://missing-semester-cn.github.io
+    link_en: https://missing.csail.mit.edu
+  - title: kickstart.nvim
+    intro: Noevim入门推荐资源
+    intro_en: Learn How to use Noevim
+    link: https://github.com/nvim-lua/kickstart.nvim
