@@ -1,6 +1,10 @@
 ---
 title: {{ title }}
 date: {{ date }}
-# 这一篇归「随想」页，不进笔记，也不参与标签
 section: thoughts
 ---
+
+<!--
+  section: thoughts 把这篇归到 /thoughts/。
+  随想不参与标签，写了 tags 也会被忽略。写完删掉这段注释。
+-->
