@@ -11,8 +11,21 @@
       <% (theme.nav || []).forEach(function(item) {
            var href = kz_localized_url(item.url);
            var active = String(page.path || '').indexOf(String(item.url).replace(/^\/|\/$/g, '')) === 0;
+           /*
+            * `text` is a key under `nav:` in the language files, not a
+            * label. Looked up case-insensitively, because a capitalised
+            * entry in the config misses every language file at once and
+            * t() then prints the key — which reads as a perfectly fine
+            * English nav that simply never translates. Falling back to the
+            * configured text rather than the lowercased key keeps a custom
+            * item with no translation ("RSS") spelled the way it was
+            * written.
+            */
+           var navKey = 'nav.' + String(item.text).toLowerCase();
+           var navLabel = __(navKey);
+           if (navLabel === navKey) navLabel = item.text;
       %>
-        <a class="site-nav-item<%= active ? ' is-active' : '' %>" href="<%- url_for(href) %>"><%= t('nav.' + item.text) %></a>
+        <a class="site-nav-item<%= active ? ' is-active' : '' %>" href="<%- url_for(href) %>"><%= navLabel %></a>
       <% }) %>
     </nav>
 

@@ -12,12 +12,14 @@ profile:
     - { label: 'GitHub', url: 'https://github.com/kzzzza', icon: github, text: 'github' }
     - { label: 'Email', url: 'mailto:kaiyueyang46@gmail.com', icon: mail, text: 'mail' }
 
+# text 是语言文件里 nav: 下面的 key，不是字面标签 —— 写 'Notes' 就查不到
+# nav.notes，会退化成把 key 原样印出来，于是中英文都显示 "Notes"。
 nav:
-  - { text: 'Notes', url: /notes/ }
-  - { text: 'Thoughts', url: /thoughts/ }
-  - { text: 'Gallery', url: /gallery/ }
-  - { text: 'Links', url: /links/ }
-  - { text: 'About', url: /about/ }
+  - { text: 'notes', url: /notes/ }
+  - { text: 'thoughts', url: /thoughts/ }
+  - { text: 'gallery', url: /gallery/ }
+  - { text: 'links', url: /links/ }
+  - { text: 'about', url: /about/ }
 
 accent: '#ffb000'
 color_scheme: auto
