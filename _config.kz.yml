@@ -112,7 +112,9 @@ friends:
     intro_en: The Missing Semester of Your CS Education
     link: https://missing-semester-cn.github.io
     link_en: https://missing.csail.mit.edu
+    group: site
   - title: kickstart.nvim
     intro: Noevim入门推荐资源
     intro_en: Learn How to use Noevim
     link: https://github.com/nvim-lua/kickstart.nvim
+    group: site
