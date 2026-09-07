@@ -1,331 +1,450 @@
 # Blog of Kz
 
-Hexo 8 + 自制 `kz` 主题，推到 `master` 自动部署到 <https://kzzzza.github.io>。
+Hexo 8 + 自制 `kz` 主题。推到 `master` 自动部署到 <https://kzzzza.github.io>。
 
-这份文档是**日常更新的操作手册**。主题内部怎么实现的看 `CLAUDE.md`，这里只讲「我要做 X，敲什么」。
+这份文档只有工作流和命令。实现细节看 `CLAUDE.md` 和 `themes/kz/README.md`。
 
 ```bash
-npm install          # 首次
-npm run server       # http://localhost:4000，改文件自动刷新
+npm install          # 只需一次
 ```
 
-端口被占了就 `npx hexo server -p 4001`。`npm run server` 会先跑一遍缩略图再起服务；只想起服务用 `npx hexo server`。
+- 本地预览一律 <http://localhost:4000>，端口被占用就 `npx hexo server -p 4001`
+- 改完 `source/_data/*.yml` 或 `themes/kz/source/css/_*.styl`，**必须先 `npm run clean`**，否则改动不生效
+- 推送前三件事：`npm run build` / `npm run css:check` / `npm run translate:status`
 
 ---
 
 ## 目录
 
-- [写一篇笔记](#写一篇笔记)
-- [写一篇随想](#写一篇随想)
-- [翻译](#翻译)
-- [图片](#图片)
-- [导航与友链](#导航与友链)
-- [相册](#相册)
-- [发布](#发布)
-- [速查](#速查)
+- [1. 写一篇笔记](#1-写一篇笔记)
+- [2. 写一篇随想](#2-写一篇随想)
+- [3. 给已有相册加照片](#3-给已有相册加照片)
+- [4. 新建一个相册](#4-新建一个相册)
+- [其他常用操作](#其他常用操作)
+- [命令速查](#命令速查)
 
 ---
 
-## 写一篇笔记
+## 1. 写一篇笔记
+
+### 1.1 创建
 
 ```bash
-npx hexo new post "文章标题"        # → source/_posts/文章标题.md
+npx hexo new post "uv入门使用记录"
+# → source/_posts/uv入门使用记录.md
 ```
 
-模板里已经带好字段说明，写完删掉那段注释即可。
+### 1.2 填 front matter
 
 ```yaml
 ---
 title: uv入门使用记录
 date: 2026-05-27 16:00:00
 kind: toolchain          # 体裁，填一个
-tags: [Python]           # 领域，可多个，也可以留空
+tags: [Python]           # 领域，可多个，可留空
 ---
 ```
 
-### 两条轴，不共用词表
+`kind` 取值（只能填一个）：
 
-| | 回答 | 取值 |
-|---|---|---|
-| `kind` | 我**为什么**写这篇 | `project` `paper` `bug` `toolchain` `guide` |
-| `tags` | 这篇**讲什么** | `RL` `Robotics` `OS` `Web` `Agent` `Python` …开放 |
+| 值 | 含义 |
+|---|---|
+| `project` | 项目 |
+| `paper` | 论文 |
+| `bug` | 排错 |
+| `toolchain` | 工具链 |
+| `guide` | 指南 |
 
-- `kind` 只能填一个，填错或不填会退回 `其他`。
-- `tags` 别写体裁词。`Note`/`Summary`/`Tool` 这类以前混在标签里的词已经清掉了，不要写回去。
-- 工具链类文章常常没有值得写的领域，**留空是正常的**，靠 `kind` 分类就够。
-- 新领域直接写，`/tags/<名字>/` 页面和左栏计数会自动出现。经验法则：**一个标签少于 2 篇就不值得存在**，那是标题的复述。
+`tags` 取值开放：`RL` `Robotics` `OS` `Web` `Agent` `Python` …不要写体裁词。
 
-### 可选字段
+可选字段：
 
 ```yaml
-hide: true       # 全站隐藏，permalink 仍然可访问
+hide: true       # 全站隐藏，permalink 仍可访问
 archive: true    # 只在 /notes/ 隐藏
-sticky: 100      # 数字越大越靠前（只影响首页，不影响 /notes/ 的时间排序）
+sticky: 100      # 数字越大越靠前
 ```
 
-### 文件名
+写完删掉模板里那段注释。
 
-文件名**只是排序键**，不参与分类，改名不会改分类——但**会改 URL**（permalink 是 `:year/:month/:day/:title/`，`:title` 取完整文件名）。已经发出去的文章别改名。
-
-### 草稿
+### 1.3 写正文
 
 ```bash
-npx hexo new draft "标题"        # → source/_drafts/，不参与构建
-npx hexo publish 标题            # 移进 source/_posts/（文件名，不带 .md）
+$EDITOR source/_posts/uv入门使用记录.md
 ```
 
-想在本地看草稿，把 `_config.yml` 的 `render_drafts` 临时改成 `true`（第 42 行）。**没有 `--draft` 命令行参数**，别记错了。改完记得改回 `false`，否则草稿会跟着上线。
+插图：图片放 `source/img/`，正文写 `![说明](/img/xxx.png)`。截图用 PNG，照片用 JPEG，**先压再提交**。
 
----
-
-## 写一篇随想
-
-技术之外的东西——生活总结、读书笔记、随手记的想法。
+### 1.4 本地预览
 
 ```bash
-npx hexo new thought "标题"
+npm run server
+# 打开 http://localhost:4000/notes/
 ```
 
-```yaml
----
-title: 九月的一些零碎
-date: 2026-09-02 21:30:00
-section: thoughts        # 唯一必需的区别
----
+改 markdown 会自动刷新，不用重启。
+
+### 1.5 翻译
+
+```bash
+npm run translate:status         # 看谁需要翻
+npm run translate                # 翻有变动的部分
 ```
 
-`section: thoughts` 把它归到 `/thoughts/`：按年月分组的日记版式，日期在左，开头段落常驻，没有筛选也没有折叠。
-
-**随想不参与任何标签体系。** 写了 `tags:` 也会被完全忽略——不会生成 `/tags/` 页面，不会出现在 `/notes/` 左栏，不会计入领域计数。不用刻意不写，写了也没事。
-
-不写 `section` 的文章默认是笔记。
-
----
-
-## 翻译
-
-站点是双语的，`/en/` 下是完整镜像。中文是原文，英文由 DeepSeek 生成后提交进 `i18n/en/`。**构建过程不联网、不需要密钥**，翻译是你手动跑的一步。
-
-### 首次配置
+首次需要配置密钥：
 
 ```bash
 cp .env.example .env
 $EDITOR .env                     # 填 DEEPSEEK_API_KEY
 ```
 
-`.env` 是 gitignored 的。**密钥永远不要写进任何被 git 跟踪的文件**，`.env.example` 是模板，里面必须是空值。
-
-### 日常
+### 1.6 检查并部署
 
 ```bash
-npm run translate:status         # 谁翻了、谁过期了、谁被冻结了
-npm run translate:dry            # 出计划和费用估算，不调 API
-npm run translate                # 翻译有变动的部分
+npm run build
+npm run css:check
+npm run translate:status
+
+git add -A
+git commit -m "note: uv入门使用记录"
+git push origin master
 ```
 
-**是增量的。** 没改过的文章按 `source_hash` 跳过；改过的文章里，只有实际变动的段落会重新翻译，其余走缓存（`.cache/translate/`）。改一个错别字不会重翻整篇。
+推上去后一两分钟自动上线。
 
-### 常用参数
+---
+
+## 2. 写一篇随想
+
+### 2.1 创建
 
 ```bash
-npm run translate -- --only rl        # 文件名包含 rl 的
-npm run translate -- --only pages/    # 只翻独立页面
-npm run translate -- --force          # 忽略缓存和 hash，全部重翻
+npx hexo new thought "九月的一些零碎"
+# → source/_posts/九月的一些零碎.md
 ```
 
-> npm 传参数要加 `--`，否则参数会被 npm 自己吃掉。
+### 2.2 填 front matter
 
-### 手改译文
+```yaml
+---
+title: 九月的一些零碎
+date: 2026-09-02 21:30:00
+section: thoughts        # 唯一必需的字段，模板已带
+---
+```
 
-觉得机翻不对，直接改 `i18n/en/<文件名>.md`，然后在它的 front matter 里加：
+不用写 `tags`，写了也会被忽略。
+
+### 2.3 写正文
+
+```bash
+$EDITOR source/_posts/九月的一些零碎.md
+```
+
+段落之间**空一行**，否则会挤成一整块没有段距。
+
+引用古诗文用 `{% verse %}`：
+
+```
+{% verse @李白《將進酒》 %}
+君不見黃河之水天上來，奔流到海不復回。
+君不見高堂明鏡悲白髮，朝如青絲暮成雪。
+{% endverse %}
+```
+
+引用整段散文（词话、序、注）加 `prose`：
+
+```
+{% verse prose @王國維《人間詞話》 %}
+古今之成大事業、大學問者，必經過三種之境界……
+{% endverse %}
+```
+
+规则：
+
+- 一行一句，直接写繁体原文（不会自动转换）
+- 块内不会被翻译成英文
+- 韵文模式单行超过 32 字会**构建失败**，改用 `prose`
+
+### 2.4 本地预览
+
+```bash
+npm run server
+# 打开 http://localhost:4000/thoughts/
+```
+
+### 2.5 翻译
+
+```bash
+npm run translate:status
+npm run translate
+```
+
+### 2.6 检查并部署
+
+```bash
+npm run build
+npm run css:check
+npm run translate:status
+
+git add -A
+git commit -m "thought: 九月的一些零碎"
+git push origin master
+```
+
+---
+
+## 3. 给已有相册加照片
+
+### 3.1 放文件
+
+```bash
+cp ~/新照片.jpg source/img/gallery/
+```
+
+### 3.2 压缩原图
+
+```bash
+npm run images                   # 先看要压哪些，只报告不写
+npm run images -- --write        # 真的改文件
+```
+
+`--write` 会压掉 `source/img/` 下**所有**长边超 2560px 的图，不只你刚加的那张，且不可逆。先跑上面那条读表。
+
+### 3.3 写进 gallery.yml
+
+```bash
+$EDITOR source/_data/gallery.yml
+```
+
+在目标相册的 `photos:` 下追加：
+
+```yaml
+      - src: /img/gallery/新照片.jpg
+        caption: 照片说明
+        watermark: true
+```
+
+### 3.4 翻译 caption
+
+```bash
+npm run translate                # 生成 i18n/en/data/gallery.yml
+```
+
+### 3.5 本地预览
+
+```bash
+npm run clean                    # 必须，否则页面还是旧的
+npm run server
+# 打开 http://localhost:4000/gallery/
+```
+
+server 已经在跑的话先回那个终端 `Ctrl+C`，再执行上面两条。
+
+### 3.6 检查并部署
+
+```bash
+npm run build
+npm run css:check
+npm run translate:status
+
+git add -A
+git commit -m "gallery: 新照片"
+git push origin master
+```
+
+**不要提交 `source/img/thumb/`**（已 gitignored，缩略图每次构建自动生成）。
+
+---
+
+## 4. 新建一个相册
+
+### 4.1 放文件
+
+```bash
+cp ~/照片1.jpg ~/照片2.jpg source/img/gallery/
+```
+
+### 4.2 压缩原图
+
+```bash
+npm run images
+npm run images -- --write
+```
+
+### 4.3 写进 gallery.yml
+
+```bash
+$EDITOR source/_data/gallery.yml
+```
+
+在 `albums:` 下追加一整块：
+
+```yaml
+  - name: Inspiration
+    cover: /img/gallery/照片1.jpg
+    description: 一些有意思事情的自留
+    photos:
+      - src: /img/gallery/照片1.jpg
+        caption: 说明一
+        watermark: true
+      - src: /img/gallery/照片2.jpg
+        caption: 说明二
+        watermark: true
+```
+
+| 字段 | 说明 |
+|---|---|
+| `name` | 相册名，必填 |
+| `cover` | 封面图路径，必填 |
+| `description` | 一句话，可省 |
+| `photos[].src` | 图片路径，必填 |
+| `photos[].caption` | 图片说明，可省 |
+| `photos[].watermark` | `true` 加水印，可省 |
+
+### 4.4 翻译
+
+```bash
+npm run translate
+```
+
+### 4.5 本地预览
+
+```bash
+npm run clean                    # 必须
+npm run server
+# 打开 http://localhost:4000/gallery/ 和 /en/gallery/
+```
+
+### 4.6 检查并部署
+
+```bash
+npm run build
+npm run css:check
+npm run translate:status
+
+git add -A
+git commit -m "gallery: Inspiration"
+git push origin master
+```
+
+---
+
+## 其他常用操作
+
+### 草稿
+
+```bash
+npx hexo new draft "标题"        # → source/_drafts/，不参与构建
+npx hexo publish 标题            # 移进 source/_posts/（不带 .md）
+```
+
+本地看草稿：把 `_config.yml` 第 42 行 `render_drafts` 改成 `true`，看完改回 `false`。
+
+### 加友链 / 导航站点
+
+```bash
+$EDITOR _config.kz.yml           # 末尾 friends:
+```
+
+```yaml
+  - title: 菜鸟教程
+    title_en: runoob               # 可省，英文页用
+    intro: 各种语言的基础教程与在线实例
+    intro_en: Beginner tutorials for a lot of languages
+    link: https://www.runoob.com
+    link_en: https://hexo.io/      # 可省，英文页用
+    group: learn
+```
+
+`group` 取值：`blog`（朋友的博客）/ `learn`（学习）/ `tool`（工具）/ `find`（找东西）。
+
+加新分类：在 `_config.kz.yml` 的 `link_groups:` 加 slug，再到
+`themes/kz/languages/zh-CN.yml` 和 `en.yml` 的 `links:` 下加同名标签。
+
+配置里的字符串不走 `npm run translate`，英文要手写。
+
+### 手改机翻译文
+
+```bash
+$EDITOR i18n/en/<文件名>.md
+```
+
+改完在它的 front matter 加一行，之后不会再被覆盖：
 
 ```yaml
 reviewed: true
 ```
 
-**这一篇从此冻结**，以后 `npm run translate` 不会再覆盖它。之后中文原文若有改动，`translate:status` 会把它列为「已冻结但原文已变」提醒你。
-
-### 改了 tags 或 kind 要重翻吗
-
-**不用。** `source_hash` 只哈希标题和正文，front matter 的其他字段不参与。改分类是零成本的。
-
-### 测试翻译管线
+### 改样式
 
 ```bash
-npm run translate:check          # 不需要密钥，测占位符保护逻辑
+$EDITOR themes/kz/source/css/_post.styl
+npm run clean                    # 必须，改 _*.styl 不 clean 不生效
+npm run build
+npm run css:check
 ```
 
-改过 `tools/lib/` 之后跑一下。公式、代码块、Hexo 标签、URL 在送去翻译前会被替换成占位符，回来时逐个校验——少一个就直接报错，不会静默地把公式翻烂。
+### 站内终端
 
----
+`Ctrl+K` 然后 `Z` 打开。
 
-## 图片
-
-三件不同的事，别混：
-
-| | 干什么 | 什么时候 | 提交吗 |
-|---|---|---|---|
-| `npm run thumbs` | 生成相册缩略图 | 每次 `npm run build` 自动跑 | **不提交**（gitignored） |
-| `npm run images` | 压缩已提交的原图 | 加了新照片之后，手动 | 是（改的是原文件） |
-| 手动 | 文章里的插图 | 随时 | 是 |
-
-### 文章插图
-
-丢进 `source/img/`，正文里写 `![说明](/img/xxx.png)`。
-
-**先压再提交。** 图片一旦进了 git，历史里就永远有它——之后再压缩只会让仓库更大（新增一个 blob，旧的不会消失）。截图用 PNG，照片用 JPEG。
-
-### 相册照片
-
-放进 `source/img/gallery/`，然后跑：
-
-```bash
-npm run images                   # 只报告，什么都不写
-npm run images -- --write        # 真的改文件
 ```
-
-把长边压到 2560px、质量 88 重新编码。**这是有损且不可逆的**——写完之后原图只存在于 git 历史里。所以先不带 `--write` 跑一遍读表，确认无误再写。
-
-只在能省下足够多字节时才动一个文件（省不到 10 KB 的跳过）。原因是 git 存重写后的文件是一个全新 blob，二进制没法做增量压缩——拿 1 KB 磁盘换 600 KB 永久历史是纯亏。
-
-格式不会被转换。PNG 壁纸转 JPEG 能省更多，但文件名是引用（`gallery.yml` 和文章里都写着 `/img/wallpaper05.png`），改名是内容变更不是图片优化，不该由脚本代劳。
-
-### 缩略图
-
-`npm run build` 会自动跑，产物在 `source/img/thumb/`，**gitignored，永远不要提交**——把图片字节挡在 git 之外正是它存在的意义。
-
-```bash
-npm run thumbs:check             # 只检查是否过期，不写
-npm run thumbs -- --force        # 忽略缓存重新生成
-```
-
-没装 `sharp` 或者清单缺失时会自动降级成加载原图。慢，但不会坏。
-
----
-
-## 导航与友链
-
-`/links/` 页，两栏。全部数据在 `_config.kz.yml` 末尾的 `friends:` 里。
-
-```yaml
-friends:
-  - title: LoveApple14434
-    intro: 一条爱苹果的水煮鱼
-    intro_en: A poached fish that loves Apple
-    link: https://loveapple.space
-    avatar: https://loveapple.space/img/machinist.jpg
-    group: blog
-
-  - title: 菜鸟教程
-    title_en: runoob
-    intro: 各种语言的基础教程与在线实例
-    intro_en: Beginner tutorials for a lot of languages, with runnable examples
-    link: https://www.runoob.com
-    group: site
-```
-
-| 字段 | 说明 |
-|---|---|
-| `title` | 名字，必填 |
-| `link` | 地址，必填 |
-| `intro` | 一句话，可省 |
-| `avatar` | 头像图片地址，可省。会直连对方站点；挂了就自动隐藏，不会留碎图标 |
-| `group` | `blog` = 朋友的博客 / `site` = 推荐的站点。缺省 `blog` |
-
-### 英文版
-
-`title` `intro` `link` 三个字段都可以加 `_en` 后缀，英文页会用那一份：
-
-```yaml
-link: https://hexo.io/zh-cn/
-link_en: https://hexo.io/
-```
-
-**不写就回落到中文那份**，所以只翻一半也不会漏行。配置里的字符串不走 `npm run translate`（那个只读 markdown 和 gallery 的 YAML），所以要英文就得手写。
-
-### 空栏不会画空框
-
-某一组一条都没有时不渲染那一栏，页面是一列铺满，不会留一个洞。
-
----
-
-## 相册
-
-内容在 `source/_data/gallery.yml`：
-
-```yaml
-albums:
-  - name: Reflections in NJU
-    cover: /img/gallery/wallpaper001.jpg
-    description: 关于我在NJU的四年
-    photos:
-      - src: /img/gallery/ds1.jpg
-        caption: 电子设计竞赛护身符
-        watermark: true
-```
-
-这是**内容**不是配置，所以走翻译管线——`npm run translate` 会生成 `i18n/en/data/gallery.yml`。
-
-加照片的完整流程：
-
-```bash
-cp ~/新照片.jpg source/img/gallery/
-npm run images -- --write        # 压到 2560px
-$EDITOR source/_data/gallery.yml # 写 caption
-npm run translate                # 翻译 caption
-npm run server                   # 看一眼
+ls /notes/paper
+ls /thoughts
+grep 关键词 /notes
+mine              # 扫雷，-h 看用法
+help
 ```
 
 ---
 
-## 发布
-
-```bash
-git add -A
-git commit -m "..."
-git push origin master
-```
-
-推上去就触发 `.github/workflows/pages.yml`：`npm ci` + `npm run build`，产物部署到 GitHub Pages。通常一两分钟。**不要手动跑 `hexo deploy`。**
-
-### 推之前
-
-```bash
-npm run build                    # 构建有没有报错
-npm run css:check                # 样式两条不变量
-npm run translate:status         # 有没有漏翻的
-```
-
-`translate:status` 报「need work」就跑一次 `npm run translate`。漏翻不会让构建失败——那一页会用中文原文镜像到 `/en/`，链接不断，只是没翻。
-
-`public/` 是 gitignored 的，本地构建产物不进仓库。
-
----
-
-## 速查
+## 命令速查
 
 ```bash
 # 写
 npx hexo new post "标题"          # 笔记
 npx hexo new thought "标题"       # 随想
 npx hexo new draft "标题"         # 草稿
-npm run server                   # 本地预览
+npx hexo publish 标题             # 草稿转正式
 
-# 翻
-npm run translate:status
-npm run translate
-npm run translate:check          # 不用密钥
+# 预览
+npm run server                    # localhost:4000
+npx hexo server -p 4001           # 换端口
+
+# 翻译
+npm run translate:status          # 谁需要翻
+npm run translate                 # 翻有变动的
+npm run translate:dry             # 出计划和费用，不调 API
+npm run translate -- --only rl    # 只翻文件名含 rl 的
+npm run translate -- --force      # 全部重翻
+npm run translate:check           # 测管线，不需要密钥
 
 # 图
-npm run images                   # 看看要压哪些
-npm run images -- --write        # 真压（不可逆）
-npm run thumbs:check
+npm run images                    # 看要压哪些，不写
+npm run images -- --write         # 真压，不可逆
+npm run thumbs:check              # 缩略图是否过期
 
-# 查
+# 检查
 npm run build
 npm run css:check
-npm run clean                    # 缓存乱了的时候
+npm run clean                     # 改完 _data/*.yml 或 _*.styl 必须跑
+
+# 部署
+git add -A
+git commit -m "..."
+git push origin master
 ```
+
+### 不要做的事
+
+- 不要把密钥写进被 git 跟踪的文件，`.env.example` 里必须留空
+- 不要提交 `source/img/thumb/` 和 `public/`
+- 不要直接改 `themes/kz/_config.yml`，配置都写在 `_config.kz.yml`
+- 不要给已发布的文章改文件名（URL 会变）
+- 不要在 `tags` 里写体裁词
+- 不要不带 `--write` 就跳过那次 `npm run images` 预览
+- 不要手动跑 `hexo deploy`
 
 ### 目录
 
@@ -338,27 +457,6 @@ source/about/      关于页
 i18n/en/           英文译文，提交进仓库
 _config.yml        Hexo 本体
 _config.kz.yml     主题配置（导航、友链、i18n、终端…）
-themes/kz/         主题本体，改这里之前先看 CLAUDE.md
-tools/             翻译、缩略图、压图、自检
-.env               密钥，gitignored
-```
-
-### 几条不要做的事
-
-- 不要把密钥写进被跟踪的文件，`.env.example` 里必须是空值
-- 不要提交 `source/img/thumb/` 和 `public/`
-- 不要直接改 `themes/kz/_config.yml`，配置都在 `_config.kz.yml`
-- 不要给已发布的文章改文件名（会换 URL）
-- 不要在 `tags` 里写体裁词（`Note` `Tool` `Summary` 之类）
-- 不带 `--write` 先跑一次 `npm run images`，那个操作不可逆
-
-### 站内终端
-
-`Ctrl+K` 然后 `Z` 打开一个模拟 shell，文件树跟着站点的分类走：
-
-```
-ls /notes/paper          # 和 /notes/ 左栏「论文」是同一批
-ls /thoughts
-grep 关键词 /notes
-help
+themes/kz/         主题
+tools/             构建与翻译脚本
 ```
