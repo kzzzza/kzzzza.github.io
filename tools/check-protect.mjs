@@ -97,6 +97,51 @@ for (const name of names) {
   console.log(`  ✓ ${name.padEnd(32)} ${flags.join(', ')}`);
 }
 
+/*
+ * 5. Fixtures for spans the corpus does not exercise yet.
+ *
+ * The checks above are corpus-driven, which is the right default — but a
+ * pattern no post uses yet is a pattern nothing tests. {% verse %} is the
+ * case that matters most: it protects prose rather than code, so getting it
+ * wrong does not throw, it just quietly machine-translates a poem.
+ */
+const NOTE_BLOCK = '{% note info %}\n这段说明是要翻译的。\n{% endnote %}';
+const VERSE_A = '{% verse %}\n白髮三千丈\n緣愁似個長\n{% endverse %}';
+const VERSE_B = '{% verse @蘇軾《水調歌頭》 %}\n明月幾時有\n{% endverse %}';
+// The mode argument must not stop the block being protected — it is the
+// form a quoted 詞話 paragraph takes, which is the longest thing here and
+// the worst one to leak.
+const VERSE_PROSE = '{% verse prose @王國維《人間詞話》 %}\n古今之成大事業、大學問者，必經過三種之境界。\n{% endverse %}';
+
+const fixtures = [
+  ['a verse block', `前面一段。\n\n${VERSE_A}\n\n後面一段。`, ['白髮三千丈', '緣愁似個長']],
+  ['a verse block with attribution', VERSE_B, ['明月幾時有', '蘇軾']],
+  ['two verse blocks keep the prose between them', `${VERSE_A}\n\n中間这段要翻译。\n\n${VERSE_B}`, ['白髮三千丈', '明月幾時有']],
+  ['a note block beside a verse block', `${NOTE_BLOCK}\n\n${VERSE_A}`, ['白髮三千丈']],
+  ['a verse block in prose mode', VERSE_PROSE, ['古今之成大事業', '王國維']],
+  ['prose and verse modes together', `${VERSE_PROSE}\n\n中間这段要翻译。\n\n${VERSE_A}`, ['古今之成大事業', '白髮三千丈']]
+];
+
+for (const [what, source, hidden] of fixtures) {
+  const { text, slots } = protect(source);
+
+  if (restore(text, slots) !== source) fail(what, 'round trip differs');
+  for (const line of hidden) {
+    if (text.includes(line)) fail(what, `"${line}" would have been sent to the translator`);
+  }
+  console.log(`  ✓ ${what.padEnd(46)} ${slots.length} spans`);
+}
+
+// The prose *outside* a verse block must survive as translatable text —
+// a greedy match would swallow it along with the poems on either side.
+{
+  const middle = '中間这段要翻译。';
+  const { text } = protect(`${VERSE_A}\n\n${middle}\n\n${VERSE_B}`);
+  if (!text.includes(middle)) fail('two verse blocks', 'the prose between them was swallowed too');
+  const { text: noteText } = protect(NOTE_BLOCK);
+  if (!noteText.includes('这段说明是要翻译的。')) fail('a note block', 'its body stopped being translatable');
+}
+
 console.log(`\n${totalSpans} protected spans, ${totalChunks} chunks total`);
 if (failures) {
   console.error(`\n${failures} check(s) FAILED`);

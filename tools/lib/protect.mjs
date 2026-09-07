@@ -20,6 +20,12 @@ const CLOSE = '⟧';
 const PATTERNS = [
   // Fenced code blocks (``` or ~~~), including the info string.
   { name: 'fence', re: /(^|\n)([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?\n[ \t]*\3[ \t]*(?=\n|$)/g },
+  // A whole {% verse %} block, delimiters and all. This has to come before
+  // the generic tag rule below, which would otherwise take the two
+  // delimiters and leave the poem between them to be translated — the one
+  // thing a quotation of a classical text must not be. It is already in the
+  // language and the script it belongs in.
+  { name: 'verse', re: /\{%\s*verse\b[\s\S]*?\{%\s*endverse\s*%\}/g },
   // Hexo/Nunjucks tag delimiters only — `{% note %}` and `{% endnote %}`
   // become tokens while the prose between them stays translatable.
   { name: 'tag', re: /\{%[\s\S]*?%\}/g },

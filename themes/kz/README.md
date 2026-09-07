@@ -248,6 +248,45 @@ posts keep their meaning:
 `{% fold info @summary %}…{% endfold %}` are implemented in
 `scripts/tags.js` with this theme's markup.
 
+`{% verse %}…{% endverse %}` sets a quotation of a classical Chinese text
+vertically, right to left. It takes an optional mode and an optional source:
+
+```
+{% verse %}                             韻文，一列一句
+{% verse prose %}                       散文，自動折列
+{% verse prose @王國維《人間詞話》 %}       兩者都給
+```
+
+It differs from the tags above in two ways, both deliberate:
+
+- **The content is not rendered as Markdown.** A poem is verbatim text: `*`
+  is a character, not emphasis. It is escaped and split on newlines, one
+  element per line.
+- **The block is never translated.** `tools/lib/protect.mjs` sends the whole
+  thing to the translator as one opaque token, so it reaches the English
+  pages in the script it was quoted in.
+
+The two modes are not a preference. They set differently:
+
+- **`verse`** (default) — a column *is* a line, so a line must never wrap:
+  「舉頭望明月，低頭思故鄉」 across two columns is two lines that were never
+  two lines. The block is therefore as long as its longest line and carries
+  **no height cap**, because a cap on text that cannot wrap does not shorten
+  the block, it hides the end of the poem. `scripts/tags.js` refuses to build
+  a line over 32 characters and says to break it up or switch to `prose` —
+  the mistake it is there to catch once cost two thirds of a quotation, with
+  nothing on the page to show it and the amount lost depending on the
+  reader's window height.
+- **`prose`** — 詞話, a preface, a gloss: no lines to preserve. A vertical
+  book flows prose into column after column, so wrapping is correct, and
+  that is what makes the 70vh cap safe here — a longer passage becomes more
+  columns rather than fewer characters. Each source line still starts its own
+  column, the way a new paragraph does on a printed page.
+
+Write the traditional original in the block. Nothing converts it: 简→繁 is
+one-to-many, and automatic conversion gets 云/雲 and 卷/捲 wrong in exactly
+the pre-Tang texts worth quoting — silently, since the page still renders.
+
 ## Structure
 
 ```

@@ -426,6 +426,81 @@
     > *:first-child
       margin-top 0.8em
 
+  // ---- {% verse %}: classical verse, set vertically ----------
+  // Two boxes, because they do different jobs: the outer one scrolls, the
+  // inner one is the text. `direction rtl` on the scroller is not
+  // decoration — a vertical-rl block overflows to the *left*, and a
+  // left-to-right scroller starts at scroll origin 0, which is the end of
+  // the poem. Without it a long poem opens on its last line.
+  .verse
+    margin 1.8em 0
+    max-width 100%
+    direction rtl
+    overflow-x auto
+    overflow-y hidden
+    scrollbar-width none
+
+    &::-webkit-scrollbar
+      display none
+
+  .verse-inner
+    direction ltr
+    // `direction rtl` above is for the scroll origin, but it also parks the
+    // box against the right edge, leaving the poem stranded across a void
+    // from the prose. An auto end-margin takes the free space back and hangs
+    // the block on the same left spine as everything else on the page. When
+    // the poem is long enough to overflow there is no free space and this
+    // does nothing, which is the case the rtl origin exists for.
+    margin-right auto
+    writing-mode vertical-rl
+    text-orientation mixed
+    font-family var(--font-serif)
+    // In vertical setting this is the gap *between columns*, so it is the
+    // one number that decides whether the block reads as verse or as a
+    // wall. No height here on purpose: the lines cannot wrap, so the
+    // longest one sizes the block and the author never guesses a number.
+    line-height 2.1
+    letter-spacing 0.08em
+    padding 0.4em 0
+    border-right 1px solid var(--accent)
+    color var(--ink-strong)
+
+  // A column is a line. Wrapping one would not reflow the poem, it would
+  // misread it — 「舉頭望明月，低頭思故鄉」 split across two columns is
+  // two lines that were never two lines. Note there is deliberately no
+  // height cap above: a cap on a line that cannot wrap does not shorten
+  // the block, it hides the end of the poem, and how much it hid depended
+  // on the reader's window height. The block is as long as its longest
+  // line, and scripts/tags.js refuses to build a line long enough for that
+  // to be a problem.
+  .verse-line
+    display block
+    white-space nowrap
+
+  // Prose — 詞話, a preface, a gloss — has no lines to preserve, and a
+  // vertical book sets it by flowing it into column after column. Wrapping
+  // is the correct behaviour here, which is what makes the height cap safe:
+  // a longer passage becomes more columns rather than fewer characters.
+  // Each source line still starts its own column, the way a new paragraph
+  // does on a printed page.
+  .verse.is-prose .verse-inner
+    max-height 70vh
+
+  .verse.is-prose .verse-line
+    white-space normal
+
+  .verse-src
+    display block
+    white-space nowrap
+    font-size 0.8em
+    letter-spacing 0
+    color var(--muted)
+
+  // Latin and digits inside a vertical line lie on their side by default;
+  // a year or a short number reads better stood upright in one square.
+  .verse-num
+    text-combine-upright all
+
 // ---- Machine-translation notice ------------------------------
 .translation-notice
   max-width var(--measure)
