@@ -3,10 +3,10 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: 289489a0fb48add2b7053ac0c65ef35e8058fc44d2f20964c7cbf635a9c14949
+source_hash: 7be62f6d344b7dea931405d19dac266a4f66073d8b9d399d3729f08d71256412
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-09-05'
+translated_at: '2026-09-07'
 reviewed: false
 albums:
   - cover: /img/gallery/wallpaper001.jpg
@@ -14,11 +14,11 @@ albums:
     description: About my four years at NJU
     photos:
       - src: /img/gallery/ds1.jpg
-        caption: Electronic Design Contest lucky charm
+        caption: Electronic Design Contest amulet
       - src: /img/gallery/ds2.jpg
         caption: C4 (forged version)
       - src: /img/gallery/ds3.jpg
-        caption: 2025 Problem F national second prize on-site evaluation photos kept for the record
+        caption: 2025 Problem F national second prize on-site evaluation photos kept for record
       - src: /img/gallery/ds4.jpg
         caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
       - src: /img/gallery/food.jpg
@@ -43,3 +43,9 @@ albums:
         caption: Xuanwu Lake
       - src: /img/gallery/sy_26328_5.jpg
         caption: 2026.3.28, back in Xianlin, snapped outside Fang Zhaozhou Gymnasium
+  - cover: /img/gallery/mine_best.png
+    name: Inspiration
+    description: A private stash of some interesting things
+    photos:
+      - src: /img/gallery/mine_best.png
+        caption: Minesweeper simple best

@@ -57,6 +57,14 @@ albums:
       - src: /img/gallery/sy_26328_5.jpg
         caption: 2026.3.28,回仙林在方肇周体育馆外抓拍
         watermark: true
+  - name: Inspiration
+    cover: /img/gallery/mine_best.png
+    description: 一些有意思事情的自留
+    photos:
+      - src: /img/gallery/mine_best.png
+        caption: 扫雷简单最佳
+        watermark: true
+
 watermark:
   text: Kzzzza
   fontSize: 18px
