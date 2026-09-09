@@ -1,6 +1,8 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
+const yamlFront = require('hexo-front-matter');
 
 /**
  * Theme "kz" — shared i18n configuration and route arithmetic.
@@ -70,7 +72,54 @@ function isEntryPath(p) {
   return key === '' || key === '404.html';
 }
 
+
+/* =============================================================
+ * Reading translation files
+ *
+ * Moved here from `i18n.js` so the feed generator reads the same
+ * definition of "what has been translated" as the mirror generator does,
+ * rather than a second copy that could drift from it.
+ * ========================================================== */
+
+/**
+ * Every `i18n/<lang>/*.md`, parsed. A file without a `source` field cannot
+ * be matched to a post, so it is skipped loudly rather than silently.
+ */
+function listTranslations(hexo, cfg) {
+  const dir = translationsRoot(hexo, cfg);
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch (e) {
+    return []; // no translations yet — the site still builds
+  }
+  return names
+    .filter(n => n.endsWith('.md'))
+    .map(name => {
+      const raw = fs.readFileSync(path.join(dir, name), 'utf8');
+      let parsed;
+      try {
+        parsed = yamlFront.parse(raw);
+      } catch (e) {
+        hexo.log.warn('[kz] cannot parse translation %s: %s', name, e.message);
+        return null;
+      }
+      if (!parsed.source) {
+        hexo.log.warn('[kz] translation %s has no `source` field; skipping', name);
+        return null;
+      }
+      return { file: name, data: parsed };
+    })
+    .filter(Boolean);
+}
+
+/** A translation names its post by filename, so that is the join key. */
+function sourceKey(source) {
+  return String(source || '').split('/').pop();
+}
+
 module.exports = {
   DEFAULTS, normalise, config, baseLanguage, entryLanguage,
-  translationsRoot, routeKey, outPath, isEntryPath
+  translationsRoot, routeKey, outPath, isEntryPath,
+  listTranslations, sourceKey
 };

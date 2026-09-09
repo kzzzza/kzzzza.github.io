@@ -20,6 +20,10 @@
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="<%= kz_abs_url(page.path) %>">
+  <%# The feed for this page's language; the MIME type has to match the
+      format the generator actually writes, which is Atom. %>
+  <link rel="alternate" type="application/atom+xml"
+        title="<%= config.title %>" href="<%- url_for(kz_feed_url()) %>">
 
   <%
     // hreflang pairs the two language versions of the same document so search

@@ -385,6 +385,19 @@ npm run build
 npm run css:check
 ```
 
+### RSS
+
+feed 是构建产物，写文章的流程不用做任何事。地址是：
+
+```
+https://kzzzza.github.io/atom.xml       # 中文
+https://kzzzza.github.io/en/atom.xml    # 英文
+```
+
+主页第三个图标就指向当前语言的那一份，页面 `<head>` 里也有 autodiscovery ——
+读者把主页地址丢进阅读器就能自动找到，不用手输 xml 地址。每份收最新 20 篇，
+条目是摘要不是全文，带 `hide: true` 的文章不进 feed。
+
 ### 站内终端
 
 `Ctrl+K` 然后 `Z` 打开。
@@ -455,6 +468,7 @@ source/img/        图片；gallery/ 是相册，thumb/ 是生成的
 source/_data/      gallery.yml
 source/about/      关于页
 i18n/en/           英文译文，提交进仓库
+public/           构建产物，不提交（含 atom.xml / en/atom.xml）
 _config.yml        Hexo 本体
 _config.kz.yml     主题配置（导航、友链、i18n、终端…）
 themes/kz/         主题

@@ -39,9 +39,11 @@ const yamlFront = require('hexo-front-matter');
 
 const shared = require('./lib/i18n-config');
 const { baseLanguage, entryLanguage, routeKey, outPath, isEntryPath } = shared;
+const sourceKey = shared.sourceKey;
 
 const config = () => shared.config(hexo);
 const translationsRoot = cfg => shared.translationsRoot(hexo, cfg);
+const listTranslations = cfg => shared.listTranslations(hexo, cfg);
 
 /* =============================================================
  * Locale binding
@@ -156,38 +158,6 @@ hexo.extend.helper.register('kz_alternate', function() {
   return routes[key] ? { lang: target, path: routes[key] } : null;
 });
 
-/* =============================================================
- * Reading translation files
- * ========================================================== */
-
-function listTranslations(cfg) {
-  const dir = translationsRoot(cfg);
-  let names;
-  try {
-    names = fs.readdirSync(dir);
-  } catch (e) {
-    return []; // no translations yet — the site still builds
-  }
-  return names
-    .filter(n => n.endsWith('.md'))
-    .map(name => {
-      const raw = fs.readFileSync(path.join(dir, name), 'utf8');
-      let parsed;
-      try {
-        parsed = yamlFront.parse(raw);
-      } catch (e) {
-        hexo.log.warn('[kz] cannot parse translation %s: %s', name, e.message);
-        return null;
-      }
-      if (!parsed.source) {
-        hexo.log.warn('[kz] translation %s has no `source` field; skipping', name);
-        return null;
-      }
-      return { file: name, data: parsed };
-    })
-    .filter(Boolean);
-}
-
 /**
  * Translated standalone pages live one level down, in
  * `i18n/<lang>/pages/<key>.md`, keyed the same way `pageKey` derives from a
@@ -210,10 +180,6 @@ function readPageTranslation(cfg, key) {
 }
 
 /** `source/_posts/Note_learn_rl.md` -> `Note_learn_rl.md` */
-function sourceKey(source) {
-  return String(source || '').split('/').pop();
-}
-
 /** `about/index.md` -> `about`;  `notes/foo.md` -> `notes/foo` */
 function pageKey(source) {
   return String(source || '')

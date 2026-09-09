@@ -7,19 +7,9 @@
  */
 
 const i18nConfig = require('./lib/i18n-config');
+const { toPlain, summary } = require('./lib/text');
 
 const CJK_RE = /[㐀-䶿一-鿿豈-﫿぀-ヿ]/g;
-
-/** Strip HTML tags and collapse whitespace. */
-function toPlain(html) {
-  return String(html || '')
-    .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
-    .replace(/<code[\s\S]*?<\/code>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z#0-9]+;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 /**
  * Word count that treats each CJK character as a word, which is the
@@ -43,10 +33,7 @@ hexo.extend.helper.register('kz_readtime', function(content) {
  * first N plain-text characters.
  */
 hexo.extend.helper.register('kz_excerpt', function(post) {
-  if (post.excerpt) return toPlain(post.excerpt);
-  const len = this.theme.post && this.theme.post.excerpt_length || 200;
-  const text = toPlain(post.content);
-  return text.length > len ? text.slice(0, len) + '…' : text;
+  return summary(post, this.theme.post && this.theme.post.excerpt_length);
 });
 
 /**
