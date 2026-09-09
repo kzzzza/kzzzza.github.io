@@ -89,7 +89,13 @@ meta_generator: true
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
 ## updated_option supports 'mtime', 'date', 'empty'
-updated_option: 'mtime'
+# 'date', not 'mtime': the feed publishes `updated` per entry, and a reader
+# may re-surface a post whose `updated` moved. On CI every file is written
+# fresh by actions/checkout, so mtime is the time of the deploy — every post
+# would look edited on every push. With 'date' a post's `updated` is its own
+# date unless its front matter says otherwise, which is the only version of
+# "this changed" anyone actually wrote down.
+updated_option: 'date'
 
 # Pagination
 ## Set per_page to 0 to disable pagination
