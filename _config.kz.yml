@@ -155,3 +155,22 @@ friends:
     link: https://csdiy.wiki
     link_en: https://csdiy.wiki/en/
     group: learn
+
+  - title: musictheory.net
+    intro: 交互式乐理课，从五线谱一路讲到和声分析
+    intro_en: Interactive music theory lessons, from the staff to harmonic analysis
+    link: https://www.musictheory.net/lessons
+    group: learn
+
+  - title: 乐理自学教程
+    title_en: Piano ABRSM Music Theory
+    intro: 中文乐理教程，从声音的物理和音律讲起
+    intro_en: A Chinese music theory course starting from the physics of sound
+    link: https://tool.pianoabrsm.com/lesson-music-theory/00-guide
+    group: learn
+
+  - title: Hookpad
+    intro: 在浏览器里写和弦与旋律，边写边标级数
+    intro_en: Sketch chord progressions and melodies in the browser, in Roman numerals
+    link: https://hookpad.hooktheory.com
+    group: tool
