@@ -162,9 +162,20 @@ $EDITOR source/_posts/九月的一些零碎.md
 
 规则：
 
-- 一行一句，直接写繁体原文（不会自动转换）
+- 一行一句，照抄原文。繁体简体都行，但**不会自动转换**，写什么就是什么
 - 块内不会被翻译成英文
 - 韵文模式单行超过 32 字会**构建失败**，改用 `prose`
+
+verse 块用行书字体（志莽行书）竖排显示。字体是按**用到的字**裁出来的子集，
+所以**写了新的 verse 块就要重跑一次**，否则新字会悄悄退回站点衬线体：
+
+```bash
+npm run versefont                # 重建 source/fonts/verse.woff2
+npm run versefont:check          # 检查有没有字漏在子集外
+```
+
+`versefont` 需要 `uv`（`brew install uv`），`versefont:check` 不需要。
+改完记得把 `source/fonts/` 一起提交。
 
 ### 2.4 本地预览
 
@@ -183,6 +194,7 @@ npm run translate
 ### 2.6 检查并部署
 
 ```bash
+npm run versefont:check          # 只有写了 verse 块才需要
 npm run build
 npm run css:check
 npm run translate:status
@@ -385,6 +397,36 @@ npm run build
 npm run css:check
 ```
 
+### verse 字体
+
+写了新的 `{% verse %}` 块之后，**必须重跑一次子集**，否则新出现的字会悄悄退回
+站点衬线体（页面不报错，一首词里混几个别的字体）：
+
+```bash
+npm run versefont                # 重扫所有 verse 块，重建子集字体
+npm run versefont:check          # 有字漏在外面就失败，退出码 1
+git add source/fonts && git commit -m "verse: 字体子集" && git push origin master
+```
+
+`versefont` 需要 `uv`（`brew install uv`），`versefont:check` 什么都不需要，
+所以推送前跑 check 就够了。
+
+**换一款字体**，改 `tools/versefont.mjs` 顶部的 `FONT` 块，这是全仓库唯一写死
+字体的地方（CSS 里的 family 名 `Kz Verse` 固定不变，样式不用动）：
+
+```bash
+$EDITOR tools/versefont.mjs      # 换 FONT = { ... }
+npm run versefont                # 重新下载、裁子集、换 OFL.txt 和清单
+npm run server                   # 看一眼
+```
+
+现用：志莽行书（268 KB / 899 字）。备选 `mashanzheng` 马善政楷书（370 KB，最易读）、
+`longcang` 龙藏（332 KB）。用别的字体就把 `url` 换成任何 curl 得到的 ttf 直链，
+但**必须确认许可证允许网络嵌入** —— 方正行楷这类商用字体不行。
+
+完整字体不进仓库（按需下到 gitignore 的 `.cache/`），只有子集 woff2、`OFL.txt`
+和清单进 git。
+
 ### RSS
 
 feed 是构建产物，写文章的流程不用做任何事。地址是：
@@ -433,6 +475,10 @@ npm run translate -- --only rl    # 只翻文件名含 rl 的
 npm run translate -- --force      # 全部重翻
 npm run translate:check           # 测管线，不需要密钥
 
+# verse 字体（写了 {% verse %} 才用得上）
+npm run versefont                 # 重建子集字体，需要 uv
+npm run versefont:check           # 有没有字漏在子集外
+
 # 图
 npm run images                    # 看要压哪些，不写
 npm run images -- --write         # 真压，不可逆
@@ -466,6 +512,7 @@ source/_posts/     文章（笔记和随想都在这，靠 section 区分）
 source/_drafts/    草稿
 source/img/        图片；gallery/ 是相册，thumb/ 是生成的
 source/_data/      gallery.yml
+source/fonts/      verse 用的子集字体，提交进仓库
 source/about/      关于页
 i18n/en/           英文译文，提交进仓库
 public/           构建产物，不提交（含 atom.xml / en/atom.xml）

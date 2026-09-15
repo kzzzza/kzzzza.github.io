@@ -62,6 +62,12 @@ font:
   serif: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif'
   # Monospace stack for UI, ASCII art, code and the terminal.
   mono: '"JetBrains Mono", "SF Mono", "Menlo", "DejaVu Sans Mono", monospace'
+  # {% verse %} blocks only. 'Kz Verse' is the subset webfont built by
+  # `npm run versefont`; the names after it are locally-installed 行楷/楷书
+  # faces, which only ever get used for a character the subset does not
+  # carry. Last comes the body serif, so a visitor with none of them still
+  # reads the poem.
+  verse: '"Kz Verse", "STXingkai", "华文行楷", "KaiTi", "楷体", var(--font-serif)'
   # Content column width. `em` so it scales with font-size.
   measure: '43.2em'
 

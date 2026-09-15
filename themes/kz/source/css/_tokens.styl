@@ -6,6 +6,7 @@
 
 $font-serif = unquote(hexo-config('font.serif') || '"Noto Serif SC", Georgia, serif')
 $font-mono  = unquote(hexo-config('font.mono')  || '"JetBrains Mono", Menlo, monospace')
+$font-verse = unquote(hexo-config('font.verse') || '"Kz Verse", var(--font-serif)')
 $measure    = unquote(hexo-config('font.measure') || '36em')
 // unquote() is not optional. hexo-config() hands back the YAML value as a
 // Stylus *string*, so without it this emits `--accent: '#ffb000'` — a
@@ -27,9 +28,29 @@ $scope-ch3 = unquote(hexo-config('scope.channel_3') || '#7ee787')
 $header-h = 3.5rem
 $ease = cubic-bezier(0.22, 0.61, 0.36, 1)
 
+// The one webfont on the site, and it is deliberately not the body face:
+// {% verse %} sets classical Chinese, and a running-script face is the
+// difference between a quotation and a page of prose that happens to be
+// sideways. It is subset to exactly the characters the verse blocks use
+// (tools/versefont.mjs), which is what keeps a 4 MB CJK font under 270 KB.
+//
+// `swap` because the alternative is worse: the poem is the content, and
+// `block` would leave it invisible while the font loads. The trade is one
+// reflow inside the block when the face arrives.
+//
+// A browser fetches this only when it has to draw text in it, so every page
+// without a poem on it pays nothing.
+@font-face
+  font-family 'Kz Verse'
+  src url('/fonts/verse.woff2') format('woff2')
+  font-weight 400
+  font-style normal
+  font-display swap
+
 :root
   --font-serif $font-serif
   --font-mono $font-mono
+  --font-verse $font-verse
   --measure $measure
   --accent $accent-hex
   --scope-ch1-raw $scope-ch1

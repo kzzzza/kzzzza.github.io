@@ -283,9 +283,12 @@ The two modes are not a preference. They set differently:
   columns rather than fewer characters. Each source line still starts its own
   column, the way a new paragraph does on a printed page.
 
-Write the traditional original in the block. Nothing converts it: 简→繁 is
-one-to-many, and automatic conversion gets 云/雲 and 卷/捲 wrong in exactly
-the pre-Tang texts worth quoting — silently, since the page still renders.
+Write the quotation in whichever script your source uses — traditional or
+simplified, both are fine. What matters is that **nothing converts it**:
+简→繁 is one-to-many, and automatic conversion gets 云/雲 and 卷/捲 wrong in
+exactly the pre-Tang texts worth quoting, silently, since the page still
+renders. So the characters you type are the characters that ship. Pick the
+form deliberately and stay consistent inside one block.
 
 ## Structure
 
