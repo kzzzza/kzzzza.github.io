@@ -39,7 +39,7 @@ i18n:
   target_language: en
   # The site opens in English; the switcher takes you to the Chinese
   # original. Chinese keeps the canonical root URLs either way.
-  entry_language: en
+  entry_language: zh-CN
   translations_dir: i18n
   show_translation_notice: true
 
