@@ -6,7 +6,7 @@
 
 profile:
   name: 'Kzzzza'
-  intro: 'EE undergrad @ NJU · CITE LAB · Robotics'
+  intro: 'A Ph.D. candidate @ NJU CITE LAB Robotics'
   avatar: /img/tx.jpg
   social:
     - { label: 'GitHub', url: 'https://github.com/kzzzza', icon: github, text: 'github' }
