@@ -21,6 +21,8 @@
  *   - Work is cached per chunk, keyed by the chunk's own content, so editing
  *     one paragraph re-translates one chunk.
  *   - `reviewed: true` in an output file freezes it. Human edits always win.
+ *   - `translate: false` in a source document's front matter skips it, and
+ *     with no output file the theme emits no /en/ copy of it either.
  *
  * Usage:
  *   cp .env.example .env && $EDITOR .env   # set DEEPSEEK_API_KEY
@@ -505,6 +507,19 @@ async function main() {
 
     if (parsed.hide === true) {
       console.log(`— ${unit.label}  (hidden)`);
+      skipped++;
+      continue;
+    }
+
+    // `translate: false` opts one document out and leaves everything else
+    // about it alone. `hide` was the only existing way to keep a post out
+    // of here, and it also takes the post off every listing on the site —
+    // the wrong price for "this one stays in Chinese". With no
+    // i18n/en/<name>.md the mirror emits no /en/ copy and kz_alternate()
+    // returns null, so the language switcher drops off that page by
+    // itself; nothing in the theme has to know.
+    if (parsed.translate === false) {
+      console.log(`— ${unit.label}  (translate: false)`);
       skipped++;
       continue;
     }

@@ -241,6 +241,10 @@ posts keep their meaning:
 - `hide: true` — hidden from every listing; its permalink still works
 - `archive: true` — hidden from `/posts/` only
 - `sticky: N` — higher floats to the top of `/posts/`
+- `translate: false` — `tools/translate.mjs` skips it, so no `/en/` copy is
+  ever generated and the language switcher drops off that page by itself.
+  `hide` was the only way to do this before, and it also takes the post off
+  every listing on the site — the wrong price for "this one stays in Chinese".
 
 ## Content tags
 
@@ -290,6 +294,63 @@ exactly the pre-Tang texts worth quoting, silently, since the page still
 renders. So the characters you type are the characters that ship. Pick the
 form deliberately and stay consistent inside one block.
 
+### `{% widget %}` — interactive HTML
+
+```
+{% widget guitar/01_plucked_string 620 @ 弦振动与谐波频谱 %}
+拖动拨弦位置，看前 16 次谐波的频谱怎么变。   （说明文字可省略，走 Markdown）
+{% endwidget %}
+```
+
+Drop a piece of self-contained interactive HTML into
+`source/_widgets/<group>/<name>.html` and embed it with its id. The file is
+served as a page of its own at `/widget/<group>/<name>/`, and the tag puts an
+iframe around that page.
+
+**One frame per widget, always.** These files come out of a chat that renders
+each one alone in a document, so they write as if they owned it: nine of the
+first thirteen declare `id="out"`, and every one of them opens with
+`const $ = id => document.getElementById(id)` at top level. Two in one
+document is two broken widgets. The frame is the isolation, not decoration.
+
+Two kinds of file live in `_widgets/`, told apart by looking at them:
+
+- **a fragment** — a bare `<style>/<div>/<script>` run, the way the chat
+  rendered it. `scripts/widget.js` wraps it in a document that supplies the
+  CSS custom properties and control styling the chat used to inject
+  (`--text-primary`, `--surface-1`, `--radius`, styled `button`/`select`/
+  `input[type=range]`, `.sr-only`, and the three Tabler icons the fragments
+  ask for, drawn as masked SVG rather than fetched from a CDN). **The
+  fragment itself is not edited**, which is what makes the next export a
+  copy rather than a port. The frame grows to fit its content.
+- **a complete page** — `<!DOCTYPE html>`, its own styling, served as it is
+  apart from having its webfont links stripped. Its frame keeps the height
+  you wrote and scrolls inside, because a page that brought a sticky
+  control bar has nothing to stick to in a frame with no scroll of its own.
+
+Both get a small script appended that reports the frame's height to the post
+and follows the site's colour scheme: the post posts `data-scheme` in, the
+frame sets `data-mode`/`data-theme` on its own `<html>` and fires a `resize`,
+which is what repaints the canvases — every fragment already redraws on
+resize and none of them listens for a theme change.
+
+Arguments are the id, an optional height in pixels, then `@` and the title.
+The height is only a hint against layout shift for a fragment (its script
+reports the real one) and the actual height for a complete page. **The title
+is required**, and a missing one — or an id with no file behind it — fails
+the build naming the post, rather than shipping a page with an unnamed or
+empty frame on it. The title is the frame's accessible name: without it a
+screen reader announces thirteen frames called "iframe".
+
+Hexo never watches a `_` directory, so `source/_widgets/` does not reach the
+file watcher and the generator's route set goes stale as soon as a file is
+added, edited or briefly missing — which is how a widget ends up answering
+`Cannot GET /widget/...` with the file sitting right there on disk. So
+`scripts/widget.js` also registers a `server_middleware` that serves the whole
+of `/widget/` straight off disk while `hexo server` is running: edit a widget
+and reload, and it is there. `hexo generate` is untouched and builds from the
+generator; both go through the same `render()`.
+
 ## Structure
 
 ```
@@ -298,7 +359,8 @@ scripts/
   helpers.js       word count, read time, excerpt, section
   post-filter.js   hide/archive/sticky + the index generator
   pages.js         /tags/, /categories/, /404.html when no source exists
-  tags.js          {% note %} {% label %} {% fold %}
+  tags.js          {% note %} {% label %} {% fold %} {% verse %} {% widget %}
+  widget.js        wraps source/_widgets/*.html into /widget/<id>/ pages
   icons.js         kz_icon() — inline SVG for profile.social
   terminal-fs.js   emits /terminal-fs.json
 source/css/        Stylus; _tokens.styl holds every colour and font

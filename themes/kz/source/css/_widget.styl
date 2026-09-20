@@ -1,0 +1,61 @@
+// =============================================================
+// Interactive widgets — {% widget %}. A framed device in the
+// middle of the prose, not an illustration of one.
+// =============================================================
+
+.widget
+  margin 2.2rem 0
+  // Canvas widgets are drawn for about 720px and the reading measure is
+  // 36em, so they take the gutter the text does not need. 2rem a side and
+  // no more: from 1300px up the TOC sits in the right gutter behind
+  // 2.5rem of padding (_post.styl), and anything wider than that padding
+  // would be drawn over the contents list. The obvious fix — a wider
+  // break-out narrowed again under `.post.has-toc` — would make
+  // _widget.styl a second owner of `.post` and `.has-toc` and fail
+  // tools/check-css.mjs, which is the check doing its job: one class,
+  // one stylesheet.
+  @media (min-width 900px)
+    width calc(var(--measure) + 4rem)
+    margin-left -2rem
+    margin-right -2rem
+
+.widget-frame
+  display block
+  width 100%
+  border 1px solid var(--line)
+  border-radius 3px
+  background var(--paper-raised)
+  // The frame reports its real height once its script runs. Until then
+  // the `height` attribute from the tag holds the space, so the page
+  // does not jump when the widget arrives.
+  transition height 0.15s var(--ease)
+
+.widget-cap
+  display flex
+  flex-wrap wrap
+  align-items baseline
+  gap 0.15em 0.6em
+  margin 0.6em 0 0
+  font-family var(--font-mono)
+  font-size 0.78rem
+  line-height 1.6
+  color var(--muted)
+
+.widget-open
+  color var(--muted)
+  border-bottom 1px solid var(--line)
+
+  &:hover
+    color var(--ink)
+    border-bottom-color var(--accent)
+
+  &::after
+    content ' ↗'
+    color var(--faint)
+
+.widget-note
+  flex 1 1 14rem
+  min-width 0
+
+  > p
+    margin 0

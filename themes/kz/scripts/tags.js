@@ -9,6 +9,8 @@
  * tags actually used in source/ are implemented; add more as needed.
  */
 
+const widgets = require('./lib/widgets');
+
 const VALID_NOTE = ['info', 'success', 'warning', 'danger', 'primary', 'default'];
 
 function renderInner(content) {
@@ -143,4 +145,79 @@ hexo.extend.tag.register('verse', function (args, content) {
 
   const cls = mode === 'prose' ? 'verse is-prose' : 'verse';
   return '<div class="' + cls + '"><div class="verse-inner">' + lines.join('') + '</div></div>';
+}, { ends: true });
+
+/*
+ * {% widget guitar/01_plucked_string 420 @ 弦振动与谐波频谱 %}
+ * 说明文字，走 markdown，可以省略。
+ * {% endwidget %}
+ *
+ * Embeds a piece of interactive HTML from `source/_widgets/<id>.html`.
+ * The file is served as its own document at /widget/<id>/ (see
+ * scripts/widget.js) and shown here in an iframe — one frame per widget,
+ * because the fragments a chat exports each assume they own the document
+ * and collide on ids and top-level names the moment two share one.
+ *
+ * Arguments: the id, an optional initial height in pixels, then `@` and
+ * the title. The height only decides how much room the frame takes
+ * before its script reports the real one, so it is a hint against layout
+ * shift, not a constraint — getting it wrong costs a small jump, and the
+ * default suits most of them.
+ *
+ * Both the title and the file are required, and a missing one throws
+ * rather than degrades: a widget is the point of the paragraph around
+ * it, so a silently dead iframe is worse than a failed build. The title
+ * is the frame's accessible name — without it a screen reader announces
+ * thirteen frames called "iframe".
+ */
+const DEFAULT_HEIGHT = 460;
+
+hexo.extend.tag.register('widget', function (args, content) {
+  const head = args.join(' ').split('@');
+  const spec = (head[0] || '').trim().split(/\s+/).filter(Boolean);
+  const title = (head[1] || '').trim();
+  const where = (this && (this.source || this.title)) ? ` (${this.source || this.title})` : '';
+
+  const id = spec[0];
+  if (!id) throw new Error(`widget: no widget named${where} — {% widget <group>/<name> @ <title> %}`);
+  if (!title) {
+    throw new Error(
+      `widget: ${id} has no title${where} — write {% widget ${id} @ <title> %}.\n` +
+      `  It is the frame's accessible name; without it the page has an unnamed iframe in it.`
+    );
+  }
+
+  let height = DEFAULT_HEIGHT;
+  if (spec.length > 1) {
+    if (!/^\d{2,4}$/.test(spec[1])) {
+      throw new Error(`widget: ${id} — "${spec[1]}" is not a height in pixels${where}`);
+    }
+    height = Number(spec[1]);
+  }
+
+  const found = widgets.resolve(hexo, id);
+  if (!found) {
+    throw new Error(
+      `widget: no such widget: ${id}${where}\n` +
+      `  Expected source/_widgets/${id}.html.\n` +
+      `  Known: ${widgets.list(hexo).map(w => w.id).join(', ') || '(none)'}`
+    );
+  }
+
+  const href = widgets.url(hexo, found.id);
+  const note = String(content || '').trim();
+
+  // A fragment's frame grows to its content; a complete page keeps the
+  // height written here and scrolls inside it.
+  const fixed = widgets.isPage(found.file) ? ' data-fixed' : '';
+
+  return '<figure class="widget">' +
+    '<iframe class="widget-frame" src="' + href + '" title="' + escapeHtml(title) + '"' +
+    ' height="' + height + '" loading="lazy"' + fixed + '></iframe>' +
+    '<figcaption class="widget-cap">' +
+    '<a class="widget-open" href="' + href + '" target="_blank" rel="noopener">' +
+    escapeHtml(title) + '</a>' +
+    (note ? '<span class="widget-note">' + renderInner(note) + '</span>' : '') +
+    '</figcaption>' +
+    '</figure>';
 }, { ends: true });

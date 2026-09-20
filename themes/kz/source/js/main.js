@@ -118,6 +118,16 @@ function initFeed() {
 }
 
 /* ---------------------------------------------------------------
+ * Interactive widgets — the iframe bridge
+ * ------------------------------------------------------------- */
+function initWidgets() {
+  // Only a post that embeds one has them, and the module is pure
+  // enhancement: without it the frames keep the height the tag wrote.
+  if (!document.querySelector('.widget-frame')) return;
+  import('./widget.js').then(m => m.mountWidgets());
+}
+
+/* ---------------------------------------------------------------
  * Terminal — lazy loaded on first summon
  * ------------------------------------------------------------- */
 function initTerminal() {
@@ -201,6 +211,7 @@ function boot() {
   initHome();
   initToc();
   initFeed();
+  initWidgets();
   initScrollbar();
   initTerminal();
 }
