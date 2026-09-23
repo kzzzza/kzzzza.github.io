@@ -1,6 +1,6 @@
 <%
   var showToc = theme.post && theme.post.toc && !page.no_toc;
-  var tocHtml = showToc ? toc(page.content, { list_number: false, max_depth: 3 }) : '';
+  var tocHtml = showToc ? kz_toc(page.content, { list_number: false, max_depth: 3 }) : '';
   var hasToc = showToc && tocHtml && tocHtml.replace(/<[^>]+>/g, '').trim().length > 0;
 %>
 <article class="post<%= hasToc ? ' has-toc' : '' %>">

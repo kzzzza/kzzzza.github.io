@@ -69,7 +69,29 @@ hexo.extend.helper.register('kz_kinds', function() {
   return KINDS;
 });
 
-/** Serialise theme values that the client-side modules need. */
+/**
+ * TOC whose headings with inline math do not swallow the MJX CSS.
+ *
+ * `markdown-it-mathjax3` renders `$...$` server-side and drops a
+ * `<style>` block with the SVG scaling rules (`#mjx-... { ... }`)
+ * right into the element the math appeared in. Hexo's `toc()` reads
+ * heading text with htmlparser2's textContent, which includes the text
+ * of a `<style>` — so every heading with math became a TOC entry
+ * followed by three kilobytes of CSS. Strip those blocks from a copy
+ * used only for the TOC; the page keeps them, because the SVG math
+ * does not scale without them.
+ */
+hexo.extend.helper.register('kz_toc', function(content, options) {
+  const clean = String(content || '').replace(
+    /(<h([1-6])(?: [^>]*)?>)([\s\S]*?)(<\/h\2>)/gi,
+    (m, open, depth, inner, close) =>
+      open + inner.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '') + close
+  );
+  return this.toc(clean, options);
+});
+
+/**
+ * Serialise theme values that the client-side modules need. */
 hexo.extend.helper.register('kz_client_config', function() {
   const t = this.theme;
   return JSON.stringify({

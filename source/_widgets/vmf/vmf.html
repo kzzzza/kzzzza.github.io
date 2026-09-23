@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vMF 分布 · S² 上的球面采样</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1100px 700px at 72% -12%,var(--w-bg0) 0%,var(--w-bg1) 58%);
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:24px;color:var(--w-ink);
+  }
+  .card{
+    width:min(720px,100%);
+    background:linear-gradient(165deg,var(--w-card0),var(--w-card1));
+    border:1px solid var(--w-card-line);border-radius:18px;
+    padding:20px;
+    box-shadow:0 20px 54px var(--w-card-shadow);
+  }
+  .head{
+    display:flex;align-items:center;gap:9px;
+    font-size:.78rem;letter-spacing:.1em;color:var(--w-ink2);
+    margin-bottom:14px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--w-accent);box-shadow:0 0 10px var(--w-accent);
+    animation:pulse 2.2s ease-in-out infinite;flex:none;
+  }
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+  canvas{
+    display:block;width:100%;height:400px;
+    border-radius:12px;background:var(--w-canvas);
+    touch-action:none;cursor:grab;
+  }
+  canvas:active{cursor:grabbing}
+  .controls{
+    display:grid;grid-template-columns:62px 1fr 82px;
+    gap:13px 14px;align-items:center;margin-top:18px;
+  }
+  .lbl{
+    font-family:"Cambria Math",Cambria,Georgia,serif;
+    font-size:1rem;color:var(--w-ink3);text-align:right;
+  }
+  .val{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.8rem;color:var(--w-accent);text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:3px;border-radius:3px;
+    background:var(--w-track);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:15px;height:15px;border-radius:50%;
+    background:linear-gradient(160deg,var(--w-thumb0),var(--w-thumb1));
+    border:2px solid var(--w-thumb-line);
+    box-shadow:0 0 10px var(--w-thumb-glow);
+    transition:transform .14s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+  input[type=range]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;
+    background:linear-gradient(160deg,var(--w-thumb0),var(--w-thumb1));
+    border:2px solid var(--w-thumb-line);
+    box-shadow:0 0 10px var(--w-thumb-glow);
+    cursor:pointer;
+  }
+  .readout{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--w-card-line);
+  }
+  .readout div{
+    background:var(--w-box);border:1px solid var(--w-box-line);
+    border-radius:10px;padding:10px 13px;
+  }
+  .readout span{
+    display:block;font-size:.62rem;letter-spacing:.08em;
+    color:var(--w-muted);font-family:ui-monospace,monospace;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .readout b{
+    display:block;font-size:.86rem;color:var(--w-amber);font-weight:600;
+    font-variant-numeric:tabular-nums;
+    font-family:ui-monospace,monospace;margin-top:3px;
+  }
+  .hint{
+    margin-top:14px;text-align:center;font-size:.7rem;
+    color:var(--w-hint);letter-spacing:.06em;
+  }
+  /* ---- blog theme palette ---- */
+  /* The bridge (themes/kz/scripts/widget.js) writes the site's scheme to
+     data-mode on <html> and fires resize. Dark keeps the page's original
+     look; light follows the site's tokens (_tokens.styl): paper #fafaf8,
+     ink #1a1a1a, accent #ffb000. */
+  :root{
+    --w-bg0:#101a30; --w-bg1:#070a11;
+    --w-card0:#0a0f1b; --w-card1:#070a12;
+    --w-card-line:#1b2439; --w-card-shadow:rgba(0,0,0,.55);
+    --w-canvas:#060910;
+    --w-ink:#b9c6dd; --w-ink2:#93a7c8; --w-ink3:#8fa3c4;
+    --w-muted:#5f7396; --w-hint:#4c5d7a;
+    --w-track:#1c2942;
+    --w-box:#080c17; --w-box-line:#141d31;
+    --w-accent:#5fd3f3;
+    --w-thumb0:#8ce8ff; --w-thumb1:#3aa6d8; --w-thumb-line:#0a1220; --w-thumb-glow:rgba(95,211,243,.65);
+    --w-amber:#ffc964;
+    --w-toggle-on:rgba(95,211,243,.35); --w-toggle-knob:#6b83a8;
+    --w-mode:dark;
+    --w-grid:rgba(90,130,200,.07);
+    --w-axis:rgba(120,160,220,.35);
+    --w-tick:rgba(120,145,180,.65);
+    --w-hist0:rgba(95,211,243,.26); --w-hist1:rgba(95,211,243,.06);
+    --w-glow:rgba(95,211,243,.6);
+    --w-mu-line:rgba(255,201,100,.5);
+    --w-mu-fill:rgba(255,201,100,.07);
+    --w-mu-text:rgba(255,201,100,.9);
+    --w-wire:rgba(88,136,214,.11);
+    --w-wire2:rgba(88,136,214,.13);
+    --w-halo:rgba(46,92,176,.15);
+    --w-ui:140,165,200;
+    --w-mu-glow:255,200,90; --w-mu-ring:255,210,110; --w-mu-dot:255,220,130;
+    --w-particle:70,150,255;
+  }
+  :root[data-mode="light"]{
+    --w-bg0:#ffffff; --w-bg1:#fafaf8;
+    --w-card0:#ffffff; --w-card1:#fcfbf8;
+    --w-card-line:#d8d6d2; --w-card-shadow:rgba(0,0,0,.08);
+    --w-canvas:#f2f0ec;
+    --w-ink:#1a1a1a; --w-ink2:#6d6d6d; --w-ink3:#6d6d6d;
+    --w-muted:#9a9a9a; --w-hint:#9a9a9a;
+    --w-track:#d8d6d2;
+    --w-box:#ffffff; --w-box-line:#eae8e4;
+    --w-accent:#ffb000;
+    --w-thumb0:#ffc233; --w-thumb1:#e09b00; --w-thumb-line:#ffffff; --w-thumb-glow:rgba(255,176,0,.5);
+    --w-amber:#b07d00;
+    --w-toggle-on:rgba(255,176,0,.3); --w-toggle-knob:#b8b5ae;
+    --w-mode:light;
+    --w-grid:rgba(26,26,26,.07);
+    --w-axis:rgba(26,26,26,.32);
+    --w-tick:rgba(26,26,26,.55);
+    --w-hist0:rgba(255,176,0,.25); --w-hist1:rgba(255,176,0,.06);
+    --w-glow:rgba(255,176,0,.4);
+    --w-mu-line:rgba(176,125,0,.55);
+    --w-mu-fill:rgba(176,125,0,.08);
+    --w-mu-text:rgba(176,125,0,.95);
+    --w-wire:rgba(26,26,26,.12);
+    --w-wire2:rgba(26,26,26,.13);
+    --w-halo:rgba(255,176,0,.07);
+    --w-ui:26,26,26;
+    --w-mu-glow:176,125,0; --w-mu-ring:176,125,0; --w-mu-dot:128,90,0;
+    --w-particle:92,207,230;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head"><span class="dot"></span> S² 上的 vMF 分布 · Wood 算法实时采样</div>
+  <canvas id="c"></canvas>
+
+  <div class="controls">
+    <span class="lbl">κ</span>
+    <input type="range" id="inK" min="0" max="1000" value="700" step="1">
+    <span class="val" id="outK">8.00</span>
+
+    <span class="lbl">θ<sub>μ</sub></span>
+    <input type="range" id="inT" min="0" max="180" value="50" step="1">
+    <span class="val" id="outT">50°</span>
+
+    <span class="lbl">φ<sub>μ</sub></span>
+    <input type="range" id="inP" min="0" max="360" value="30" step="1">
+    <span class="val" id="outP">30°</span>
+  </div>
+
+  <div class="readout">
+    <div><span>C₃(κ) = κ/(4π sinh κ)</span><b id="outC">—</b></div>
+    <div><span>‖E[x]‖ = coth κ − 1/κ</span><b id="outA">—</b></div>
+    <div><span>粒子数</span><b>620</b></div>
+  </div>
+
+  <div class="hint">拖动球体旋转视角 · 粒子密度 ∝ exp(κ μᵀx)</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var cvs = document.getElementById('c');
+  var ctx = cvs.getContext('2d');
+
+  /* 颜色来自页面 CSS 的 --w-* 调色板；站点切换明暗时桥接层
+     写入 data-mode 并触发 resize，resize() 里会重读。 */
+  var PAL = {};
+  function readPalette() {
+    var cs = getComputedStyle(document.documentElement);
+    PAL.canvas   = cs.getPropertyValue('--w-canvas').trim() || '#060910';
+    PAL.wire     = cs.getPropertyValue('--w-wire').trim();
+    PAL.halo     = cs.getPropertyValue('--w-halo').trim();
+    PAL.muGlow   = cs.getPropertyValue('--w-mu-glow').trim() || '255,200,90';
+    PAL.muRing   = cs.getPropertyValue('--w-mu-ring').trim() || '255,210,110';
+    PAL.muDot    = cs.getPropertyValue('--w-mu-dot').trim() || '255,220,130';
+    PAL.particle = cs.getPropertyValue('--w-particle').trim() || '70,150,255';
+    PAL.mode     = cs.getPropertyValue('--w-mode').trim() || 'dark';
+  }
+
+  var W = 0, H = 0, DPR = 1, ccx = 0, ccy = 0, R = 1;
+  var yaw = 0.6, pitch = -0.3;
+  var dragging = false, lx = 0, ly = 0;
+
+  var kappa = 8;
+  var theta = Math.PI * 50 / 180;
+  var phi   = Math.PI * 30 / 180;
+  var mu = [0, 0, 1];
+
+  var NP = 620;
+  var P = [];
+  var TWO_PI = Math.PI * 2;
+
+  var outK = document.getElementById('outK');
+  var outT = document.getElementById('outT');
+  var outP = document.getElementById('outP');
+  var outC = document.getElementById('outC');
+  var outA = document.getElementById('outA');
+
+  function resize() {
+    readPalette();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var r = cvs.getBoundingClientRect();
+    W = r.width || 600;
+    H = r.height || 400;
+    cvs.width  = Math.round(W * DPR);
+    cvs.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ccx = W / 2;
+    ccy = H / 2;
+    R = Math.min(W, H) * 0.36;
+  }
+
+  function updateMu() {
+    var st = Math.sin(theta), ct = Math.cos(theta);
+    mu[0] = st * Math.cos(phi);
+    mu[1] = st * Math.sin(phi);
+    mu[2] = ct;
+  }
+
+  function randSphere() {
+    var z = Math.random() * 2 - 1;
+    var rr = Math.sqrt(Math.max(0, 1 - z * z));
+    var a = Math.random() * TWO_PI;
+    return { x: rr * Math.cos(a), y: rr * Math.sin(a), z: z };
+  }
+
+  function proj(x, y, z) {
+    var cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    var cpt = Math.cos(pitch), spt = Math.sin(pitch);
+    var x1 =  x * cyw + z * syw;
+    var z1 = -x * syw + z * cyw;
+    var y1 =  y;
+    var y2 =  y1 * cpt - z1 * spt;
+    var z2 =  y1 * spt + z1 * cpt;
+    return { X: ccx + x1 * R, Y: ccy - y2 * R, Z: z2 };
+  }
+
+  /* Wood 精确采样（文章 06 节）：以 μ 为北极采样极角余弦 ω 与
+     方位角 φ，再旋转回 μ；κ≈0 时退化为球面均匀。与 M-H 链不同，
+     它一步到位——滑块一变，全量重采样只用一帧，没有收敛爬行。 */
+  var basis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+
+  function updateBasis() {
+    var t = Math.abs(mu[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    var dot = mu[0] * t[0] + mu[1] * t[1] + mu[2] * t[2];
+    var e1 = [t[0] - mu[0] * dot, t[1] - mu[1] * dot, t[2] - mu[2] * dot];
+    var l = Math.sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]) || 1;
+    e1 = [e1[0] / l, e1[1] / l, e1[2] / l];
+    var e2 = [mu[1] * e1[2] - mu[2] * e1[1],
+              mu[2] * e1[0] - mu[0] * e1[2],
+              mu[0] * e1[1] - mu[1] * e1[0]];
+    basis = [e1, e2, mu];
+  }
+
+  function sampleVMF() {
+    if (kappa < 1e-6) return randSphere();
+    var u = Math.random();
+    // ω = 1 + (1/κ) ln(u + (1-u) e^{-2κ})，κ 很大时也不溢出
+    var w = 1 + Math.log(u + (1 - u) * Math.exp(-2 * kappa)) / kappa;
+    var s = Math.sqrt(Math.max(0, 1 - w * w));
+    var a = Math.random() * TWO_PI;
+    var x0 = s * Math.cos(a), y0 = s * Math.sin(a);
+    return {
+      x: basis[0][0] * x0 + basis[1][0] * y0 + basis[2][0] * w,
+      y: basis[0][1] * x0 + basis[1][1] * y0 + basis[2][1] * w,
+      z: basis[0][2] * x0 + basis[1][2] * y0 + basis[2][2] * w
+    };
+  }
+
+  function resampleAll() {
+    updateMu();
+    updateBasis();
+    for (var i = 0; i < NP; i++) P[i] = sampleVMF();
+  }
+
+  function drawSphere() {
+    var N = 60;
+    ctx.strokeStyle = PAL.wire;
+    ctx.lineWidth = 1;
+
+    for (var i = 1; i <= 6; i++) {
+      var th = Math.PI * i / 7;
+      var st = Math.sin(th), ct = Math.cos(th);
+      ctx.beginPath();
+      for (var j = 0; j <= N; j++) {
+        var ph = TWO_PI * j / N;
+        var s = proj(st * Math.cos(ph), st * Math.sin(ph), ct);
+        if (j === 0) ctx.moveTo(s.X, s.Y); else ctx.lineTo(s.X, s.Y);
+      }
+      ctx.stroke();
+    }
+
+    for (var i2 = 0; i2 < 8; i2++) {
+      var ph2 = Math.PI * i2 / 8;
+      var cp = Math.cos(ph2), sp = Math.sin(ph2);
+      ctx.beginPath();
+      for (var j2 = 0; j2 <= N; j2++) {
+        var th2 = TWO_PI * j2 / N;
+        var s2 = proj(Math.sin(th2) * cp, Math.sin(th2) * sp, Math.cos(th2));
+        if (j2 === 0) ctx.moveTo(s2.X, s2.Y); else ctx.lineTo(s2.X, s2.Y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  var buf = [];
+
+  function draw() {
+    ctx.fillStyle = PAL.canvas;
+    ctx.fillRect(0, 0, W, H);
+
+    var g = ctx.createRadialGradient(ccx, ccy * 0.92, 0, ccx, ccy, R * 1.9);
+    g.addColorStop(0, PAL.halo);
+    g.addColorStop(1, 'rgba(46,92,176,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    drawSphere();
+
+    buf.length = 0;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      buf.push(proj(p.x, p.y, p.z));
+    }
+    buf.sort(function (a, b) { return a.Z - b.Z; });
+
+    var lightMode = PAL.mode === 'light';
+    ctx.globalCompositeOperation = lightMode ? 'source-over' : 'lighter';
+    for (var j = 0; j < buf.length; j++) {
+      var q = buf[j];
+      var d = (q.Z + 1) * 0.5;
+      var a = 0.06 + 0.68 * d * d;
+      var rad = 0.75 + 1.2 * d;
+      ctx.beginPath();
+      ctx.arc(q.X, q.Y, rad, 0, TWO_PI);
+      if (lightMode) {
+        // 浅色下加法混合会把粒子"混"进白底，改普通混合用主题青色
+        ctx.fillStyle = 'rgba(' + PAL.particle + ',' + a.toFixed(3) + ')';
+      } else {
+        var cr = Math.round(70 + 90 * d);
+        var cg = Math.round(150 + 90 * d);
+        ctx.fillStyle = 'rgba(' + cr + ',' + cg + ',255,' + a.toFixed(3) + ')';
+      }
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // μ 标记
+    var m = proj(mu[0], mu[1], mu[2]);
+    var fr = (m.Z + 1) * 0.5;
+    var ba = 0.32 + 0.68 * fr;
+
+    var gr = ctx.createRadialGradient(m.X, m.Y, 0, m.X, m.Y, 34);
+    gr.addColorStop(0, 'rgba(' + PAL.muGlow + ',' + (0.5 * ba).toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(255,200,90,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.arc(m.X, m.Y, 34, 0, TWO_PI);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(m.X, m.Y, 11, 0, TWO_PI);
+    ctx.strokeStyle = 'rgba(' + PAL.muRing + ',' + (0.7 * ba).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(m.X, m.Y, 3.8, 0, TWO_PI);
+    ctx.fillStyle = 'rgba(' + PAL.muDot + ',' + ba.toFixed(3) + ')';
+    ctx.fill();
+  }
+
+  var last = performance.now();
+
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!dragging) yaw += dt * 0.2;
+    updateMu();
+    // 每帧换掉 3 个粒子（精确采样），云保持轻轻流动，无收敛滞后
+    for (var k = 0; k < 3; k++) P[(Math.random() * NP) | 0] = sampleVMF();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // 交互
+  cvs.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    lx = e.clientX;
+    ly = e.clientY;
+    if (cvs.setPointerCapture) cvs.setPointerCapture(e.pointerId);
+  });
+  cvs.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.009;
+    pitch += (e.clientY - ly) * 0.009;
+    pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
+    lx = e.clientX;
+    ly = e.clientY;
+  });
+  var endD = function () { dragging = false; };
+  cvs.addEventListener('pointerup', endD);
+  cvs.addEventListener('pointercancel', endD);
+  cvs.addEventListener('pointerleave', endD);
+
+  // 滑块
+  var inK = document.getElementById('inK');
+  var inT = document.getElementById('inT');
+  var inP = document.getElementById('inP');
+
+  function sliderToKappa(v) {
+    return Math.pow(10, (v / 1000) * 5 - 3);
+  }
+
+  function refreshStats() {
+    var k = kappa, c3, a3;
+    if (k < 1e-3) c3 = 1 / (4 * Math.PI);
+    else c3 = k / (4 * Math.PI * Math.sinh(k));
+    if (k < 1e-6) a3 = 0;
+    else a3 = Math.cosh(k) / Math.sinh(k) - 1 / k;
+    outC.textContent = c3.toExponential(3);
+    outA.textContent = a3.toFixed(4);
+  }
+
+  function resample() {
+    resampleAll();
+  }
+
+  inK.addEventListener('input', function () {
+    kappa = sliderToKappa(+this.value);
+    outK.textContent = kappa < 1 ? kappa.toFixed(3) : kappa.toFixed(2);
+    refreshStats();
+    resample();
+  });
+
+  inT.addEventListener('input', function () {
+    theta = (+this.value) * Math.PI / 180;
+    outT.textContent = this.value + '°';
+    updateMu();
+    resample();
+  });
+
+  inP.addEventListener('input', function () {
+    phi = (+this.value) * Math.PI / 180;
+    outP.textContent = this.value + '°';
+    updateMu();
+    resample();
+  });
+
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(resize, 140);
+  });
+
+  resize();
+  resampleAll();
+  inK.dispatchEvent(new Event('input'));
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

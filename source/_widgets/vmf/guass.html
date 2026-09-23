@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一维高斯分布 · 实时采样</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1100px 700px at 72% -12%,var(--w-bg0) 0%,var(--w-bg1) 58%);
+    font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:24px;color:var(--w-ink);
+  }
+  .card{
+    width:min(720px,100%);
+    background:linear-gradient(165deg,var(--w-card0),var(--w-card1));
+    border:1px solid var(--w-card-line);border-radius:18px;
+    padding:20px;
+    box-shadow:0 20px 54px var(--w-card-shadow);
+  }
+  .head{
+    display:flex;align-items:center;gap:9px;
+    font-size:.78rem;letter-spacing:.1em;color:var(--w-ink2);
+    margin-bottom:14px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--w-accent);box-shadow:0 0 10px var(--w-accent);
+    animation:pulse 2.2s ease-in-out infinite;flex:none;
+  }
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+  canvas{
+    display:block;width:100%;height:280px;
+    border-radius:12px;background:var(--w-canvas);
+  }
+  .controls{
+    display:grid;grid-template-columns:62px 1fr 82px;
+    gap:13px 14px;align-items:center;margin-top:18px;
+  }
+  .lbl{
+    font-family:"Cambria Math",Cambria,Georgia,serif;
+    font-size:1rem;color:var(--w-ink3);text-align:right;
+  }
+  .val{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:.8rem;color:var(--w-accent);text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:3px;border-radius:3px;
+    background:var(--w-track);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:15px;height:15px;border-radius:50%;
+    background:linear-gradient(160deg,var(--w-thumb0),var(--w-thumb1));
+    border:2px solid var(--w-thumb-line);
+    box-shadow:0 0 10px var(--w-thumb-glow);
+    transition:transform .14s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+  input[type=range]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;
+    background:linear-gradient(160deg,var(--w-thumb0),var(--w-thumb1));
+    border:2px solid var(--w-thumb-line);
+    box-shadow:0 0 10px var(--w-thumb-glow);
+    cursor:pointer;
+  }
+  .readout{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    margin-top:18px;padding-top:16px;border-top:1px solid var(--w-card-line);
+  }
+  .readout div{
+    background:var(--w-box);border:1px solid var(--w-box-line);
+    border-radius:10px;padding:10px 13px;
+  }
+  .readout span{
+    display:block;font-size:.64rem;letter-spacing:.1em;
+    color:var(--w-muted);font-family:ui-monospace,monospace;
+  }
+  .readout b{
+    display:block;font-size:.9rem;color:var(--w-amber);font-weight:600;
+    font-variant-numeric:tabular-nums;
+    font-family:ui-monospace,monospace;margin-top:3px;
+  }
+  /* ---- blog theme palette ---- */
+  /* The bridge (themes/kz/scripts/widget.js) writes the site's scheme to
+     data-mode on <html> and fires resize. Dark keeps the page's original
+     look; light follows the site's tokens (_tokens.styl): paper #fafaf8,
+     ink #1a1a1a, accent #ffb000. */
+  :root{
+    --w-bg0:#101a30; --w-bg1:#070a11;
+    --w-card0:#0a0f1b; --w-card1:#070a12;
+    --w-card-line:#1b2439; --w-card-shadow:rgba(0,0,0,.55);
+    --w-canvas:#060910;
+    --w-ink:#b9c6dd; --w-ink2:#93a7c8; --w-ink3:#8fa3c4;
+    --w-muted:#5f7396; --w-hint:#4c5d7a;
+    --w-track:#1c2942;
+    --w-box:#080c17; --w-box-line:#141d31;
+    --w-accent:#5fd3f3;
+    --w-thumb0:#8ce8ff; --w-thumb1:#3aa6d8; --w-thumb-line:#0a1220; --w-thumb-glow:rgba(95,211,243,.65);
+    --w-amber:#ffc964;
+    --w-toggle-on:rgba(95,211,243,.35); --w-toggle-knob:#6b83a8;
+    --w-mode:dark;
+    --w-grid:rgba(90,130,200,.07);
+    --w-axis:rgba(120,160,220,.35);
+    --w-tick:rgba(120,145,180,.65);
+    --w-hist0:rgba(95,211,243,.26); --w-hist1:rgba(95,211,243,.06);
+    --w-glow:rgba(95,211,243,.6);
+    --w-mu-line:rgba(255,201,100,.5);
+    --w-mu-fill:rgba(255,201,100,.07);
+    --w-mu-text:rgba(255,201,100,.9);
+    --w-wire:rgba(88,136,214,.11);
+    --w-wire2:rgba(88,136,214,.13);
+    --w-halo:rgba(46,92,176,.15);
+    --w-ui:140,165,200;
+    --w-mu-glow:255,200,90; --w-mu-ring:255,210,110; --w-mu-dot:255,220,130;
+    --w-particle:70,150,255;
+  }
+  :root[data-mode="light"]{
+    --w-bg0:#ffffff; --w-bg1:#fafaf8;
+    --w-card0:#ffffff; --w-card1:#fcfbf8;
+    --w-card-line:#d8d6d2; --w-card-shadow:rgba(0,0,0,.08);
+    --w-canvas:#f2f0ec;
+    --w-ink:#1a1a1a; --w-ink2:#6d6d6d; --w-ink3:#6d6d6d;
+    --w-muted:#9a9a9a; --w-hint:#9a9a9a;
+    --w-track:#d8d6d2;
+    --w-box:#ffffff; --w-box-line:#eae8e4;
+    --w-accent:#ffb000;
+    --w-thumb0:#ffc233; --w-thumb1:#e09b00; --w-thumb-line:#ffffff; --w-thumb-glow:rgba(255,176,0,.5);
+    --w-amber:#b07d00;
+    --w-toggle-on:rgba(255,176,0,.3); --w-toggle-knob:#b8b5ae;
+    --w-mode:light;
+    --w-grid:rgba(26,26,26,.07);
+    --w-axis:rgba(26,26,26,.32);
+    --w-tick:rgba(26,26,26,.55);
+    --w-hist0:rgba(255,176,0,.25); --w-hist1:rgba(255,176,0,.06);
+    --w-glow:rgba(255,176,0,.4);
+    --w-mu-line:rgba(176,125,0,.55);
+    --w-mu-fill:rgba(176,125,0,.08);
+    --w-mu-text:rgba(176,125,0,.95);
+    --w-wire:rgba(26,26,26,.12);
+    --w-wire2:rgba(26,26,26,.13);
+    --w-halo:rgba(255,176,0,.07);
+    --w-ui:26,26,26;
+    --w-mu-glow:176,125,0; --w-mu-ring:176,125,0; --w-mu-dot:128,90,0;
+    --w-particle:92,207,230;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head"><span class="dot"></span> 一维高斯分布 · 密度曲线 + 实时采样</div>
+  <canvas id="c"></canvas>
+
+  <div class="controls">
+    <span class="lbl">μ</span>
+    <input type="range" id="inMu" min="-200" max="200" value="0" step="1">
+    <span class="val" id="outMu">0.00</span>
+
+    <span class="lbl">σ</span>
+    <input type="range" id="inSig" min="25" max="150" value="60" step="1">
+    <span class="val" id="outSig">0.60</span>
+  </div>
+
+  <div class="readout">
+    <div><span>样本数 n</span><b id="outN">0</b></div>
+    <div><span>σ²</span><b id="outVar">0.36</b></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var cvs = document.getElementById('c');
+  var ctx = cvs.getContext('2d');
+
+  /* 颜色来自页面 CSS 的 --w-* 调色板；站点切换明暗时桥接层
+     写入 data-mode 并触发 resize，resize() 里会重读。 */
+  var PAL = {};
+  function readPalette() {
+    var cs = getComputedStyle(document.documentElement);
+    PAL.canvas = cs.getPropertyValue('--w-canvas').trim() || '#060910';
+    PAL.grid   = cs.getPropertyValue('--w-grid').trim();
+    PAL.axis   = cs.getPropertyValue('--w-axis').trim();
+    PAL.tick   = cs.getPropertyValue('--w-tick').trim();
+    PAL.hist0  = cs.getPropertyValue('--w-hist0').trim();
+    PAL.hist1  = cs.getPropertyValue('--w-hist1').trim();
+    PAL.accent = cs.getPropertyValue('--w-accent').trim();
+    PAL.glow   = cs.getPropertyValue('--w-glow').trim();
+    PAL.muLine = cs.getPropertyValue('--w-mu-line').trim();
+    PAL.muFill = cs.getPropertyValue('--w-mu-fill').trim();
+    PAL.muText = cs.getPropertyValue('--w-mu-text').trim();
+  }
+
+  var W = 0, H = 0, DPR = 1;
+  var mu = 0, sigma = 0.6;
+  var samples = [], MAXS = 4000;
+
+  var PAD_L = 16, PAD_R = 16, PAD_T = 20, PAD_B = 30;
+  var XMIN = -5, XMAX = 5, YMAX = 1.75;
+
+  var outMu  = document.getElementById('outMu');
+  var outSig = document.getElementById('outSig');
+  var outN   = document.getElementById('outN');
+  var outVar = document.getElementById('outVar');
+
+  function resize() {
+    readPalette();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var r = cvs.getBoundingClientRect();
+    W = r.width || 600;
+    H = r.height || 280;
+    cvs.width  = Math.round(W * DPR);
+    cvs.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  function pdf(x, m, s) {
+    var d = x - m;
+    return Math.exp(-d * d / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
+  }
+
+  function randn() {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function x2px(x) {
+    return PAD_L + (x - XMIN) / (XMAX - XMIN) * (W - PAD_L - PAD_R);
+  }
+  function y2px(y) {
+    return H - PAD_B - (y / YMAX) * (H - PAD_T - PAD_B);
+  }
+
+  function draw() {
+    ctx.fillStyle = PAL.canvas;
+    ctx.fillRect(0, 0, W, H);
+
+    // 网格
+    ctx.strokeStyle = PAL.grid;
+    ctx.lineWidth = 1;
+    for (var gx = XMIN; gx <= XMAX + 1e-6; gx += 0.5) {
+      var px = Math.round(x2px(gx)) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(px, PAD_T);
+      ctx.lineTo(px, H - PAD_B);
+      ctx.stroke();
+    }
+    for (var gy = 0; gy <= YMAX + 1e-6; gy += 0.5) {
+      var py = Math.round(y2px(gy)) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(PAD_L, py);
+      ctx.lineTo(W - PAD_R, py);
+      ctx.stroke();
+    }
+
+    // x 轴
+    ctx.strokeStyle = PAL.axis;
+    ctx.beginPath();
+    var y0 = Math.round(y2px(0)) + 0.5;
+    ctx.moveTo(PAD_L, y0);
+    ctx.lineTo(W - PAD_R, y0);
+    ctx.stroke();
+
+    // 刻度
+    ctx.fillStyle = PAL.tick;
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    for (var gx2 = XMIN; gx2 <= XMAX + 1e-6; gx2 += 1) {
+      ctx.fillText(String(gx2), x2px(gx2), H - 10);
+    }
+    ctx.textAlign = 'right';
+    for (var gy2 = 0; gy2 <= YMAX + 1e-6; gy2 += 0.5) {
+      if (gy2 === 0) continue;
+      ctx.fillText(gy2.toFixed(1), PAD_L - 5, y2px(gy2) + 3.5);
+    }
+
+    // 直方图
+    var NB = 72;
+    var binW = (XMAX - XMIN) / NB;
+    var n = samples.length;
+    if (n > 0) {
+      var counts = new Array(NB);
+      for (var z = 0; z < NB; z++) counts[z] = 0;
+      for (var i = 0; i < n; i++) {
+        var b = Math.floor((samples[i] - XMIN) / binW);
+        if (b >= 0 && b < NB) counts[b]++;
+      }
+      var bw = (W - PAD_L - PAD_R) / NB;
+      for (var b2 = 0; b2 < NB; b2++) {
+        var dens = counts[b2] / (n * binW);
+        var hgt = (dens / YMAX) * (H - PAD_T - PAD_B);
+        if (hgt <= 0.5) continue;
+        var grad = ctx.createLinearGradient(0, H - PAD_B - hgt, 0, H - PAD_B);
+        grad.addColorStop(0, PAL.hist0);
+        grad.addColorStop(1, PAL.hist1);
+        ctx.fillStyle = grad;
+        ctx.fillRect(PAD_L + b2 * bw, H - PAD_B - hgt, bw - 0.8, hgt);
+      }
+    }
+
+    // 理论曲线
+    ctx.beginPath();
+    for (var px2 = PAD_L; px2 <= W - PAD_R; px2++) {
+      var xv = XMIN + (px2 - PAD_L) / (W - PAD_L - PAD_R) * (XMAX - XMIN);
+      var py2 = y2px(pdf(xv, mu, sigma));
+      if (px2 === PAD_L) ctx.moveTo(px2, py2);
+      else ctx.lineTo(px2, py2);
+    }
+    ctx.strokeStyle = PAL.accent;
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = PAL.glow;
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // μ 与 ±σ 标注
+    var mpx = x2px(mu);
+    ctx.strokeStyle = PAL.muLine;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(mpx, PAD_T);
+    ctx.lineTo(mpx, H - PAD_B);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 填充 ±σ 区间
+    var xa = x2px(mu - sigma), xb = x2px(mu + sigma);
+    var yc = y2px(pdf(mu, mu, sigma));
+    ctx.fillStyle = PAL.muFill;
+    ctx.beginPath();
+    ctx.moveTo(xa, H - PAD_B);
+    for (var pxs = xa; pxs <= xb; pxs++) {
+      var xvs = XMIN + (pxs - PAD_L) / (W - PAD_L - PAD_R) * (XMAX - XMIN);
+      ctx.lineTo(pxs, y2px(pdf(xvs, mu, sigma)));
+    }
+    ctx.lineTo(xb, H - PAD_B);
+    ctx.closePath();
+    ctx.fill();
+
+    // 峰值标注
+    ctx.fillStyle = PAL.muText;
+    ctx.font = 'italic 12px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('μ', mpx + 5, PAD_T + 14);
+  }
+
+  function tick() {
+    for (var i = 0; i < 6; i++) samples.push(mu + sigma * randn());
+    if (samples.length > MAXS) samples.splice(0, samples.length - MAXS);
+
+    if ((tick.c = (tick.c || 0) + 1) % 6 === 0) {
+      outN.textContent = samples.length;
+    }
+    draw();
+    requestAnimationFrame(tick);
+  }
+
+  var inMu = document.getElementById('inMu');
+  var inSig = document.getElementById('inSig');
+
+  inMu.addEventListener('input', function () {
+    mu = (+this.value) / 100;
+    outMu.textContent = mu.toFixed(2);
+    samples.length = 0;
+  });
+
+  inSig.addEventListener('input', function () {
+    sigma = (+this.value) / 100;
+    outSig.textContent = sigma.toFixed(2);
+    outVar.textContent = (sigma * sigma).toFixed(4);
+    samples.length = 0;
+  });
+
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(resize, 120);
+  });
+
+  resize();
+  outVar.textContent = (sigma * sigma).toFixed(4);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
