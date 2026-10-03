@@ -1,0 +1,12 @@
+<link rel="stylesheet" href="/assets/rubik/widget.css">
+<div class="rubik-widget">
+<div class="rk-controls"><label>操作 <select id="choice"></select></label><button type="button" id="play" class="primary">播放</button><button type="button" id="step">单步</button><button type="button" id="reset">复位</button><label><input id="labels" type="checkbox">编号</label></div>
+<div class="rk-stage" id="stages" data-compare="true"><figure><canvas id="left" role="img" aria-label="左侧操作的魔方状态"></canvas><figcaption id="leftLabel"></figcaption></figure><figure><canvas id="right" role="img" aria-label="右侧操作的魔方状态，高亮尚未归位的贴纸"></canvas><figcaption id="rightLabel"></figcaption></figure></div>
+<p class="rk-status" id="status" aria-live="polite"></p>
+</div>
+<script defer src="/assets/rubik/cube.js"></script>
+<script defer src="/assets/rubik/rings.js"></script>
+<script defer src="/assets/rubik/runtime.js"></script>
+<script defer src="/assets/rubik/draw.js"></script>
+<script defer src="/assets/rubik/commutator.js"></script>
+<noscript>此处是交互演示。完整概念、公式与结论均在正文中。</noscript>

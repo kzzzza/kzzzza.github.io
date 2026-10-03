@@ -1,0 +1,12 @@
+<link rel="stylesheet" href="/assets/rubik/widget.css">
+<div class="rubik-widget">
+<div class="rk-controls"><label>转面 <select id="face"></select></label><button type="button" id="play" class="primary">播放</button><button type="button" id="step">单步</button><button type="button" id="reset">复位</button><label><input id="labels" type="checkbox">魔方编号</label></div>
+<div class="rk-stage"><figure><canvas class="rk-cube" id="cube" role="img" aria-label="与圆环图同步转动的三维魔方"></canvas><figcaption>三维魔方</figcaption></figure><figure><canvas class="rk-ring" id="rings" role="img" aria-label="54 个贴纸位置与九条圆环"></canvas><figcaption>54 个贴纸位置</figcaption></figure></div>
+<div class="rk-controls"><label>跟踪贴纸 <select id="track" class="rk-track"></select></label></div><p class="rk-status" id="status" aria-live="polite"></p>
+</div>
+<script defer src="/assets/rubik/cube.js"></script>
+<script defer src="/assets/rubik/rings.js"></script>
+<script defer src="/assets/rubik/runtime.js"></script>
+<script defer src="/assets/rubik/draw.js"></script>
+<script defer src="/assets/rubik/rings-widget.js"></script>
+<noscript>此处是交互演示。完整概念、公式与结论均在正文中。</noscript>

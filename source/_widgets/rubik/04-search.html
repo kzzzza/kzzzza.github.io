@@ -1,0 +1,14 @@
+<link rel="stylesheet" href="/assets/rubik/widget.css">
+<div class="rubik-widget">
+<div class="rk-controls"><label>起点 <select id="start"></select></label><label>度量 <select id="metric"><option>QTM</option><option>HTM</option></select></label></div>
+<div class="rk-controls"><button id="play" type="button" class="primary">播放 BFS</button><button id="step" type="button">下一层</button><button id="path" type="button">回放最短解</button><button id="reset" type="button">复位</button></div>
+<div class="rk-stage"><figure><div class="rk-node-grid" id="nodes" role="group" aria-label="16 个魔方状态；选择节点查看对应魔方"><svg id="edges" aria-hidden="true"></svg></div><figcaption>行：U 的次数 · 列：D 的次数</figcaption></figure><figure><canvas class="rk-cube" id="cube" role="img" aria-label="所选图节点对应的完整魔方状态"></canvas><figcaption id="selected"></figcaption></figure></div>
+<p class="rk-status" id="status" aria-live="polite"></p><p class="rk-status" id="solution"></p>
+</div>
+<script defer src="/assets/rubik/cube.js"></script>
+<script defer src="/assets/rubik/rings.js"></script>
+<script defer src="/assets/rubik/runtime.js"></script>
+<script defer src="/assets/rubik/draw.js"></script>
+<script defer src="/assets/rubik/search-model.js"></script>
+<script defer src="/assets/rubik/search-widget.js"></script>
+<noscript>此处是交互演示。完整概念、公式与结论均在正文中。</noscript>

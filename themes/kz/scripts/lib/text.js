@@ -12,7 +12,8 @@
  */
 
 /**
- * Strip HTML tags and collapse whitespace.
+ * Strip HTML tags and collapse whitespace. Embedded styles/scripts are not
+ * article prose (MathJax includes a style block with each rendered formula).
  *
  * `<pre>` and `<code>` go first and whole: a code sample says nothing about
  * what an article is about, and its contents would otherwise dominate the
@@ -20,6 +21,7 @@
  */
 function toPlain(html) {
   return String(html || '')
+    .replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
     .replace(/<code[\s\S]*?<\/code>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
