@@ -86,6 +86,13 @@ friends:
     avatar: https://loveapple.space/img/machinist.jpg
     group: blog
 
+  - title: shamot
+    intro: 跑打ak使用者
+    intro_en: running ak user
+    link: https://chadoshamot.github.io
+    avatar: https://avatars.githubusercontent.com/u/160225157?v=4
+    group: blog
+
   - title: Pi Coding Agent
     intro: 跑在终端里的 coding agent
     intro_en: A terminal-based coding agent
