@@ -20,9 +20,14 @@ for(const metric of ['QTM','HTM'])for(let start=0;start<16;start++){
 // Exercise the actual C4 controller against its timeline interface.
 const nodes=new Map();const el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',children:[],classList:{toggle(){}}});return nodes.get(id);};
 let timeline;class Timeline{constructor(total,draw,changed){this.total=total;this.index=0;this.t=0;this.changed=changed;timeline=this;}reset(){this.index=0;this.t=0;this.playing=false;this.changed();}play(){this.playing=true;this.changed();}finish(){this.index=1;this.t=0;this.playing=false;this.changed();}pause(){this.playing=false;this.changed();}}
-const sandbox={RK:{$:el,Timeline,mount(){}},Math};vm.runInNewContext(fs.readFileSync(require.resolve('../../source/assets/rubik/c4.js'),'utf8'),sandbox);
+const sandbox={RK:{$:el,t:s=>s,Timeline,mount(){}},Math};vm.runInNewContext(fs.readFileSync(require.resolve('../../source/assets/rubik/c4.js'),'utf8'),sandbox);
 for(const expected of ['r','r²','r³','e']){el('forward').onclick();timeline.finish();eq(el('status').textContent,expected,'C4 forward state');}
 el('inverse').onclick();timeline.finish();eq(el('status').textContent,'r³','C4 inverse');el('reset').onclick();eq(el('status').textContent,'e','C4 reset');
 const {toPlain}=require('../../themes/kz/scripts/lib/text');
 eq(toPlain('<style>.math { color: red }</style><p>群与魔方</p><script>secretCode()</script>'),'群与魔方','exclude non-content from word counts');
+
+const Locale=require('../../source/assets/rubik/locale');
+eq(Locale.translate('第 2 层 · 已发现 11 / 16 个状态','en'),'Layer 2 · 11 / 16 states found','English BFS status');
+eq(Locale.translate('播放 BFS','en'),'Play BFS','long labels translated before short ones');
+eq(Locale.translate('回放最短解','zh-CN'),'回放最短解','Chinese labels unchanged');
 console.log(JSON.stringify({passed:true,checks,randomLegalMoves:10000,ringMinimumSeparation:min}));

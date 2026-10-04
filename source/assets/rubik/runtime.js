@@ -75,6 +75,7 @@ const RK = (() => {
   }
   const $=id=>document.getElementById(id);
   function mount(paint) {
+    RubikLocale.localize(document.querySelector('.rubik-widget'));
     redraw=paint;
     window.addEventListener('resize',syncTheme);
     new ResizeObserver(paint).observe(document.querySelector('.rubik-widget'));
@@ -86,8 +87,8 @@ const RK = (() => {
     $('reset').onclick=()=>player.reset();
   }
   function playerStatus(player) {
-    $('play').textContent=player.playing?'暂停':'播放';
+    $('play').textContent=RubikLocale.text(player.playing?'暂停':'播放');
     $('step').disabled=player.index>=player.total;
   }
-  return {get colors(){return colors;},context,Timeline,$,mount,bindPlayer,playerStatus};
+  return {t:RubikLocale.text,get colors(){return colors;},context,Timeline,$,mount,bindPlayer,playerStatus};
 })();

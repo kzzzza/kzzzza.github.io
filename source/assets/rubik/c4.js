@@ -6,8 +6,8 @@
     if(player.index===1)k=((Math.round(target/(Math.PI/2))%4)+4)%4;
     $('forward').disabled=busy;$('inverse').disabled=busy;
     $('pause').disabled=player.index===1||(player.t===0&&!player.playing);
-    $('pause').textContent=player.playing?'暂停':'继续';
-    $('status').textContent=['e','r','r²','r³'][k]+(busy?' → '+['e','r','r²','r³'][((Math.round(target/(Math.PI/2))%4)+4)%4]:'');
+    $('pause').textContent=RK.t(player.playing?'暂停':'继续');
+    $('status').textContent=RK.t(['e','r','r²','r³'][k]+(busy?' → '+['e','r','r²','r³'][((Math.round(target/(Math.PI/2))%4)+4)%4]:''));
     for(const el of $('powers').children)el.classList.toggle('current',Number(el.dataset.k)===k);
   }
   function turn(delta){base=k*Math.PI/2;target=base+delta*Math.PI/2;player.reset();player.play(true);}

@@ -12,7 +12,7 @@
   }
   function update(){
     RK.playerStatus(player);const st=states[player.index],loc=st.indexOf(selected);
-    $('status').textContent=`${face} × ${player.index} / 4 · ${Cube.slots[selected].name} → ${Cube.slots[loc].name}${player.index===4?' · 全部归位':''}`;
+    $('status').textContent=RK.t(`${face} × ${player.index} / 4 · ${Cube.slots[selected].name} → ${Cube.slots[loc].name}${player.index===4?' · 全部归位':''}`);
   }
   $('face').onchange=()=>{face=$('face').value;makeStates();player.reset();};
   $('track').onchange=()=>{selected=Number($('track').value);update();player.paint();};

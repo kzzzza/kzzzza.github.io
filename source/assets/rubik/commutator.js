@@ -28,12 +28,12 @@
     RK.playerStatus(player);
     for(let side=0;side<2;side++){
       const seq=seqs[side]||[];
-      $(side?'rightLabel':'leftLabel').textContent=seq.length?(choice==='repeat'?'[R,U] × 6':seq.join(' ')):'起点 e';
+      $(side?'rightLabel':'leftLabel').textContent=RK.t(seq.length?(choice==='repeat'?'[R,U] × 6':seq.join(' ')):'起点 e');
     }
     const i=player.index,st=states[1]?.[Math.min(i,seqs[1]?.length||0)];
     const same=st&&st.every((id,p)=>id===p);
     const word=choice==='compare'?(i===2?'两种顺序的结果不同':'同步比较操作顺序'):(i===player.total?(same?'全部归位':'高亮处仍有变化'):'高亮未归位贴纸');
-    $('status').textContent=`${i} / ${player.total} 步 · ${word}`;
+    $('status').textContent=RK.t(`${i} / ${player.total} 步 · ${word}`);
   }
   $('choice').onchange=load;$('labels').onchange=()=>player.paint();
   RK.bindPlayer(player);load();RK.mount(()=>player.paint());

@@ -4,7 +4,7 @@
   const stateOf=n=>Cube.sequence([...Array(Math.floor(n/4)).fill('U'),...Array(n%4).fill('D')]);
   for(let i=0;i<16;i++){
     $('start').add(new Option(`(${Math.floor(i/4)}, ${i%4})`,i));
-    const b=document.createElement('button');b.type='button';b.className='rk-node'+(i===0?' goal':'');b.textContent=`${Math.floor(i/4)},${i%4}`;
+    const b=document.createElement('button');b.type='button';b.className='rk-node'+(i===0?' goal':'');b.textContent=RK.t(`${Math.floor(i/4)},${i%4}`);
     b.setAttribute('aria-label',`观察状态 (${Math.floor(i/4)}, ${i%4})${i===0?'，复原状态':''}`);
     b.onclick=()=>{player.pause();selected=i;paint();};nodes.push(b);$('nodes').append(b);
   }
@@ -16,7 +16,7 @@
     paint();
   }
   function changed(){
-    $('play').textContent=player.playing?'暂停':mode==='path'?'继续解路径':'播放 BFS';
+    $('play').textContent=RK.t(player.playing?'暂停':mode==='path'?'继续解路径':'播放 BFS');
     $('step').disabled=player.index>=player.total;
   }
   function load(){
@@ -51,10 +51,10 @@
       b.setAttribute('aria-pressed',String(i===selected));
     });
     drawEdges();cubeDraw($('cube'),stateOf(selected));
-    $('selected').textContent=`U^${Math.floor(selected/4)} D^${selected%4}`;
+    $('selected').textContent=RK.t(`U^${Math.floor(selected/4)} D^${selected%4}`);
     const count=result.dist.filter(d=>d<=layer).length;
-    $('status').textContent=mode==='layers'?`第 ${layer} 层 · 已发现 ${count} / 16 个状态`:`解路径 ${pathIndex} / ${result.moves.length} 步`;
-    $('solution').textContent=`最短 ${result.dist[0]} 步：${result.moves.join(' ')||'e'}`;
+    $('status').textContent=RK.t(mode==='layers'?`第 ${layer} 层 · 已发现 ${count} / 16 个状态`:`解路径 ${pathIndex} / ${result.moves.length} 步`);
+    $('solution').textContent=RK.t(`最短 ${result.dist[0]} 步：${result.moves.join(' ')||'e'}`);
     $('path').disabled=result.moves.length===0;
   }
   $('start').onchange=load;$('metric').onchange=load;
