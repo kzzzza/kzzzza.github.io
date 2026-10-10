@@ -42,19 +42,19 @@
 
 .album-card-info {
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--paper, rgba(255, 255, 255, 0.97));
 }
 
 .album-card-title {
   font-size: 1.1rem;
   font-weight: 600;
   margin-bottom: 4px;
-  color: #2c3e50;
+  color: var(--ink, #2c3e50);
 }
 
 .album-card-count {
   font-size: 0.85rem;
-  color: #718096;
+  color: var(--muted, #718096);
 }
 
 /* Dark mode - album cards */
@@ -63,15 +63,15 @@
 }
 
 [data-user-color-scheme="dark"] .album-card-info {
-  background: rgba(37, 45, 56, 0.97);
+  background: var(--paper, rgba(37, 45, 56, 0.97));
 }
 
 [data-user-color-scheme="dark"] .album-card-title {
-  color: #c4c6c9;
+  color: var(--ink, #c4c6c9);
 }
 
 [data-user-color-scheme="dark"] .album-card-count {
-  color: #a7a9ad;
+  color: var(--muted, #a7a9ad);
 }
 
 /* ========================================
@@ -83,46 +83,46 @@
 
 .album-back-btn {
   background: none;
-  border: 1px solid #ccc;
+  border: 1px solid var(--line, #ccc);
   border-radius: 6px;
   padding: 6px 16px;
   font-size: 0.95rem;
   cursor: pointer;
-  color: #3c4858;
+  color: var(--ink, #3c4858);
   transition: background 0.2s, color 0.2s;
 }
 
 .album-back-btn:hover {
-  background: #f2f3f5;
+  background: var(--line, #f2f3f5);
 }
 
 [data-user-color-scheme="dark"] .album-back-btn {
-  border-color: #435266;
-  color: #c4c6c9;
+  border-color: var(--line, #435266);
+  color: var(--ink, #c4c6c9);
 }
 
 [data-user-color-scheme="dark"] .album-back-btn:hover {
-  background: #364151;
+  background: var(--line, #364151);
 }
 
 .album-detail-title {
   margin: 12px 0 4px;
   font-size: 1.5rem;
-  color: #2c3e50;
+  color: var(--ink, #2c3e50);
 }
 
 .album-detail-desc {
   margin: 0 0 8px;
   font-size: 0.95rem;
-  color: #718096;
+  color: var(--muted, #718096);
 }
 
 [data-user-color-scheme="dark"] .album-detail-title {
-  color: #c4c6c9;
+  color: var(--ink, #c4c6c9);
 }
 
 [data-user-color-scheme="dark"] .album-detail-desc {
-  color: #a7a9ad;
+  color: var(--muted, #a7a9ad);
 }
 
 /* ========================================
@@ -166,14 +166,14 @@
   padding: 8px 12px;
   font-size: 0.9rem;
   text-align: center;
-  background: rgba(255, 255, 255, 0.95);
-  color: #333;
+  background: var(--paper, rgba(255, 255, 255, 0.95));
+  color: var(--ink, #333);
 }
 
 /* Dark mode - photo items */
 [data-user-color-scheme="dark"] .gallery-caption {
-  background: rgba(37, 45, 56, 0.95);
-  color: #c4c6c9;
+  background: var(--paper, rgba(37, 45, 56, 0.95));
+  color: var(--ink, #c4c6c9);
 }
 
 [data-user-color-scheme="dark"] .gallery-item {

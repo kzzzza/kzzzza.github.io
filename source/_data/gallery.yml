@@ -65,6 +65,36 @@ albums:
         caption: 扫雷简单最佳
         watermark: true
 
+  - id: wugongshan
+    name: 武功山徒步
+    cover: /img/gallery/wugongshan/IMG_20260928_062207.jpg
+    photos:
+      - src: /img/gallery/wugongshan/IMG_20260927_173405.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_053908.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_055305.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_055744.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_060006.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_061859.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/IMG_20260928_062207.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/mmexport1791135670251.jpg
+        watermark: true
+      - src: /img/gallery/wugongshan/retouch_2026100501425866.jpg
+        watermark: true
+
+  - id: little-tin-box
+    name: 小铁盒
+    cover: /img/gallery/little-tin-box/gpt-tin-box.png
+    description: GPT 根据对我的了解生成的小铁盒。
+    photos:
+      - src: /img/gallery/little-tin-box/gpt-tin-box.png
+
 watermark:
   text: Kzzzza
   fontSize: 18px

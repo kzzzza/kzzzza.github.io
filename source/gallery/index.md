@@ -147,7 +147,7 @@ var watermarkConfig = kzGallery.watermark;
       // original is 50-100x more image than it can show. No width/height
       // attributes: the cell's box is fixed by CSS, so it cannot shift.
       img.src = photo.thumb || photo.src;
-      img.alt = photo.caption;
+      img.alt = photo.caption || album.name + ' · ' + (idx + 1);
       img.loading = 'lazy';
       img.decoding = 'async';
       item.appendChild(img);
@@ -156,10 +156,12 @@ var watermarkConfig = kzGallery.watermark;
         addWatermarkOverlay(item);
       }
 
-      var cap = document.createElement('div');
-      cap.className = 'gallery-caption';
-      cap.textContent = photo.caption;
-      item.appendChild(cap);
+      if (photo.caption) {
+        var cap = document.createElement('div');
+        cap.className = 'gallery-caption';
+        cap.textContent = photo.caption;
+        item.appendChild(cap);
+      }
       photoGrid.appendChild(item);
     });
   }
@@ -180,6 +182,9 @@ var watermarkConfig = kzGallery.watermark;
     currentAlbum = null;
     albumDetail.style.display = 'none';
     albumGrid.style.display = 'grid';
+    if (window.location.hash.indexOf('#album=') === 0) {
+      history.pushState(null, '', window.location.pathname + window.location.search);
+    }
   }
 
   // --- Lightbox ---
@@ -234,7 +239,8 @@ var watermarkConfig = kzGallery.watermark;
     // background on a 0x0 box shows nothing.
     lightboxImg.style.backgroundImage = photo.thumb ? 'url(' + photo.thumb + ')' : '';
     lightboxImg.src = photo.src;
-    lightboxCaption.textContent = photo.caption;
+    lightboxCaption.textContent = photo.caption || '';
+    lightboxImg.alt = photo.caption || albumDetailTitle.textContent + ' · ' + (currentIndex + 1);
     if (photo.watermark) {
       lightboxWatermark.style.backgroundImage = 'url(' + watermarkBgUrl + ')';
       lightboxWatermark.style.display = 'block';
@@ -251,7 +257,10 @@ var watermarkConfig = kzGallery.watermark;
   // --- Events ---
   albumGrid.addEventListener('click', function(e) {
     var card = e.target.closest('.album-card');
-    if (card) openAlbum(parseInt(card.getAttribute('data-album')));
+    if (card) {
+      var idx = parseInt(card.getAttribute('data-album'), 10);
+      window.location.hash = 'album=' + encodeURIComponent(galleryAlbums[idx].id || galleryAlbums[idx].cover);
+    }
   });
 
   document.getElementById('album-back').addEventListener('click', backToAlbums);
@@ -289,7 +298,29 @@ var watermarkConfig = kzGallery.watermark;
     }
   });
 
+  // Stable album links work in both languages and survive album reordering.
+  function restoreAlbumFromHash() {
+    closeLightbox();
+    var key = '';
+    try {
+      if (window.location.hash.indexOf('#album=') === 0) {
+        key = decodeURIComponent(window.location.hash.slice(7));
+      }
+    } catch (e) { /* A malformed bookmark falls back to the album list. */ }
+    var idx = galleryAlbums.findIndex(function(album) {
+      return (album.id || album.cover) === key;
+    });
+    if (idx >= 0) openAlbum(idx);
+    else {
+      currentAlbum = null;
+      albumDetail.style.display = 'none';
+      albumGrid.style.display = 'grid';
+    }
+  }
+  window.addEventListener('hashchange', restoreAlbumFromHash);
+
   // --- Init ---
   renderAlbumList();
+  restoreAlbumFromHash();
 })();
 </script>
