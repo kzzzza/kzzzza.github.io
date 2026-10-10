@@ -64,6 +64,8 @@ albums:
       - src: /img/gallery/mine_best.png
         caption: 扫雷简单最佳
         watermark: true
+      - src: /img/gallery/little-tin-box/gpt-tin-box.png
+        caption: GPT 根据对我的了解生成的小铁盒。
 
   - id: wugongshan
     name: 武功山徒步
@@ -87,13 +89,6 @@ albums:
         watermark: true
       - src: /img/gallery/wugongshan/retouch_2026100501425866.jpg
         watermark: true
-
-  - id: little-tin-box
-    name: 小铁盒
-    cover: /img/gallery/little-tin-box/gpt-tin-box.png
-    description: GPT 根据对我的了解生成的小铁盒。
-    photos:
-      - src: /img/gallery/little-tin-box/gpt-tin-box.png
 
 watermark:
   text: Kzzzza
