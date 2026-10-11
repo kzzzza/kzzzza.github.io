@@ -120,6 +120,11 @@ friends:
     intro_en: RoboParty's public knowledge base
     link: https://roboparty.feishu.cn/wiki/GvUxwKVeNiGa7kku6vEcvqfKn87
     group: learn
+  - title: Learning Research
+    intro: 科研入门与进阶经验，涵盖选题、实验、论文写作和学术报告
+    intro_en: Research advice on choosing problems, experiments, writing papers and presentations
+    link: https://github.com/pengsida/learning_research
+    group: learn
   - title: Tbox 导航
     title_en: Tbox
     intro: 只收录优质在线工具的导航站
