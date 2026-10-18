@@ -241,7 +241,8 @@ hexo.extend.generator.register('kz-translations', function(locals) {
       hexo.log.warn('[kz] translation %s points at a post that no longer exists (%s)', file, data.source);
       continue;
     }
-    if (post.hide) continue;
+    // The source opt-out also overrides translations already on disk.
+    if (post.hide || post.translate === false) continue;
 
     const originalRoute = routeKey(post.path);
     const localizedRoute = target + '/' + originalRoute;
@@ -498,4 +499,3 @@ hexo.extend.generator.register('kz-translations', function(locals) {
     return pages;
   });
 });
-

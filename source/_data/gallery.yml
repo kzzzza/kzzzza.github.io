@@ -90,6 +90,47 @@ albums:
       - src: /img/gallery/wugongshan/retouch_2026100501425866.jpg
         watermark: true
 
+  - id: '2026101'
+    name: '2026101'
+    cover: /img/gallery/2026101/18.jpg
+    photos:
+      - src: /img/gallery/2026101/01.jpg
+        watermark: true
+      - src: /img/gallery/2026101/02.jpg
+        watermark: true
+      - src: /img/gallery/2026101/03.jpg
+        watermark: true
+      - src: /img/gallery/2026101/04.jpg
+        watermark: true
+      - src: /img/gallery/2026101/05.jpg
+        watermark: true
+      - src: /img/gallery/2026101/06.jpg
+        watermark: true
+      - src: /img/gallery/2026101/07.jpg
+        watermark: true
+      - src: /img/gallery/2026101/08.jpg
+        watermark: true
+      - src: /img/gallery/2026101/09.jpg
+        watermark: true
+      - src: /img/gallery/2026101/10.jpg
+        watermark: true
+      - src: /img/gallery/2026101/11.jpg
+        watermark: true
+      - src: /img/gallery/2026101/12.jpg
+        watermark: true
+      - src: /img/gallery/2026101/13.jpg
+        watermark: true
+      - src: /img/gallery/2026101/14.jpg
+        watermark: true
+      - src: /img/gallery/2026101/15.jpg
+        watermark: true
+      - src: /img/gallery/2026101/16.jpg
+        watermark: true
+      - src: /img/gallery/2026101/17.jpg
+        watermark: true
+      - src: /img/gallery/2026101/18.jpg
+        watermark: true
+
 watermark:
   text: Kzzzza
   fontSize: 18px

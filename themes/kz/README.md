@@ -100,17 +100,16 @@ i18n:
 ### `bilingual` mode
 
 Content is written in `source_language` and served at its normal permalink.
-The **whole site** is then mirrored under `/<target_language>/` — posts, the
-post index, the archive and its year/month pages, the taxonomies, and every
-standalone page — with `hreflang` linking each pair.
+The theme generates a target-language section under `/<target_language>/`,
+including post listings, taxonomies and standalone pages, with `hreflang`
+linking each available language pair.
 
-The mirror is complete on purpose. A visitor reading in the target language
-must be able to use the nav, the tag chips and the archive without being
-dropped back into the source language, and the switcher must be on every
-document rather than only the ones that happen to be translated. So a section
-with a translation file uses it, and a section without one mirrors its source
-body: same text, right language shell, correct route. The only page with no
-switcher is the landing page, which belongs to no language.
+Posts are published in the target language only when a translation file exists
+and the source post does not set `translate: false`. Standalone pages use their
+translation when available and otherwise mirror the source body, keeping the
+navigation usable before all pages have been translated. Posts without a
+target-language version have no language switcher; neither does the landing
+page, which belongs to no language.
 
 ```yaml
 i18n:
@@ -168,13 +167,20 @@ the shell's title bar and the taxonomy chart).
 
 ```sh
 cp .env.example .env                  # then fill in DEEPSEEK_API_KEY
-npm run translate:check               # placeholder round-trip tests, no API calls
+npm run translate:check               # placeholder + post opt-out regression tests, no API calls
 npm run translate:status              # what is translated / stale / frozen
 npm run translate:dry                 # plan + cost estimate, no API calls
 npm run translate                     # translate what changed
 ```
 
 ### Keeping translations in sync
+
+To keep one post in Chinese, add the unquoted boolean `translate: false` to
+its source front matter in `source/_posts/`. This works for both notes and
+thoughts and takes precedence over `--force`, `--force-reviewed` and a
+translation's `reviewed: true`. Run `npm run build` and deploy to update the
+published pages; no translation API call is needed to disable English output.
+See [Front matter](#front-matter) for the publication behavior.
 
 `npm run translate` *is* the update command — there is no separate full/
 incremental mode. Editing one post and re-running touches only that post, and
@@ -241,10 +247,11 @@ posts keep their meaning:
 - `hide: true` — hidden from every listing; its permalink still works
 - `archive: true` — hidden from `/posts/` only
 - `sticky: N` — higher floats to the top of `/posts/`
-- `translate: false` — `tools/translate.mjs` skips it, so no `/en/` copy is
-  ever generated and the language switcher drops off that page by itself.
-  `hide` was the only way to do this before, and it also takes the post off
-  every listing on the site — the wrong price for "this one stays in Chinese".
+- `translate: false` — skips automatic translation and excludes the post from
+  English pages, listings and feeds, even if a translation already exists on
+  disk. The Chinese post keeps its normal visibility and has no language
+  switcher. Existing translation files are preserved; remove the flag or set
+  it to `true` to publish them again on the next build.
 
 ## Content tags
 
@@ -252,13 +259,14 @@ posts keep their meaning:
 `{% fold info @summary %}…{% endfold %}` are implemented in
 `scripts/tags.js` with this theme's markup.
 
-`{% verse %}…{% endverse %}` sets a quotation of a classical Chinese text
-vertically, right to left. It takes an optional mode and an optional source:
+`{% verse %}…{% endverse %}` sets a quotation vertically, right to left,
+or lyrics horizontally. It takes an optional mode and an optional source:
 
 ```
 {% verse %}                             韻文，一列一句
 {% verse prose %}                       散文，自動折列
 {% verse prose @王國維《人間詞話》 %}       兩者都給
+{% verse lyrics @作者《歌名》 %}          歌词，横排并保留空行分节
 ```
 
 It differs from the tags above in two ways, both deliberate:
@@ -270,7 +278,7 @@ It differs from the tags above in two ways, both deliberate:
   thing to the translator as one opaque token, so it reaches the English
   pages in the script it was quoted in.
 
-The two modes are not a preference. They set differently:
+The modes have different line-breaking rules:
 
 - **`verse`** (default) — a column *is* a line, so a line must never wrap:
   「舉頭望明月，低頭思故鄉」 across two columns is two lines that were never
@@ -286,6 +294,31 @@ The two modes are not a preference. They set differently:
   that is what makes the 70vh cap safe here — a longer passage becomes more
   columns rather than fewer characters. Each source line still starts its own
   column, the way a new paragraph does on a printed page.
+- **`lyrics`** — horizontal text, one source line per lyric line, with empty
+  lines preserved as stanza breaks. Long lines wrap within the article width,
+  including on mobile; there is no 32-character limit or height cap. Optional
+  attribution follows the lyrics. Text and attribution are escaped as plain
+  text, and digits keep their horizontal layout.
+
+All three modes inherit `font.verse` through `--font-verse` and use the same
+`source/fonts/verse.woff2` subset. Run `npm run versefont` after adding new
+characters to lyrics, just as for vertical quotations, then run
+`npm run versefont:check` and commit `source/fonts/`. Changing the font in
+`tools/versefont.mjs` changes all three modes together. Lyrics are also covered
+by the existing whole-block translation protection and remain unchanged in
+English translations.
+
+`npm run verse:check` checks rendering, stanza breaks, escaping, compatibility
+with the vertical modes and subset scanning for lyrics in both languages.
+
+```text
+{% verse lyrics @作者《歌名》 %}
+第一行歌词
+第二行歌词
+
+下一节歌词
+{% endverse %}
+```
 
 Write the quotation in whichever script your source uses — traditional or
 simplified, both are fine. What matters is that **nothing converts it**:

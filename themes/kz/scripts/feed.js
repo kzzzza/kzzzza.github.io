@@ -180,6 +180,7 @@ hexo.extend.generator.register('kz-feed', function(locals) {
   for (const { file, data } of shared.listTranslations(hexo, cfg)) {
     const post = bySource.get(shared.sourceKey(data.source));
     if (!post) continue; // i18n.js already warns about this file
+    if (post.translate === false) continue;
     jobs.push(
       hexo.post
         .render(null, { content: data._content || '', engine: 'md' })

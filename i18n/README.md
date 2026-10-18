@@ -16,7 +16,36 @@ turns them into real static pages under `/en/`, which is what makes the English
 side indexable. Regenerating them requires an API key (`DEEPSEEK_API_KEY` in `.env`); the
 build does not.
 
-## Front matter
+## Chinese-only posts
+
+To keep a note or thought in Chinese only, add `translate: false` (an unquoted
+YAML boolean) to the original post in `source/_posts/`:
+
+```yaml
+---
+title: 只保留中文的文章
+date: 2026-10-17 12:00:00
+translate: false
+---
+```
+
+The translator skips it even with `--force` or `--force-reviewed`. The theme
+excludes it from English pages, listings and feeds even if its translation file
+already exists or is marked `reviewed: true`. The Chinese page keeps its normal
+visibility and has no language switcher.
+
+Run `npm run translate:status` to check for `(translate: false)`, then
+`npm run build` and deploy the result. Disabling English output needs no API key.
+
+Translation files are preserved. Remove the flag or set it to `true` and rebuild
+to publish existing translations again. If there is no translation yet, or the
+source has changed, run `npm run translate` first. Omitting the flag keeps the
+default translation behavior.
+
+The source flag controls translation and publication. The `reviewed` field in
+the English file controls whether automatic translation may overwrite edits.
+
+## Translation front matter
 
 | Field | Meaning |
 | --- | --- |

@@ -22,7 +22,7 @@
  *     one paragraph re-translates one chunk.
  *   - `reviewed: true` in an output file freezes it. Human edits always win.
  *   - `translate: false` in a source document's front matter skips it, and
- *     with no output file the theme emits no /en/ copy of it either.
+ *     for posts the theme also ignores any existing English output file.
  *
  * Usage:
  *   cp .env.example .env && $EDITOR .env   # set DEEPSEEK_API_KEY
@@ -511,13 +511,9 @@ async function main() {
       continue;
     }
 
-    // `translate: false` opts one document out and leaves everything else
-    // about it alone. `hide` was the only existing way to keep a post out
-    // of here, and it also takes the post off every listing on the site —
-    // the wrong price for "this one stays in Chinese". With no
-    // i18n/en/<name>.md the mirror emits no /en/ copy and kz_alternate()
-    // returns null, so the language switcher drops off that page by
-    // itself; nothing in the theme has to know.
+    // The source opt-out wins even over --force / --force-reviewed.
+    // Keep existing translations on disk; post and feed generators also
+    // honour this flag, so an old translation cannot keep a post bilingual.
     if (parsed.translate === false) {
       console.log(`— ${unit.label}  (translate: false)`);
       skipped++;

@@ -13,9 +13,10 @@
     "asciify": "node tools/asciify.mjs",
     "versefont": "node tools/versefont.mjs",
     "versefont:check": "node tools/versefont.mjs --check",
+    "verse:check": "node tools/tests/verse.mjs",
     "translate": "node tools/translate.mjs",
     "translate:dry": "node tools/translate.mjs --dry-run",
-    "translate:check": "node tools/check-protect.mjs",
+    "translate:check": "node tools/check-protect.mjs && node tools/tests/translation-opt-out.mjs",
     "translate:status": "node tools/translate.mjs --status",
     "css:check": "node tools/check-css.mjs"
   },

@@ -62,8 +62,13 @@ hexo.extend.tag.register('fold', (args, content) => {
  * 古今之成大事業、大學問者…
  * {% endverse %}
  *
- * A quotation of a classical Chinese text, set vertically the way it was
- * printed. Three things make it different from every other tag here:
+ * {% verse lyrics @作者《歌名》 %}      歌词，横排并保留空行分节
+ * 第一行歌词
+ * 第二行歌词
+ * {% endverse %}
+ *
+ * Quotations and lyrics share the same font and translation protection.
+ * Three things make this different from every other tag here:
  *
  * 1. The content is NOT run through the markdown renderer. A poem is
  *    verbatim text — `*` is a character, not emphasis, and a blank line is
@@ -76,8 +81,7 @@ hexo.extend.tag.register('fold', (args, content) => {
  *    简→繁 is one-to-many and gets 云/雲 and 卷/捲 wrong in exactly the
  *    pre-Tang texts worth quoting.
  *
- * The two modes exist because verse and prose are set differently, not as
- * a preference:
+ * The modes have different line-breaking rules:
  *
  *   verse (default)  A column IS a line, so a line must never wrap —
  *                    「舉頭望明月，低頭思故鄉」 split across two columns is
@@ -90,8 +94,11 @@ hexo.extend.tag.register('fold', (args, content) => {
  *                    into column after column, right to left. Wrapping is
  *                    correct here, so the 70vh cap is safe: it makes more
  *                    columns instead of losing characters.
+ *   lyrics           Horizontal lines, with blank lines separating stanzas.
+ *                    Long lines wrap to the available width, with no height
+ *                    cap or vertical verse's 32-character limit.
  */
-const MODES = ['verse', 'prose'];
+const MODES = ['verse', 'prose', 'lyrics'];
 
 /*
  * Guard rail. In verse mode a line cannot wrap, so a pasted paragraph
@@ -126,7 +133,9 @@ hexo.extend.tag.register('verse', function (args, content) {
     throw new Error(`verse: no such mode: ${mode}${where} — use one of ${MODES.join(', ')}`);
   }
 
-  const raw = String(content).split('\n').map(l => l.trim()).filter(Boolean);
+  const body = String(content).trim();
+  const sourceLines = body ? body.split(/\r?\n/).map(l => l.trim()) : [];
+  const raw = mode === 'lyrics' ? sourceLines : sourceLines.filter(Boolean);
 
   if (mode === 'verse') {
     const long = raw.find(l => l.length > MAX_VERSE_LINE);
@@ -140,10 +149,11 @@ hexo.extend.tag.register('verse', function (args, content) {
     }
   }
 
-  const lines = raw.map(l => '<span class="verse-line">' + verseText(l) + '</span>');
-  if (src) lines.push('<span class="verse-src">' + verseText(src.trim()) + '</span>');
+  const text = mode === 'lyrics' ? escapeHtml : verseText;
+  const lines = raw.map(l => '<span class="verse-line">' + text(l) + '</span>');
+  if (src) lines.push('<span class="verse-src">' + text(src.trim()) + '</span>');
 
-  const cls = mode === 'prose' ? 'verse is-prose' : 'verse';
+  const cls = mode === 'verse' ? 'verse' : 'verse is-' + mode;
   return '<div class="' + cls + '"><div class="verse-inner">' + lines.join('') + '</div></div>';
 }, { ends: true });
 

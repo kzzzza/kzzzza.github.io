@@ -112,6 +112,7 @@ const VERSE_B = '{% verse @蘇軾《水調歌頭》 %}\n明月幾時有\n{% endv
 // form a quoted 詞話 paragraph takes, which is the longest thing here and
 // the worst one to leak.
 const VERSE_PROSE = '{% verse prose @王國維《人間詞話》 %}\n古今之成大事業、大學問者，必經過三種之境界。\n{% endverse %}';
+const VERSE_LYRICS = '{% verse lyrics @示例作者《示例歌名》 %}\n第一行歌词\n第二行歌词\n\n下一节歌词\n{% endverse %}';
 
 const fixtures = [
   ['a verse block', `前面一段。\n\n${VERSE_A}\n\n後面一段。`, ['白髮三千丈', '緣愁似個長']],
@@ -119,7 +120,9 @@ const fixtures = [
   ['two verse blocks keep the prose between them', `${VERSE_A}\n\n中間这段要翻译。\n\n${VERSE_B}`, ['白髮三千丈', '明月幾時有']],
   ['a note block beside a verse block', `${NOTE_BLOCK}\n\n${VERSE_A}`, ['白髮三千丈']],
   ['a verse block in prose mode', VERSE_PROSE, ['古今之成大事業', '王國維']],
-  ['prose and verse modes together', `${VERSE_PROSE}\n\n中間这段要翻译。\n\n${VERSE_A}`, ['古今之成大事業', '白髮三千丈']]
+  ['prose and verse modes together', `${VERSE_PROSE}\n\n中間这段要翻译。\n\n${VERSE_A}`, ['古今之成大事業', '白髮三千丈']],
+  ['horizontal lyrics with stanza breaks', VERSE_LYRICS, ['第一行歌词', '下一节歌词', '示例作者']],
+  ['lyrics and vertical prose together', `${VERSE_LYRICS}\n\n中間这段要翻译。\n\n${VERSE_PROSE}`, ['第一行歌词', '古今之成大事業']]
 ];
 
 for (const [what, source, hidden] of fixtures) {

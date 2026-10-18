@@ -63,6 +63,7 @@ tags: [Python]           # 领域，可多个，可留空
 hide: true       # 全站隐藏，permalink 仍可访问
 archive: true    # 只在 /notes/ 隐藏
 sticky: 100      # 数字越大越靠前
+translate: false # 只保留中文版本，跳过英文翻译和发布
 ```
 
 写完删掉模板里那段注释。
@@ -97,6 +98,33 @@ npm run translate                # 翻有变动的部分
 cp .env.example .env
 $EDITOR .env                     # 填 DEEPSEEK_API_KEY
 ```
+
+#### 单篇文章只保留中文
+
+某篇文章只想保留中文时，在文章顶部两个 `---` 之间加上 `translate: false`（布尔值，不加引号）：
+
+```yaml
+---
+title: 只保留中文的文章
+date: 2026-10-17 12:00:00
+translate: false
+---
+```
+
+这个字段写在 `source/_posts/` 下的中文原文中，笔记和随想都适用。不写时维持默认翻译行为。
+
+设为 `false` 后，翻译脚本会跳过该文章，`--force` 和 `--force-reviewed` 也不会覆盖这个设置。即使已有 `i18n/en/` 译文，构建时也会移除该文章的英文页面、英文列表条目和英文 RSS 条目，中文文章不再显示语言切换入口，中文正文和列表展示保持原有设置。
+
+改完运行：
+
+```bash
+npm run translate:status         # 该文章应显示 (translate: false)
+npm run build                    # 更新页面，无需调用翻译 API
+```
+
+部署后线上生效。已有译文文件会保留；删除这个字段或改成 `translate: true` 后，重新构建即可恢复发布已有译文。如果还没有译文，或中文内容已经更新，先运行 `npm run translate`。
+
+`reviewed: true` 写在英文译文中，用来保留人工校对结果；`translate: false` 写在中文原文中，用来关闭该文章的英文翻译和发布。
 
 ### 1.6 检查并部署
 
@@ -160,18 +188,31 @@ $EDITOR source/_posts/九月的一些零碎.md
 {% endverse %}
 ```
 
+引用歌词用 `lyrics` 模式横排显示，空行用于分节，`@` 后可选填作者和歌名：
+
+```text
+{% verse lyrics @作者《歌名》 %}
+第一行歌词
+第二行歌词
+
+下一节歌词
+{% endverse %}
+```
+
 规则：
 
 - 一行一句，照抄原文。繁体简体都行，但**不会自动转换**，写什么就是什么
 - 块内不会被翻译成英文
 - 韵文模式单行超过 32 字会**构建失败**，改用 `prose`
+- `lyrics` 模式保留换行和空行，长句在窄屏自动折行，不受 32 字限制
 
-verse 块用行书字体（志莽行书）竖排显示。字体是按**用到的字**裁出来的子集，
+`verse` 和 `prose` 模式竖排，`lyrics` 模式横排，共用 `font.verse` 字体配置和同一份字体子集（当前为马善政楷书）。字体是按**用到的字**裁出来的子集，
 所以**写了新的 verse 块就要重跑一次**，否则新字会悄悄退回站点衬线体：
 
 ```bash
 npm run versefont                # 重建 source/fonts/verse.woff2
 npm run versefont:check          # 检查有没有字漏在子集外
+npm run verse:check              # 检查横竖排渲染、歌词分节和字体扫描
 ```
 
 `versefont` 需要 `uv`（`brew install uv`），`versefont:check` 不需要。
@@ -190,6 +231,8 @@ npm run server
 npm run translate:status
 npm run translate
 ```
+
+随想只保留中文时，在中文原文的 front matter 加上 `translate: false`，用法见[单篇文章只保留中文](#单篇文章只保留中文)。
 
 ### 2.6 检查并部署
 
@@ -399,6 +442,8 @@ npm run css:check
 
 ### verse 字体
 
+横排的 `{% verse lyrics %}` 和竖排的 `{% verse %}`、`{% verse prose %}` 共用这套流程。更换字体后，三个模式会一起生效。
+
 写了新的 `{% verse %}` 块之后，**必须重跑一次子集**，否则新出现的字会悄悄退回
 站点衬线体（页面不报错，一首词里混几个别的字体）：
 
@@ -420,8 +465,8 @@ npm run versefont                # 重新下载、裁子集、换 OFL.txt 和清
 npm run server                   # 看一眼
 ```
 
-现用：志莽行书（268 KB / 899 字）。备选 `mashanzheng` 马善政楷书（370 KB，最易读）、
-`longcang` 龙藏（332 KB）。用别的字体就把 `url` 换成任何 curl 得到的 ttf 直链，
+现用 `mashanzheng` 马善政楷书。也可选脚本中预留的 `zhimangxing` 志莽行书、
+`longcang` 龙藏。子集大小随引用文字变化，用别的字体就把 `url` 换成任何 curl 得到的 ttf 直链，
 但**必须确认许可证允许网络嵌入** —— 方正行楷这类商用字体不行。
 
 完整字体不进仓库（按需下到 gitignore 的 `.cache/`），只有子集 woff2、`OFL.txt`
@@ -473,11 +518,12 @@ npm run translate                 # 翻有变动的
 npm run translate:dry             # 出计划和费用，不调 API
 npm run translate -- --only rl    # 只翻文件名含 rl 的
 npm run translate -- --force      # 全部重翻
-npm run translate:check           # 测管线，不需要密钥
+npm run translate:check           # 检查翻译保护和文章开关，不需要密钥
 
 # verse 字体（写了 {% verse %} 才用得上）
 npm run versefont                 # 重建子集字体，需要 uv
 npm run versefont:check           # 有没有字漏在子集外
+npm run verse:check               # 横竖排渲染、歌词分节和字体扫描
 
 # 图
 npm run images                    # 看要压哪些，不写

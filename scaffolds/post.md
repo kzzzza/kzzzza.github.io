@@ -11,5 +11,6 @@ tags:
         （不要把体裁写进 tags，两栏不共用词表）
 
   可选：hide: true 全站隐藏 · archive: true 只在首页隐藏 · sticky: 100 置顶
+        translate: false 只保留中文，跳过英文翻译和发布
   写完删掉这段注释。
 -->

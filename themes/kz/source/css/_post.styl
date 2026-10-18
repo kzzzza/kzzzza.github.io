@@ -496,6 +496,29 @@
     letter-spacing 0
     color var(--muted)
 
+  // Lyrics share the verse font, but flow left to right and keep stanza
+  // breaks. Long lines wrap within the article, including unbroken Latin.
+  .verse.is-lyrics
+    direction ltr
+    overflow visible
+
+  .verse.is-lyrics .verse-inner
+    writing-mode horizontal-tb
+    margin-right 0
+    padding 0.4em 0 0.4em 1em
+    border-right 0
+    border-left 1px solid var(--accent)
+
+  .verse.is-lyrics .verse-line
+    white-space pre-wrap
+    overflow-wrap anywhere
+    min-height 2.1em
+
+  .verse.is-lyrics .verse-src
+    white-space normal
+    overflow-wrap anywhere
+    margin-top 0.8em
+
   // Latin and digits inside a vertical line lie on their side by default;
   // a year or a short number reads better stood upright in one square.
   .verse-num
