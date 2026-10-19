@@ -67,6 +67,15 @@ albums:
       - src: /img/gallery/little-tin-box/gpt-tin-box.png
         caption: GPT 根据对我的了解生成的小铁盒。
 
+  - name: Slay the Spire 2
+    cover: /img/gallery/Slay-the-Spire2/1.png
+    description: Slay the Spire2 爽局留档
+    photos:
+      - src: /img/gallery/Slay-the-Spire2/1.png
+        caption: 2026.10.19每日挑战，超级小卡组+5x吊杀+钢笔尖=9min57s极速通关。（我不知道啊，那个boss一脚就被踹死了）
+        watermark: true
+
+
   - id: wugongshan
     name: 武功山徒步
     cover: /img/gallery/wugongshan/IMG_20260928_062207.jpg

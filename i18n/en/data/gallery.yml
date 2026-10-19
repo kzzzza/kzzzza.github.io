@@ -3,10 +3,10 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: d0f3284f67dd341ca2e23819b83955e91063d283b0b4979d093b074ccfd1b43b
+source_hash: f7b77865e9f5cdc4be3806be05b2bde54545ee6f0a4d48e0fe38f164883e19be
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-10-18'
+translated_at: '2026-10-19'
 reviewed: false
 albums:
   - cover: /img/gallery/wallpaper001.jpg
@@ -20,13 +20,13 @@ albums:
       - src: /img/gallery/ds3.jpg
         caption: 2025 Problem F national second prize on-site evaluation photos kept for record
       - src: /img/gallery/ds4.jpg
-        caption: 'My most satisfying spectrogram: mixed analog-digital transmit-receive system'
+        caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
       - src: /img/gallery/food.jpg
         caption: taste
       - src: /img/gallery/wallpaper001.jpg
-        caption: Summer 2025, the most beautiful clouds in Nanjing, photo 1
+        caption: Summer 2025, the most beautiful clouds in Nanjing, photo one
       - src: /img/gallery/wallpaper002.jpg
-        caption: Summer 2025, the most beautiful clouds in Nanjing, photo 2
+        caption: Summer 2025, the most beautiful clouds in Nanjing, photo two
       - src: /img/gallery/wallpaper003.jpg
         caption: The asphalt road at the west gate of Xianlin Campus
       - src: /img/gallery/wallpaper004.jpg
@@ -42,15 +42,23 @@ albums:
       - src: /img/gallery/sy_26328_4.jpg
         caption: Xuanwu Lake
       - src: /img/gallery/sy_26328_5.jpg
-        caption: 2026.3.28, back in Xianlin, candid shot outside Fang Zhaozhou Gymnasium
+        caption: 2026.3.28, back in Xianlin, snapped outside Fang Zhaozhou Gymnasium
   - cover: /img/gallery/mine_best.png
     name: Inspiration
-    description: A personal stash of some interesting things
+    description: A personal stash of interesting things
     photos:
       - src: /img/gallery/mine_best.png
         caption: Minesweeper simple best
       - src: /img/gallery/little-tin-box/gpt-tin-box.png
         caption: The little tin box GPT generated based on what it knows about me.
+  - cover: /img/gallery/Slay-the-Spire2/1.png
+    name: Slay the Spire 2
+    description: Slay the Spire 2 satisfying run kept for record
+    photos:
+      - src: /img/gallery/Slay-the-Spire2/1.png
+        caption: >-
+          2026.10.19 daily challenge, super small deck + 5x hanging kill + pen nib = 9min57s
+          speedrun clear. (I don't know, that boss got kicked to death in one hit)
   - cover: /img/gallery/wugongshan/IMG_20260928_062207.jpg
     name: Wugong Mountain hike
     description: ''
