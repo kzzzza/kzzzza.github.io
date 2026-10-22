@@ -2,7 +2,7 @@
 title: VS Code Remote-SSH 导致 Git Push 失败的问题
 date: 2026-10-22 14:59:12
 kind: bug
-tags: vscode ssh git
+tags: ssh
 ---
 
 
