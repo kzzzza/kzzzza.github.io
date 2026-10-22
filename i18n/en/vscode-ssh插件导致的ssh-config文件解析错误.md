@@ -1,6 +1,6 @@
 ---
 source: source/_posts/vscode-ssh插件导致的ssh-config文件解析错误.md
-source_hash: 710e8fe2e7a62b84357ec8a92ad93b6bd5ed518c6cfb68682d806fa8869d31f0
+source_hash: 3b7b30acf7782f80d78b65c02bc0c3b274fbf71c67384e2c2b390a348cc50505
 title: VS Code Remote-SSH Causing Git Push Failure
 lang: en
 translator: deepseek/deepseek-v4-pro
@@ -8,11 +8,9 @@ translated_at: '2026-10-22'
 reviewed: false
 ---
 
-## Recording a Git Push Failure Caused by VS Code Remote-SSH
-
 ### Problem Description
 
-Today, when using Git Push in VS Code, the following error suddenly appeared:
+Today, while using Git Push in VS Code, the following error suddenly appeared:
 
 ```bash
 > git push origin master:master
@@ -25,11 +23,11 @@ fatal: Could not read from remote repository.
 
 ### Cause Analysis
 
-After troubleshooting, I found that the problem was in the `~/.ssh/config` configuration file.
+After investigation, the issue was traced to the `~/.ssh/config` configuration file.
 
-Previously, when I used the **Add New SSH Host** feature built into the VS Code Remote-SSH extension to add a remote host, the extension automatically rewrote the SSH configuration file, causing the spaces between some configuration items and their end-of-line comments to be lost.
+Previously, when I used the **Add New SSH Host** feature built into the VS Code Remote-SSH plugin to add a remote host, the plugin automatically rewrote the SSH configuration file, causing the spaces between some configuration items and their end-of-line comments to be lost.
 
-The error was as follows:
+The error is as follows:
 
 The original configuration looked like this:
 
@@ -40,7 +38,7 @@ Host *
     AddKeysToAgent yes # 自动把密钥加入 ssh-agent
 ```
 
-After adding a host with the SSH extension, the extension automatically rewrote the .ssh/config file, and after processing it became the following format:
+After using the SSH plugin to add a host, the plugin automatically rewrote the .ssh/config file, and after processing it became the following format:
 
 ```sshconfig
 Host *
@@ -49,4 +47,4 @@ Host *
     AddKeysToAgent yes# 自动把密钥加入 ssh-agent
 ```
 
-Because the parameter values were directly connected to `#`, OpenSSH could not parse the configuration items correctly, which caused SSH initialization to fail, which in turn affected Git Push, and the SSH extension also became unusable.
+Because the parameter values are directly connected to `#`, OpenSSH cannot correctly parse the configuration items, which causes SSH initialization to fail, thereby affecting Git Push, and the SSH plugin also becomes unusable.

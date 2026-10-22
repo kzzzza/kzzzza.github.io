@@ -5,9 +5,6 @@ kind: bug
 tags: ssh
 ---
 
-
-## 记录一次 VS Code Remote-SSH 导致 Git Push 失败的问题
-
 ### 问题描述
 
 今天在 VS Code 中使用 Git Push 时，突然出现以下报错：
