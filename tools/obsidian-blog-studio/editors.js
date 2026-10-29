@@ -1,0 +1,51 @@
+"use strict";
+const {clone}=require('./content');
+const GALLERY='amber-blog-gallery',LINKS='amber-blog-links';
+function createEditors({ItemView,Setting,FormModal,Notice,button,header}){
+ class ContentEditor extends ItemView {
+  constructor(leaf,plugin){super(leaf);this.plugin=plugin;this.dirty=false;this.selection=null;}
+  getState(){return this.snapshot&&this.dirty?{draft:clone(this.data),base:this.snapshot.raw,selection:this.selection}:{selection:this.selection};}
+  async setState(state,result){await super.setState(state,result);if(!this.snapshot)this.read();this.selection=state?.selection??null;if(state?.draft){this.data=clone(state.draft);this.snapshot.raw=state.base;this.dirty=true;}this.render();}
+  async onOpen(){this.contentEl.addClass('bs-panel','bs-content-editor');try{this.read(false);const state=this.plugin.content.readDraft(this.kind);if(state?.draft){this.data=clone(state.draft);this.snapshot.raw=state.base;this.dirty=true;this.selection=state.selection??null;if(state.tab)this.tab=state.tab;}}catch(e){this.error=e.message;}this.render();}
+  onClose(){if(this.dirty&&this.snapshot){try{this.plugin.content.writeDraft(this.kind,this.getState());}catch(e){new Notice("未保存表单备份失败："+e.message);}}}
+  read(clear=true){if(clear)this.plugin.content.clearDraft(this.kind);this.snapshot=this.kind==='gallery'?this.plugin.content.gallery():this.plugin.content.links();this.data=clone(this.snapshot.data);this.dirty=false;this.error=null;}
+  changed(){this.dirty=true;this.statusEl?.setText('有未保存修改');this.app.workspace.requestSaveLayout();}
+  async save(){if(this.saving)return;this.saving=true;try{this.snapshot=this.kind==='gallery'?this.plugin.content.saveGallery(this.snapshot,this.data):this.plugin.content.saveLinks(this.snapshot,this.data);this.dirty=false;this.error=null;this.plugin.content.clearDraft(this.kind);this.app.workspace.requestSaveLayout();this.render();new Notice('已保存到博客源文件。');}finally{this.saving=false;}}
+  discard(action){if(!this.dirty){action();return;}new FormModal(this.app,'放弃未保存修改？',(root,modal)=>{root.createEl('p',{text:'仅放弃本次表单修改；已导入的图片文件会保留。'});button(root,'继续编辑',()=>modal.close());button(root,'放弃修改',()=>{modal.close();action();});}).open();}
+  field(parent,name,value,change,multi=false){const s=new Setting(parent).setName(name);const build=t=>{t.setValue(String(value??''));t.onChange(v=>{change(v);this.changed();});if(multi)t.inputEl.rows=3;};if(multi)s.addTextArea(build);else s.addText(build);return s;}
+  bar(title){const root=this.contentEl;root.empty();const head=root.createDiv({cls:'bs-editor-head'});header(head,title);const actions=head.createDiv({cls:'bs-action-row'});button(actions,'保存',()=>this.save(),'bs-button is-primary');button(actions,'重新载入',()=>this.discard(()=>{this.read();this.render();}));button(actions,'站点预览',()=>this.plugin.previewPage(this.kind==='gallery'?'gallery/':'links/'));this.statusEl=head.createDiv({cls:'bs-hint',text:this.dirty?'有未保存修改':'已保存'});if(this.error)root.createDiv({cls:'bs-error',text:this.error});return root;}
+ }
+ class GalleryEditor extends ContentEditor {
+  constructor(leaf,plugin){super(leaf,plugin);this.kind='gallery';}
+  getViewType(){return GALLERY;}getDisplayText(){return '相册编辑器';}getIcon(){return 'images';}
+  render(){if(!this.contentEl.isConnected)return;const root=this.bar('相册');if(!this.data){root.createDiv({cls:'bs-empty',text:this.error||'相册尚未载入。'});return;}
+   const tools=root.createDiv({cls:'bs-action-row'});button(tools,'＋ 新相册',()=>this.newAlbum());if(this.selection!==null)button(tools,'全部相册',()=>{this.selection=null;this.render();});
+   if(this.selection===null||!this.data.albums[this.selection]){const grid=root.createDiv({cls:'bs-album-grid'});this.data.albums.forEach((album,i)=>{const card=button(grid,'',()=>{this.selection=i;this.render();},'bs-album-card',album.name);this.image(card,album.cover);const box=card.createDiv();box.createEl('h3',{text:album.name});box.createDiv({cls:'bs-hint',text:(album.photos||[]).length+' 张照片'});if(album.description)box.createEl('p',{text:album.description});});if(!this.data.albums.length)grid.createDiv({cls:'bs-empty',text:'还没有相册，点击“新相册”开始。'});return;}
+   const album=this.data.albums[this.selection],info=root.createDiv({cls:'bs-editor-form'});this.field(info,'相册名称',album.name,v=>album.name=v);this.field(info,'相册描述',album.description,v=>album.description=v,true);info.createDiv({cls:'bs-path',text:'图片目录 · img/gallery/'+this.plugin.content.albumFolder(album,this.selection)});
+   const add=root.createDiv({cls:'bs-dropzone'});add.createSpan({text:'将图片拖到这里，或 '});button(add,'添加照片',()=>input.click());const input=add.createEl('input',{attr:{type:'file',accept:'image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/svg+xml',multiple:''}});input.hidden=true;input.addEventListener('change',()=>{void this.addFiles([...input.files]).catch(e=>new Notice(e.message));input.value='';});
+   add.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.stopPropagation();add.addClass('is-over');}});add.addEventListener('dragleave',()=>add.removeClass('is-over'));add.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();add.removeClass('is-over');void this.addFiles([...e.dataTransfer.files]).catch(e=>new Notice(e.message));});
+   add.addEventListener('paste',e=>{const files=[...(e.clipboardData?.files||[])];if(files.length){e.preventDefault();e.stopPropagation();void this.addFiles(files).catch(error=>new Notice(error.message));}});add.tabIndex=0;add.setAttribute('aria-label','照片导入区，可拖入或粘贴图片');
+   root.createDiv({cls:'bs-hint',text:'图片按相册归档，导入后保留原文件；修改描述或封面后点击保存。点击导入区可粘贴剪贴板图片。'});
+   const grid=root.createDiv({cls:'bs-photo-grid'});album.photos.forEach((photo,i)=>{const card=grid.createDiv({cls:'bs-photo-card'});this.image(card,photo.src);card.createDiv({cls:'bs-path',text:photo.src});this.field(card,'照片描述',photo.caption,v=>photo.caption=v,true);const actions=card.createDiv({cls:'bs-action-row'});button(actions,album.cover===photo.src?'当前封面':'设为封面',()=>{album.cover=photo.src;this.changed();this.render();});new Setting(card).setName('显示水印').addToggle(t=>t.setValue(photo.watermark===true).onChange(v=>{photo.watermark=v;this.changed();}));});
+  }
+  image(parent,src){if(!src){parent.createDiv({cls:'bs-image-placeholder',text:'暂无封面'});return;}const img=parent.createEl('img',{attr:{src:this.plugin.content.resourceURL(src,this.app.vault.adapter),alt:'',loading:'lazy'}});img.addEventListener('error',()=>{img.addClass('is-missing');img.alt='图片暂不可用';});}
+  newAlbum(){new FormModal(this.app,'新相册',(root,modal)=>{const model={name:'',description:''};new Setting(root).setName('相册名称').addText(t=>{t.inputEl.focus();t.onChange(v=>model.name=v.trim());});new Setting(root).setName('描述').addTextArea(t=>t.onChange(v=>model.description=v));button(root,'创建相册',()=>{if(!model.name)throw Error('请填写相册名称。');const id='album-'+window.moment().format('YYYYMMDD-HHmmss')+'-'+Math.random().toString(36).slice(2,6);this.data.albums.push({...model,id,cover:'',photos:[]});this.selection=this.data.albums.length-1;this.changed();modal.close();this.render();},'bs-button is-primary');}).open();}
+  async addFiles(files){if(this.importing)return;if(!files.length)return;const album=this.data.albums[this.selection];if(!album)throw Error('请先选择相册。');this.importing=true;try{const imported=await this.plugin.content.importImages(files,'img/gallery/'+this.plugin.content.albumFolder(album,this.selection));album.photos.push(...imported.map(i=>({src:i.url,caption:'',watermark:false})));if(!album.cover)album.cover=imported[0].url;this.changed();this.render();new Notice('已导入 '+imported.length+' 张照片，点击保存更新相册。');}finally{this.importing=false;}}
+ }
+ class LinksEditor extends ContentEditor {
+  constructor(leaf,plugin){super(leaf,plugin);this.kind='links';this.tab='friends';}
+  getViewType(){return LINKS;}getDisplayText(){return '链接导航编辑器';}getIcon(){return 'compass';}
+  getState(){return {...super.getState(),tab:this.tab};}
+  async setState(state,result){this.tab=state?.tab==='nav'?'nav':'friends';await super.setState(state,result);}
+  render(){if(!this.contentEl.isConnected)return;const root=this.bar('链接导航');if(!this.data)return;const tabs=root.createDiv({cls:'bs-filter-row'});for(const [key,title] of [['friends','链接导航'],['nav','首页菜单']])button(tabs,title,()=>{this.tab=key;this.render();},'bs-filter'+(this.tab===key?' is-active':''));
+   if(this.tab==='friends'){const groups=root.createDiv();this.field(groups,'分组顺序（逗号分隔）',this.data.link_groups.join(', '),v=>{this.data.link_groups=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean);});root.createDiv({cls:'bs-hint',text:'分组标识对应主题语言文件中的名称；新增分组没有翻译时显示标识本身。'});}
+   button(root,'＋ 添加'+(this.tab==='friends'?'链接':'菜单'),()=>{this.data[this.tab].push(this.tab==='friends'?{title:'新链接',intro:'',link:'https://example.com',group:this.data.link_groups[0]||'site'}:{text:'新菜单',url:'/'});this.changed();this.render();});
+   const list=root.createDiv({cls:'bs-links-list'});this.data[this.tab].forEach((entry,i)=>{const card=list.createDiv({cls:'bs-link-card'}),tools=card.createDiv({cls:'bs-link-tools'});tools.createEl('h3',{text:(i+1)+'. '+(entry.title||entry.text)});const reorder=(delta)=>{const items=this.data[this.tab],j=i+delta;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]];this.changed();this.render();};const up=button(tools,'↑',()=>reorder(-1),'bs-button','向上移动');up.disabled=i===0;const down=button(tools,'↓',()=>reorder(1),'bs-button','向下移动');down.disabled=i===this.data[this.tab].length-1;button(tools,'移除',()=>{this.data[this.tab].splice(i,1);this.changed();this.render();});
+    const fields=this.tab==='friends'?[['title','名称'],['link','网址'],['intro','描述'],['group','分组标识'],['avatar','头像地址（可选）']]:[['text','名称 / 语言键'],['url','地址']];for(const [key,name] of fields)this.field(card,name,entry[key],v=>entry[key]=v);
+    if(this.tab==='friends'){const more=card.createEl('details');more.createEl('summary',{text:'英文页面字段（可选）'});for(const [key,name] of [['title_en','英文名称'],['intro_en','英文描述'],['link_en','英文地址']])this.field(more,name,entry[key],v=>{if(v)entry[key]=v;else delete entry[key];});}
+   });root.createDiv({cls:'bs-hint',text:'只更新导航字段，身份信息和其他主题设置保持原样。主题配置保存后，需要重启本地预览才能看到新配置。'});
+  }
+ }
+ return {GalleryEditor,LinksEditor};
+}
+module.exports={createEditors,GALLERY,LINKS};

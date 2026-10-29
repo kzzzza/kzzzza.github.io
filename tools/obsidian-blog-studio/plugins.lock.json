@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "id": "obsidian-git",
+      "name": "Git",
+      "version": "2.42.0",
+      "repo": "Vinzent03/obsidian-git",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Vinzent03/obsidian-git#license",
+      "profile": "blog",
+      "files": [
+        {
+          "name": "manifest.json",
+          "sha256": "7ad98e8cce157e9846b47941c6a7cb9b022bc9d5c6d11782290e7a7a164b470d",
+          "bytes": 356,
+          "downloadUrl": "https://api.github.com/repos/Vinzent03/obsidian-git/releases/assets/653817231?download=1"
+        },
+        {
+          "name": "main.js",
+          "sha256": "496db148bcea4169f455e234bb02f08f8c50c317c0ad5afde3b27c0904daf133",
+          "bytes": 813552,
+          "downloadUrl": "https://api.github.com/repos/Vinzent03/obsidian-git/releases/assets/653817233?download=1"
+        },
+        {
+          "name": "styles.css",
+          "sha256": "f30ad2ca42fefe3b704c548f7747d285c2038fa4ce90601e68fe6fd660494052",
+          "bytes": 23414,
+          "downloadUrl": "https://api.github.com/repos/Vinzent03/obsidian-git/releases/assets/653817238?download=1"
+        }
+      ]
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "version": "3.29.0",
+      "repo": "polyipseity/obsidian-terminal",
+      "license": "AGPL-3.0",
+      "licenseUrl": "https://github.com/polyipseity/obsidian-terminal#license",
+      "profile": "blog",
+      "files": [
+        {
+          "name": "manifest.json",
+          "sha256": "3dfd3fcac63f4db7491c5506a716c5221359631a0d7e6d10b8e1d461052bd269",
+          "bytes": 413,
+          "downloadUrl": "https://api.github.com/repos/polyipseity/obsidian-terminal/releases/assets/654177639?download=1"
+        },
+        {
+          "name": "main.js",
+          "sha256": "a6b8f7de5d12da27aa4cc246d78ff82bdc76bc739e8f2c94826e6f3de293b69f",
+          "bytes": 3078832,
+          "downloadUrl": "https://api.github.com/repos/polyipseity/obsidian-terminal/releases/assets/654177636?download=1"
+        },
+        {
+          "name": "styles.css",
+          "sha256": "04e9f267e2c384c19abf208e721ebbf20e68ae71593b8308a09b6a58275d37d5",
+          "bytes": 16281,
+          "downloadUrl": "https://api.github.com/repos/polyipseity/obsidian-terminal/releases/assets/654177637?download=1"
+        }
+      ]
+    }
+  ]
+}

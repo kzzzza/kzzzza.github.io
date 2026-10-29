@@ -18,3 +18,8 @@ _multiconfig.yml
 # build. Derivatives of source/img, so committing them would put image bytes
 # back into git history — which is the thing they exist to avoid.
 source/img/thumb/
+
+# Local Obsidian vault settings and writing helpers
+source/.obsidian/
+source/_dashboard/
+source/_templates/
