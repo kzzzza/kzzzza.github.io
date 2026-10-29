@@ -9,7 +9,7 @@
 
 albums:
   - name: Reflections in NJU
-    cover: /img/gallery/wallpaper001.jpg
+    cover: /img/gallery/ds4.jpg
     description: 关于我在NJU的四年
     photos:
       - src: /img/gallery/ds1.jpg
@@ -57,6 +57,9 @@ albums:
       - src: /img/gallery/sy_26328_5.jpg
         caption: 2026.3.28,回仙林在方肇周体育馆外抓拍
         watermark: true
+      - src: /img/gallery/Reflections-in-NJU-1/image.jpg
+        caption: 宿舍前往外卖柜的路上
+        watermark: true
   - name: Inspiration
     cover: /img/gallery/mine_best.png
     description: 一些有意思事情的自留
@@ -66,7 +69,6 @@ albums:
         watermark: true
       - src: /img/gallery/little-tin-box/gpt-tin-box.png
         caption: GPT 根据对我的了解生成的小铁盒。
-
   - name: Slay the Spire 2
     cover: /img/gallery/Slay-the-Spire2/1.png
     description: Slay the Spire2 爽局留档
@@ -74,11 +76,9 @@ albums:
       - src: /img/gallery/Slay-the-Spire2/1.png
         caption: 2026.10.19每日挑战，超级小卡组+5x吊杀+钢笔尖=9min57s极速通关。（我不知道啊，那个boss一脚就被踹死了）
         watermark: true
-
-
   - id: wugongshan
     name: 武功山徒步
-    cover: /img/gallery/wugongshan/IMG_20260928_062207.jpg
+    cover: /img/gallery/wugongshan/mmexport1791135670251.jpg
     photos:
       - src: /img/gallery/wugongshan/IMG_20260927_173405.jpg
         watermark: true
@@ -98,9 +98,8 @@ albums:
         watermark: true
       - src: /img/gallery/wugongshan/retouch_2026100501425866.jpg
         watermark: true
-
-  - id: '2026101'
-    name: '2026101'
+  - id: "2026101"
+    name: "2026101"
     cover: /img/gallery/2026101/18.jpg
     photos:
       - src: /img/gallery/2026101/01.jpg
