@@ -1033,5 +1033,10 @@
   "unavailable": [
     "巉",
     "抔"
-  ]
+  ],
+  "build_version": 2,
+  "input_sha256": "515522555d5b7ea4114b77da5321cc22a63f54953bef31fe95064fc8ab4ecdd4",
+  "source_font_sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+  "license_sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08",
+  "woff2_sha256": "5f7527f80c05d6b32b246bf3dcbcfaf15b4fb77645702e184f402c7e1161ddb9"
 }
