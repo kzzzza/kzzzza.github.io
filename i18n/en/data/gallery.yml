@@ -3,22 +3,22 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: f7b77865e9f5cdc4be3806be05b2bde54545ee6f0a4d48e0fe38f164883e19be
+source_hash: 8edce45714b9ce915f3349323a7e6c91e68449c1a251f2d0ac041e9c6f905549
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-10-19'
+translated_at: '2026-10-29'
 reviewed: false
 albums:
-  - cover: /img/gallery/wallpaper001.jpg
+  - cover: /img/gallery/ds4.jpg
     name: Reflections in NJU
     description: About my four years at NJU
     photos:
       - src: /img/gallery/ds1.jpg
         caption: Electronic Design Contest amulet
       - src: /img/gallery/ds2.jpg
-        caption: C4 (forged version)
+        caption: C4 (counterfeit version)
       - src: /img/gallery/ds3.jpg
-        caption: 2025 Problem F national second prize on-site evaluation photos kept for record
+        caption: 2025 Problem F national second prize on-site evaluation photos, kept for the record
       - src: /img/gallery/ds4.jpg
         caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
       - src: /img/gallery/food.jpg
@@ -32,7 +32,7 @@ albums:
       - src: /img/gallery/wallpaper004.jpg
         caption: After dinner, on the way back to the lab
       - src: /img/gallery/rx1.jpg
-        caption: Freshman lab course records found from the school's course display images
+        caption: A record of freshman lab courses found in the school's course display images
       - src: /img/gallery/sy_26328_1.jpg
         caption: 2026.3.28 Jiming Temple cherry blossoms 1
       - src: /img/gallery/sy_26328_2.jpg
@@ -43,9 +43,11 @@ albums:
         caption: Xuanwu Lake
       - src: /img/gallery/sy_26328_5.jpg
         caption: 2026.3.28, back in Xianlin, snapped outside Fang Zhaozhou Gymnasium
+      - src: /img/gallery/Reflections-in-NJU-1/image.jpg
+        caption: On the way from the dorm to the delivery locker
   - cover: /img/gallery/mine_best.png
     name: Inspiration
-    description: A personal stash of interesting things
+    description: A personal stash of some interesting things
     photos:
       - src: /img/gallery/mine_best.png
         caption: Minesweeper simple best
@@ -53,13 +55,13 @@ albums:
         caption: The little tin box GPT generated based on what it knows about me.
   - cover: /img/gallery/Slay-the-Spire2/1.png
     name: Slay the Spire 2
-    description: Slay the Spire 2 satisfying run kept for record
+    description: Slay the Spire2 satisfying run, kept for the record
     photos:
       - src: /img/gallery/Slay-the-Spire2/1.png
         caption: >-
           2026.10.19 daily challenge, super small deck + 5x hanging kill + pen nib = 9min57s
           speedrun clear. (I don't know, that boss got kicked to death in one hit)
-  - cover: /img/gallery/wugongshan/IMG_20260928_062207.jpg
+  - cover: /img/gallery/wugongshan/mmexport1791135670251.jpg
     name: Wugong Mountain hike
     description: ''
     photos:
