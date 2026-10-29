@@ -35,3 +35,4 @@ test('quoted scaffold placeholders do not break when the article title contains 
  const out=renderScaffold('---\n{"title":"{{ title }}","date":"{{ date }}"}\n---\n\nbody',{title:'A: "B"',date:'2027-01-01',type:'post'},codec);
  assert.equal(JSON.parse(out.match(/^---\n([\s\S]*?)\n---/)[1]).title,'A: "B"');
 });
+test('publication transitions preserve nested article names and refuse path escapes',()=>{const {publicationPath}=require('./core');assert.equal(publicationPath('_drafts/nested/示例.md','published'),'_posts/nested/示例.md');assert.equal(publicationPath('_posts/nested/示例.md','draft'),'_drafts/nested/示例.md');for(const file of ['_drafts/../escape.md','_drafts//empty.md','outside.md','_drafts/a\\b.md'])assert.throws(()=>publicationPath(file,'published'));assert.throws(()=>publicationPath('_drafts/a.md','invalid'));});

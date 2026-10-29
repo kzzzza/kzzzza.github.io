@@ -9,6 +9,11 @@ function filename(title) {
   return safe+".md";
 }
 function isArticle(path){return /^(?:_posts|_drafts)\/.+\.md$/i.test(path||"");}
+function publicationPath(filePath,status){
+  if(!['draft','published'].includes(status)||!isArticle(filePath)||/[\\\x00-\x1f]/.test(filePath))throw new Error("无效的文章发布状态或路径。");
+  const relative=filePath.replace(/^_(?:posts|drafts)\//,'');if(relative.split('/').some(part=>!part||part==='.'||part==='..'))throw new Error("文章路径不能包含上级目录。");
+  return (status==='published'?'_posts/':'_drafts/')+relative;
+}
 function category(path, metadata={}) { return path.startsWith("_drafts/")?"draft":metadata.section==="thoughts"?"thought":"post"; }
 function renderScaffold(template,fields,codec) {
   const match=String(template||"").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
@@ -48,4 +53,4 @@ function filterArticles(entries,filter,query=""){
   const q=query.trim().toLocaleLowerCase();
   return entries.filter(e=>(filter==="all"||e.category===filter)&&(!q||(e.title+" "+e.path).toLocaleLowerCase().includes(q))).sort((a,b)=>b.mtime-a.mtime||a.path.localeCompare(b.path,"zh-CN"));
 }
-module.exports={KINDS,SNIPPETS,filename,isArticle,category,renderScaffold,snippet,routeURL,filterArticles};
+module.exports={KINDS,SNIPPETS,filename,isArticle,publicationPath,category,renderScaffold,snippet,routeURL,filterArticles};

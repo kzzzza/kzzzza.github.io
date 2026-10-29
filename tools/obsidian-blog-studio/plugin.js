@@ -1,7 +1,7 @@
 "use strict";
 const {Plugin,ItemView,Modal,Notice,Menu,TFile,TFolder,MarkdownView,PluginSettingTab,Setting,setIcon,setTooltip,parseYaml,stringifyYaml}=require("obsidian");
 const path=require("node:path");
-const {KINDS,SNIPPETS,filename,isArticle,category,renderScaffold,snippet,routeURL,filterArticles}=require("./core");
+const {KINDS,SNIPPETS,filename,isArticle,publicationPath,category,renderScaffold,snippet,routeURL,filterArticles}=require("./core");
 const {Backend}=require("./backend");
 const {Preparation,STEPS}=require("./preparation");
 const {ContentStore,imageMarkdown}=require("./content");
@@ -55,7 +55,7 @@ class Studio extends ItemView {
     if(!this.contentEl.isConnected)return;
     const container=this.contentEl;container.empty();const root=container.createDiv({cls:"bs-studio-workspace"});header(root,"writing studio");
     const article=this.plugin.article(),info=section(root,"Article");
-    if(article){info.createDiv({cls:"bs-current-title",text:article.title});info.createDiv({cls:"bs-path",text:article.path});const tags=info.createDiv({cls:"bs-badges"});tags.createSpan({text:article.category==="draft"?"Draft":article.category==="thought"?"Thought":"Note"});tags.createSpan({text:article.meta.translate===false?"Chinese only":"Translation on"});iconAction(info,"pencil","Edit","编辑文章信息",()=>this.plugin.editMetadata());}
+    if(article){info.createDiv({cls:"bs-current-title",text:article.title});info.createDiv({cls:"bs-path",text:article.path});const tags=info.createDiv({cls:"bs-badges"});const categoryTag=tags.createSpan({text:article.category==="draft"?"Draft":article.category==="thought"?"Thought":"Note"});if(article.category==="draft"){categoryTag.addClass("is-draft");setTooltip(categoryTag,"草稿：只在本地预览，不参与线上构建；通过编辑图标更改发布状态。");}tags.createSpan({text:article.meta.translate===false?"Chinese only":"Translation on"});iconAction(info,"pencil","Edit","编辑文章信息",()=>this.plugin.editMetadata());}
     else info.createDiv({cls:"bs-empty",text:"Open a note or thought to begin."});
     const snippets=section(root,"Insert"),grid=snippets.createDiv({cls:"bs-snippet-grid"});
     for(const [key,description] of Object.entries(SNIPPETS)){const [glyph,label]=SNIPPET_UI[key];iconAction(grid,glyph,label,description,()=>this.plugin.insertSnippet(key),"bs-snippet").disabled=!article;}
@@ -163,7 +163,7 @@ class BlogStudio extends Plugin {
     new FormModal(this.app,type==='thought'?'新建随想':'新建笔记',(root,modal)=>{
       const model={title:'',type,status:'draft',kind:'guide',tags:[],translate:true,date:window.moment().format('YYYY-MM-DD HH:mm:ss')};
       new Setting(root).setName('标题').addText(t=>{t.inputEl.focus();t.onChange(v=>model.title=v.trim());});
-      new Setting(root).setName('保存位置').addDropdown(d=>d.addOptions({draft:'草稿 · _drafts',published:'正式源文件 · _posts'}).setValue('draft').onChange(v=>model.status=v));
+      new Setting(root).setName('发布状态').setDesc('草稿不会上线；正式文章会在下一次提交推送和部署后上线。').addDropdown(d=>d.addOptions({draft:'草稿（仅本机预览）',published:'正式文章（推送后上线）'}).setValue('draft').onChange(v=>model.status=v));
       if(type==='post'){new Setting(root).setName('分类').addDropdown(d=>d.addOptions(KINDS).setValue(model.kind).onChange(v=>model.kind=v));new Setting(root).setName('标签').setDesc('用逗号分隔').addText(t=>t.onChange(v=>model.tags=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean)));}
       new Setting(root).setName('允许翻译').setDesc('关闭后文章只保留中文。').addToggle(t=>t.setValue(true).onChange(v=>model.translate=v));
       const actions=root.createDiv({cls:'bs-modal-actions'});button(actions,'创建并开始写作',async()=>{if(modal.saving)return;modal.saving=true;try{const file=await this.createArticle(model);modal.close();await this.openArticle(file.path);}finally{modal.saving=false;}},'bs-button is-primary');
@@ -176,11 +176,23 @@ class BlogStudio extends Plugin {
     const content=renderScaffold(this.backend.readScaffold(model.type),model,{parse:parseYaml,stringify:stringifyYaml});
     return this.app.vault.create(target,content);
   }
+  publicationTarget(file,status){
+    if(!(file instanceof TFile)||this.app.vault.getAbstractFileByPath(file.path)!==file)throw Error('文章已删除或移动，请重新打开。');
+    const target=publicationPath(file.path,status),existing=this.app.vault.getAbstractFileByPath(target);
+    if(existing&&existing!==file)throw Error('目标目录已有同名文章，已停止，未覆盖任何文件。');
+    if(target!==file.path&&this.preparation?.busy)throw Error('上线准备正在运行，请完成或停止后再修改发布状态。');return target;
+  }
+  async setPublicationStatus(file,status){
+    const target=this.publicationTarget(file,status);if(target===file.path)return file;
+    let folder='';for(const part of target.split('/').slice(0,-1)){folder+=(folder?'/':'')+part;const found=this.app.vault.getAbstractFileByPath(folder);if(!found)await this.app.vault.createFolder(folder);else if(!(found instanceof TFolder))throw Error('文章目标目录被同名文件占用。');}
+    this.publicationTarget(file,status);await this.app.fileManager.renameFile(file,target);this.currentPath=file.path;this.app.workspace.requestSaveLayout();this.scheduleRefresh();return file;
+  }
   editMetadata(){const article=this.article();if(!article)throw new Error('请先打开一篇文章。');const type=article.meta.section==='thoughts'?'thought':'post';
-    new FormModal(this.app,'编辑文章信息',(root,modal)=>{const model={title:article.title,date:window.moment(article.meta.date).isValid()?window.moment(article.meta.date).format('YYYY-MM-DD HH:mm:ss'):window.moment().format('YYYY-MM-DD HH:mm:ss'),kind:article.meta.kind||'guide',tags:Array.isArray(article.meta.tags)?article.meta.tags.join(', '):String(article.meta.tags||''),translate:article.meta.translate!==false};
+    new FormModal(this.app,'编辑文章信息',(root,modal)=>{const model={status:article.path.startsWith('_drafts/')?'draft':'published',title:article.title,date:window.moment(article.meta.date).isValid()?window.moment(article.meta.date).format('YYYY-MM-DD HH:mm:ss'):window.moment().format('YYYY-MM-DD HH:mm:ss'),kind:article.meta.kind||'guide',tags:Array.isArray(article.meta.tags)?article.meta.tags.join(', '):String(article.meta.tags||''),translate:article.meta.translate!==false};
+      new Setting(root).setName('发布状态').setDesc('草稿只在本地预览；正式文章在下一次提交推送和部署后上线，不会自动 commit 或 push。').addDropdown(d=>d.addOptions({draft:'草稿（仅本机预览）',published:'正式文章（推送后上线）'}).setValue(model.status).onChange(v=>model.status=v));
       new Setting(root).setName('标题').addText(t=>t.setValue(model.title).onChange(v=>model.title=v));new Setting(root).setName('日期').setDesc('YYYY-MM-DD HH:mm:ss').addText(t=>t.setValue(model.date).onChange(v=>model.date=v));
       if(type==='post'){new Setting(root).setName('分类').addDropdown(d=>d.addOptions(KINDS).setValue(model.kind).onChange(v=>model.kind=v));new Setting(root).setName('标签').addText(t=>t.setValue(model.tags).onChange(v=>model.tags=v));}
-      new Setting(root).setName('允许翻译').addToggle(t=>t.setValue(model.translate).onChange(v=>model.translate=v));button(root,'保存',async()=>{if(!model.title.trim()||!window.moment(model.date,'YYYY-MM-DD HH:mm:ss',true).isValid())throw new Error('请填写标题及有效日期。');await this.app.fileManager.processFrontMatter(article.file,meta=>{meta.title=model.title.trim();meta.date=model.date;if(type==='post'){meta.kind=model.kind;meta.tags=model.tags.split(/[,，]/).map(x=>x.trim()).filter(Boolean);}if(model.translate)delete meta.translate;else meta.translate=false;});modal.close();this.scheduleRefresh();},'bs-button is-primary');
+      new Setting(root).setName('允许翻译').addToggle(t=>t.setValue(model.translate).onChange(v=>model.translate=v));button(root,'保存',async()=>{if(modal.saving)return;if(!model.title.trim()||!window.moment(model.date,'YYYY-MM-DD HH:mm:ss',true).isValid())throw new Error('请填写标题及有效日期。');this.publicationTarget(article.file,model.status);modal.saving=true;try{await this.app.fileManager.processFrontMatter(article.file,meta=>{meta.title=model.title.trim();meta.date=model.date;if(type==='post'){meta.kind=model.kind;meta.tags=model.tags.split(/[,，]/).map(x=>x.trim()).filter(Boolean);}if(model.translate)delete meta.translate;else meta.translate=false;});await this.setPublicationStatus(article.file,model.status);modal.close();this.scheduleRefresh();if(model.status==='published'&&article.path.startsWith('_drafts/'))new Notice('已转为正式文章；提交并推送后才会在线上显示。');}finally{modal.saving=false;}},'bs-button is-primary');
     }).open();
   }
   insertSnippet(kind){const view=this.editor();if(!view)throw new Error('请先打开一篇博客文章。');const editor=view.editor,from=editor.getCursor('from'),to=editor.getCursor('to'),selection=editor.getSelection(),source=editor.getValue();

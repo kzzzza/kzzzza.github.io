@@ -43,3 +43,4 @@
 .bs-studio .bs-preparation-state{gap:8px}.bs-studio .bs-preparation-label{flex:1;font-family:var(--font-monospace);font-size:11px;color:var(--bs-muted)}
 .bs-studio .bs-preparation-state .bs-icon-only{min-width:30px;min-height:30px;height:30px!important;padding:6px!important}
 @media(pointer:coarse){.bs-studio .bs-icon-only{min-height:44px;height:44px!important}}
+.bs-studio .bs-badges .is-draft{border-color:var(--bs-accent);color:var(--bs-accent)}

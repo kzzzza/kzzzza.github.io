@@ -1,7 +1,7 @@
 {
   "id": "amber-blog-studio",
   "name": "Blog Writing Studio",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "minAppVersion": "1.8.0",
   "description": "A native Hexo writing workspace with album and link editors, image filing, local preview and preparation workflows.",
   "author": "Amber Workspace contributors",
