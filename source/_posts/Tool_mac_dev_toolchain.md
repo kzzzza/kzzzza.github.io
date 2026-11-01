@@ -403,7 +403,11 @@ brew install eza       # ls 的替代，色彩 + 图标
 brew install rtk       # Claude Code 的 Token 优化代理
 ```
 
-## 6. TODO
+
+## 6.Linux虚拟机
+
+
+## 7. TODO
 
 目前这套配置还有几个想做的补充。~~如果没做那就是专心做项目没花更多时间折腾工作流了（doge）。~~
 

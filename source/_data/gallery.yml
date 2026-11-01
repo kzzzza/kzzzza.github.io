@@ -60,6 +60,15 @@ albums:
       - src: /img/gallery/Reflections-in-NJU-1/image.jpg
         caption: 宿舍前往外卖柜的路上
         watermark: true
+      - src: /img/gallery/Reflections-in-NJU-1/4dc7c128eb5b2247d038aded4f5fcbd1.jpg
+        caption: NJU西南门的果酱烧烤，第一次吃惊为天人，后来发现不加辣更好吃
+        watermark: true
+      - src: /img/gallery/Reflections-in-NJU-1/23089138293a44f8be47fb4863551176.jpg
+        caption: 骑行返回学校路上拍到的琴弦
+        watermark: true
+      - src: /img/gallery/Reflections-in-NJU-1/1999850d7f422a0cc0092e6152b5f4d0.jpg
+        caption: 骑行到南京郊外的某处水库
+        watermark: true
   - name: Inspiration
     cover: /img/gallery/mine_best.png
     description: 一些有意思事情的自留

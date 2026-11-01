@@ -1,10 +1,10 @@
 ---
 source: source/_posts/Tool_mac_dev_toolchain.md
-source_hash: 8a09b1bf83cd070b733c25ac3265331cd70f37cdc5211b4ff3279c3469fb3cc6
+source_hash: a4eb4d0b5ead6d188f969f1065fdade334da1440b52f68e32cf5d7971b77c7b0
 title: Mac Development Toolchain Configuration Notes
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-09-04'
+translated_at: '2026-11-01'
 reviewed: false
 ---
 
@@ -405,11 +405,13 @@ brew install eza       # ls 的替代，色彩 + 图标
 brew install rtk       # Claude Code 的 Token 优化代理
 ```
 
-## 6. TODO
+## 6. Linux Virtual Machine
 
-There are still a few additions I want to make to this setup. ~~If they don't get done, it means I was focused on the project and didn't spend more time tinkering with the workflow (doge).~~
+## 7. TODO
 
-- **Linux adaptation**: The chezmoi configuration is currently macOS-oriented, with no differentiated setup for personal Linux PCs or servers yet. chezmoi itself supports generating different content based on system variables, so I'll need to use template syntax to separate the Mac and Linux branches later.
-- **One-click install script**: Write a `install.sh` by hand so that running it once on a new machine installs all dependencies (Homebrew → chezmoi init → chezmoi apply → install fonts and toolchain). Ideally, switching computers would only require `git clone` + one `./install.sh`.
-- **Secret management**: chezmoi can encrypt configuration files containing private information such as API keys. I'll explore this later — encrypting private data like model API endpoints or server addresses and managing them uniformly through chezmoi as well.
-- **Making the dotfiles repo public**: The chezmoi repo is still private for now. Once sensitive information is completely stripped out (confirming no hardcoded API keys or tokens), I plan to make the full dotfiles public on GitHub so others can reference them too.
+There are still a few additions I want to make to this setup. ~~If they haven't been done, it means I've been focused on the project itself and haven't spent more time tinkering with the workflow (doge).~~
+
+- **Linux adaptation**: Currently the chezmoi configuration is mainly targeted at macOS, and there's no differentiated configuration for Linux personal PCs and servers yet. chezmoi itself supports generating different content based on system variables, so I'll need to use template syntax to separate the Mac and Linux branches later.
+- **One-click install script**: Write a `install.sh` by hand, so that running it once on a new machine installs all dependencies (Homebrew → chezmoi init → chezmoi apply → install fonts and toolchain). Ideally, switching computers would only require `git clone` + one `./install.sh`.
+- **Secret information management**: chezmoi can encrypt configuration files containing private information such as API keys. I'll explore this later — encrypting private information like model APIs or server addresses and managing them uniformly with chezmoi as well.
+- **Making the dotfiles repository public**: The chezmoi repository is still private for now. Once sensitive information is completely stripped out (confirming that no API keys or tokens are hardcoded), I plan to make the full dotfiles public on GitHub so others can reference them too.

@@ -3,10 +3,10 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: 8edce45714b9ce915f3349323a7e6c91e68449c1a251f2d0ac041e9c6f905549
+source_hash: b124ffb90dd61e8ce6b685a354aa883caff2be9c002407fedc70fb2800416bf0
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-10-29'
+translated_at: '2026-11-01'
 reviewed: false
 albums:
   - cover: /img/gallery/ds4.jpg
@@ -16,9 +16,9 @@ albums:
       - src: /img/gallery/ds1.jpg
         caption: Electronic Design Contest amulet
       - src: /img/gallery/ds2.jpg
-        caption: C4 (counterfeit version)
+        caption: C4 (forged version)
       - src: /img/gallery/ds3.jpg
-        caption: 2025 Problem F national second prize on-site evaluation photos, kept for the record
+        caption: 2025 Problem F national second prize on-site evaluation photos kept for record
       - src: /img/gallery/ds4.jpg
         caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
       - src: /img/gallery/food.jpg
@@ -32,7 +32,7 @@ albums:
       - src: /img/gallery/wallpaper004.jpg
         caption: After dinner, on the way back to the lab
       - src: /img/gallery/rx1.jpg
-        caption: A record of freshman lab courses found in the school's course display images
+        caption: Freshman lab course record found from the school's course display images
       - src: /img/gallery/sy_26328_1.jpg
         caption: 2026.3.28 Jiming Temple cherry blossoms 1
       - src: /img/gallery/sy_26328_2.jpg
@@ -45,22 +45,30 @@ albums:
         caption: 2026.3.28, back in Xianlin, snapped outside Fang Zhaozhou Gymnasium
       - src: /img/gallery/Reflections-in-NJU-1/image.jpg
         caption: On the way from the dorm to the delivery locker
+      - src: /img/gallery/Reflections-in-NJU-1/4dc7c128eb5b2247d038aded4f5fcbd1.jpg
+        caption: >-
+          Jam barbecue at NJU's southwest gate; first time I was blown away, later found it's even
+          better without extra chili
+      - src: /img/gallery/Reflections-in-NJU-1/23089138293a44f8be47fb4863551176.jpg
+        caption: The "piano strings" captured on the ride back to school
+      - src: /img/gallery/Reflections-in-NJU-1/1999850d7f422a0cc0092e6152b5f4d0.jpg
+        caption: A reservoir somewhere in the outskirts of Nanjing, reached by bike
   - cover: /img/gallery/mine_best.png
     name: Inspiration
-    description: A personal stash of some interesting things
+    description: A private reserve for some interesting things
     photos:
       - src: /img/gallery/mine_best.png
         caption: Minesweeper simple best
       - src: /img/gallery/little-tin-box/gpt-tin-box.png
-        caption: The little tin box GPT generated based on what it knows about me.
+        caption: A little tin box GPT generated based on what it knows about me.
   - cover: /img/gallery/Slay-the-Spire2/1.png
     name: Slay the Spire 2
-    description: Slay the Spire2 satisfying run, kept for the record
+    description: Slay the Spire 2 satisfying run kept for record
     photos:
       - src: /img/gallery/Slay-the-Spire2/1.png
         caption: >-
-          2026.10.19 daily challenge, super small deck + 5x hanging kill + pen nib = 9min57s
-          speedrun clear. (I don't know, that boss got kicked to death in one hit)
+          2026.10.19 daily challenge, super small deck + 5x Dropkick + Pen Nib = 9min57s speedrun
+          clear. (I don't know, that boss got kicked to death in one hit)
   - cover: /img/gallery/wugongshan/mmexport1791135670251.jpg
     name: Wugong Mountain hike
     description: ''
