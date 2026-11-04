@@ -3,10 +3,10 @@
 # pair each translation back to its album and photo.
 
 source: source/_data/gallery.yml
-source_hash: b124ffb90dd61e8ce6b685a354aa883caff2be9c002407fedc70fb2800416bf0
+source_hash: 54083ab0635d8ef124ab46096bafddaea86ea6fa124e623807ce4fdac8e2a6fd
 lang: en
 translator: deepseek/deepseek-v4-pro
-translated_at: '2026-11-01'
+translated_at: '2026-11-04'
 reviewed: false
 albums:
   - cover: /img/gallery/ds4.jpg
@@ -20,7 +20,7 @@ albums:
       - src: /img/gallery/ds3.jpg
         caption: 2025 Problem F national second prize on-site evaluation photos kept for record
       - src: /img/gallery/ds4.jpg
-        caption: 'My most satisfying spectrogram: mixed-signal transmit-receive system'
+        caption: 'My most satisfying spectrogram: analog-digital hybrid transmit-receive system'
       - src: /img/gallery/food.jpg
         caption: taste
       - src: /img/gallery/wallpaper001.jpg
@@ -32,7 +32,7 @@ albums:
       - src: /img/gallery/wallpaper004.jpg
         caption: After dinner, on the way back to the lab
       - src: /img/gallery/rx1.jpg
-        caption: Freshman lab course record found from the school's course display images
+        caption: A freshman lab course record found in the school's course display images
       - src: /img/gallery/sy_26328_1.jpg
         caption: 2026.3.28 Jiming Temple cherry blossoms 1
       - src: /img/gallery/sy_26328_2.jpg
@@ -47,28 +47,30 @@ albums:
         caption: On the way from the dorm to the delivery locker
       - src: /img/gallery/Reflections-in-NJU-1/4dc7c128eb5b2247d038aded4f5fcbd1.jpg
         caption: >-
-          Jam barbecue at NJU's southwest gate; first time I was blown away, later found it's even
+          Jam BBQ at the southwest gate of NJU; first time I was blown away, later found it's even
           better without extra chili
       - src: /img/gallery/Reflections-in-NJU-1/23089138293a44f8be47fb4863551176.jpg
         caption: The "piano strings" captured on the ride back to school
       - src: /img/gallery/Reflections-in-NJU-1/1999850d7f422a0cc0092e6152b5f4d0.jpg
-        caption: A reservoir somewhere in the outskirts of Nanjing, reached by bike
+        caption: A reservoir somewhere in the outskirts of Nanjing reached by bike
   - cover: /img/gallery/mine_best.png
     name: Inspiration
-    description: A private reserve for some interesting things
+    description: A private stash of interesting little things
     photos:
       - src: /img/gallery/mine_best.png
         caption: Minesweeper simple best
       - src: /img/gallery/little-tin-box/gpt-tin-box.png
-        caption: A little tin box GPT generated based on what it knows about me.
-  - cover: /img/gallery/Slay-the-Spire2/1.png
-    name: Slay the Spire 2
-    description: Slay the Spire 2 satisfying run kept for record
+        caption: The little tin box GPT generated based on what it knows about me.
+  - cover: /img/gallery/Slay-the-Spire2/47016dfb0e078b2269db3c61057904ad.png
+    name: Gaming addiction acting up
+    description: Game archive
     photos:
       - src: /img/gallery/Slay-the-Spire2/1.png
         caption: >-
-          2026.10.19 daily challenge, super small deck + 5x Dropkick + Pen Nib = 9min57s speedrun
-          clear. (I don't know, that boss got kicked to death in one hit)
+          2026.10.19 daily challenge, super small deck + 5x hanging kill + pen nib = 9min57s
+          speedrun clear. (I have no idea, that boss got kicked to death in one hit)
+      - src: /img/gallery/Slay-the-Spire2/47016dfb0e078b2269db3c61057904ad.png
+        caption: 'The most satisfying weekly reward in CS: 0.09 minimal wear Finale and Nightmare'
   - cover: /img/gallery/wugongshan/mmexport1791135670251.jpg
     name: Wugong Mountain hike
     description: ''
