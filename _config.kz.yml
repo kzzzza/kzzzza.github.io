@@ -85,14 +85,12 @@ friends:
     link: https://loveapple.space
     avatar: https://loveapple.space/img/machinist.jpg
     group: blog
-
   - title: shamot
     intro: 跑打ak使用者
     intro_en: running ak user
     link: https://chadoshamot.github.io
     avatar: https://avatars.githubusercontent.com/u/160225157?v=4
     group: blog
-
   - title: Pi Coding Agent
     intro: 跑在终端里的 coding agent
     intro_en: A terminal-based coding agent
@@ -167,22 +165,23 @@ friends:
     link: https://csdiy.wiki
     link_en: https://csdiy.wiki/en/
     group: learn
-
   - title: musictheory.net
     intro: 交互式乐理课，从五线谱一路讲到和声分析
     intro_en: Interactive music theory lessons, from the staff to harmonic analysis
     link: https://www.musictheory.net/lessons
     group: learn
-
   - title: 乐理自学教程
     title_en: Piano ABRSM Music Theory
     intro: 中文乐理教程，从声音的物理和音律讲起
     intro_en: A Chinese music theory course starting from the physics of sound
     link: https://tool.pianoabrsm.com/lesson-music-theory/00-guide
     group: learn
-
   - title: Hookpad
     intro: 在浏览器里写和弦与旋律，边写边标级数
     intro_en: Sketch chord progressions and melodies in the browser, in Roman numerals
     link: https://hookpad.hooktheory.com
     group: tool
+  - title: 模块化笔记本
+    intro: 美国笔记本品牌 Framework，生产模块化笔记本电脑。
+    link: https://frame.work/ro/en/laptop16?tab=whats-new
+    group: find

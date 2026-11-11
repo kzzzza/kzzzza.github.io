@@ -1,0 +1,9 @@
+{
+  "id": "amber-rss-reader",
+  "name": "Amber RSS Reader",
+  "version": "1.0.0",
+  "minAppVersion": "1.13.0",
+  "description": "A local RSS and Atom reader with selective Markdown saving.",
+  "author": "Amber Workspace contributors",
+  "isDesktopOnly": true
+}
