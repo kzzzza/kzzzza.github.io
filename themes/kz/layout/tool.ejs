@@ -1,0 +1,28 @@
+<%
+  var tool = kz_tool(page.tool);
+  var widgetUrl = tool.widget_url + '?lang=' + encodeURIComponent(kz_lang());
+%>
+<article class="tool-page<%= tool.slug === 'studio' ? ' studio-page' : '' %>">
+  <header class="tool-heading">
+    <a class="tool-back" href="<%- url_for(kz_localized_url('/tools/')) %>">← <%= t('tools.back') %></a>
+    <h1><%= kz_l10n(tool, 'title') %></h1>
+    <p><%= kz_l10n(tool, 'intro') %></p>
+  </header>
+  <div class="tool-workspace">
+    <iframe class="widget-frame" src="<%= widgetUrl %>"
+            title="<%= kz_l10n(tool, 'title') %>" height="800" data-fixed loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+    <div class="tool-caption">
+      <span><%= t('tools.local') %></span>
+      <a href="<%= widgetUrl %>" target="_blank" rel="noopener noreferrer"><%= t('tools.standalone') %> ↗</a>
+    </div>
+    <% if (page.content && String(page.content).trim()) { %>
+      <details class="tool-formats">
+        <summary><%= t('tools.formats') %></summary>
+        <div class="tool-format-content markdown-body"><%- page.content %></div>
+      </details>
+    <% } %>
+  </div>
+</article>
+<% if (tool.slug === 'studio') { %>
+  <script src="<%= url_for('/js/studio-workspace.js') %>" defer></script>
+<% } %>

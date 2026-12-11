@@ -1,0 +1,160 @@
+// Tool directory and full-width workspaces. Widget styling stays in _widget.
+.tools-directory
+  padding-bottom 5rem
+
+.tools-heading
+  padding 3.5rem 0 2rem
+
+  h1
+    margin 0
+    font-size 1.6rem
+
+  p
+    margin 0.8rem 0 0
+    color var(--muted)
+
+.tools-rule
+  width 3rem
+  height 1px
+  margin-bottom 1.5rem
+  background var(--accent)
+
+.tools-list
+  list-style none
+  padding 0
+  margin 0
+  border-bottom 1px solid var(--line)
+
+.tools-entry
+  display flex
+  align-items baseline
+  gap 1.5rem
+  padding 2rem 0
+  border-top 1px solid var(--line)
+
+  h2
+    margin 0 0 0.65rem
+    font-size 1.25rem
+
+  &:hover h2, &:focus-visible h2
+    color var(--accent)
+
+.tools-number
+  font-family var(--font-mono)
+  font-size 0.75rem
+  color var(--faint)
+
+.tools-entry-text
+  flex 1
+  min-width 0
+
+.tools-description
+  color var(--muted)
+  line-height 1.7
+
+.tools-action
+  flex none
+  font-family var(--font-mono)
+  font-size 0.78rem
+  color var(--muted)
+
+.tool-page
+  padding 0 1.5rem 3rem
+
+.tool-heading
+  max-width 80rem
+  margin 0 auto
+  padding 2rem 0 1.5rem
+
+  h1
+    margin 1rem 0 0.6rem
+    font-size 1.6rem
+
+  p
+    margin 0
+    color var(--muted)
+
+.tool-back
+  font-family var(--font-mono)
+  font-size 0.78rem
+  color var(--muted)
+
+  &:hover
+    color var(--ink)
+
+.tool-workspace
+  max-width 80rem
+  margin 0 auto
+
+  > iframe
+    height clamp(680px, 76vh, 1000px)
+    height clamp(680px, 76dvh, 1000px)
+
+.tool-caption
+  display flex
+  flex-wrap wrap
+  justify-content space-between
+  gap 0.5rem 1rem
+  padding-top 0.75rem
+  font-family var(--font-mono)
+  font-size 0.72rem
+  color var(--muted)
+
+  a
+    border-bottom 1px solid var(--line)
+
+    &:hover
+      border-color var(--accent)
+      color var(--ink)
+
+.tool-formats
+  margin-top 1.25rem
+  padding-top 0.9rem
+  border-top 1px solid var(--line)
+
+  > summary
+    width fit-content
+    cursor pointer
+    font-family var(--font-mono)
+    font-size 0.8rem
+    color var(--muted)
+
+    &::marker
+      color var(--accent)
+
+    &:hover
+      color var(--ink)
+
+    &:focus-visible
+      outline 2px solid var(--accent)
+      outline-offset 4px
+
+.tool-format-content
+  max-width 65rem
+  margin-top 1.5rem
+  font-size 0.9rem
+  line-height 1.8
+
+  h2
+    margin-top 1.8rem
+    font-size 1.05rem
+
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2)
+    white-space nowrap
+
+@media (max-width 600px)
+  .tools-entry
+    gap 0.8rem
+    flex-wrap wrap
+
+  .tools-action
+    width 100%
+    padding-left 2rem
+
+  .tool-page
+    padding-left 0.75rem
+    padding-right 0.75rem
+
+  .tool-workspace > iframe
+    height max(740px, 85vh)
+    height max(740px, 85dvh)

@@ -8,6 +8,7 @@ nav:
   thoughts: 随想
   categories: 分类
   gallery: 相册
+  tools: 工具
   links: 导航
   about: 关于
 
@@ -18,6 +19,13 @@ page:
   links: 导航
   entries: '%d 篇'
   tag_count: '%d 个标签'
+
+tools:
+  open: 打开工具
+  back: 返回工具目录
+  standalone: 独立打开
+  local: 文件在浏览器中处理，不会上传。
+  formats: 支持的动作数据格式
 
 # 合并后的索引页：密度开关与筛选
 feed:

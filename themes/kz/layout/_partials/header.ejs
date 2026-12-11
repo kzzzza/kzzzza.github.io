@@ -10,7 +10,9 @@
     <nav class="site-nav" aria-label="<%= t('ui.menu') %>">
       <% (theme.nav || []).forEach(function(item) {
            var href = kz_localized_url(item.url);
-           var active = String(page.path || '').indexOf(String(item.url).replace(/^\/|\/$/g, '')) === 0;
+           var current = String(page.path || '').replace(/^\//, '');
+           var destination = String(href).replace(/^\//, '').replace(/\/$/, '');
+           var active = current === destination || current.indexOf(destination + '/') === 0;
            /*
             * `text` is a key under `nav:` in the language files, not a
             * label. Looked up case-insensitively, because a capitalised

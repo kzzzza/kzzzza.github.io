@@ -19,8 +19,18 @@ nav:
   - { text: 'notes', url: /notes/ }
   - { text: 'thoughts', url: /thoughts/ }
   - { text: 'gallery', url: /gallery/ }
+  - { text: 'tools', url: /tools/ }
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }
+
+# 自制工具。添加条目后，在 source/tools/<slug>/index.md 声明 layout: tool
+# 和 tool: <slug>；HTML 放入 source/_widgets/，widget 填相对路径（不带 .html）。
+tools:
+  - slug: studio
+    title: RobotVis Studio
+    intro: 机器人动作序列编辑器，支持片段剪辑、关键帧编辑和 NPZ / 工程 ZIP 导出。
+    intro_en: Edit robot motion sequences, trim and join clips, adjust keyframes, and export NPZ sequences or project ZIPs.
+    widget: tools/studio
 
 accent: '#ffb000'
 color_scheme: auto

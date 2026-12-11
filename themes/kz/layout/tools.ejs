@@ -1,0 +1,22 @@
+<section class="tools-directory wrap">
+  <header class="tools-heading">
+    <div class="tools-rule" aria-hidden="true"></div>
+    <h1><%= page.title %></h1>
+  </header>
+  <ol class="tools-list">
+    <% (theme.tools || []).forEach(function(entry, i) {
+         var tool = kz_tool(entry.slug);
+    %>
+      <li>
+        <a class="tools-entry" href="<%- url_for(kz_localized_url('/tools/' + tool.slug + '/')) %>">
+          <span class="tools-number" aria-hidden="true"><%= String(i + 1).padStart(2, '0') %></span>
+          <div class="tools-entry-text">
+            <h2><%= kz_l10n(tool, 'title') %></h2>
+            <span class="tools-description"><%= kz_l10n(tool, 'intro') %></span>
+          </div>
+          <span class="tools-action"><%= t('tools.open') %> <span aria-hidden="true">↗</span></span>
+        </a>
+      </li>
+    <% }) %>
+  </ol>
+</section>

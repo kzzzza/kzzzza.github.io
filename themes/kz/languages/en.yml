@@ -8,6 +8,7 @@ nav:
   thoughts: thoughts
   categories: categories
   gallery: gallery
+  tools: Tools
   links: links
   about: about
 
@@ -18,6 +19,13 @@ page:
   links: links
   entries: '%d entries'
   tag_count: '%d tags'
+
+tools:
+  open: Open tool
+  back: Back to tools
+  standalone: Open separately
+  local: Files are processed in your browser and are never uploaded.
+  formats: Supported motion data formats
 
 # The merged index: density switch and filters.
 feed:

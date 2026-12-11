@@ -1,0 +1,59 @@
+// The editing workbench uses the available screen width.
+.studio-page
+  padding-left clamp(0.75rem, 2vw, 2rem)
+  padding-right clamp(0.75rem, 2vw, 2rem)
+
+  > header
+    max-width none
+    padding 1.5rem 0 1rem
+
+    h1
+      font-size 1.3rem
+      margin-top 0.65rem
+
+    p
+      font-size 0.88rem
+
+  > div
+    max-width none
+
+    > iframe
+      height clamp(820px, 86vh, 1200px)
+      height clamp(820px, 86dvh, 1200px)
+      border 0
+      border-radius 10px
+
+  @media (max-width 700px)
+    > div > iframe
+      height 900px
+
+html.studio-workspace-open
+  overflow hidden
+
+.studio-page.studio-workspace-expanded
+  position fixed
+  inset 0
+  z-index 1000
+  width 100%
+  height 100vh
+  height 100dvh
+  margin 0
+  padding 0
+  background var(--paper)
+
+  > header
+    display none
+
+  > .tool-workspace
+    width 100%
+    height 100%
+
+    > iframe
+      display block
+      width 100%
+      height 100%
+      min-height 0
+      border-radius 0
+
+    > .tool-caption, > .tool-formats
+      display none
