@@ -303,6 +303,9 @@
   "适应全部": "Fit all",
   "相机模式": "Camera mode",
   "相机": "Camera",
+  "倍率": "Speed",
+  "播放速率": "Playback speed",
+  "以 0.25× 为步长，仅影响预览播放": "Adjust in 0.25× steps; affects preview playback only",
   "固定相机": "Fixed camera",
   "跟随机器人": "Follow robot",
   "插入过渡": "Insert transition",
@@ -472,8 +475,10 @@ input[type=range]{padding:0;cursor:pointer}
 .hint{position:absolute;left:12px;right:12px;top:11px;width:fit-content;max-width:calc(100% - 24px);padding:5px 8px;border:1px solid var(--line-soft);border-radius:4px;background:var(--paper-raised);color:var(--muted);font-size:9px;line-height:1.7;pointer-events:none}
 .previewbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 12px;padding:10px 12px;min-height:49px;border-top:1px solid var(--line);background:var(--paper-raised)}
 .previewbar button{font-size:11px;padding:6px 11px}
-.camera-control{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.preview-settings{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 12px}
+.camera-control,.playback-control{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);white-space:nowrap}
 .camera-control select{max-width:140px;padding:5px 7px;font-size:10px}
+.playback-control input{width:66px;padding:5px 7px;font-size:10px;font-variant-numeric:tabular-nums}
 #playBtn{min-width:82px;border:0;background:var(--selected);color:var(--accent-ink)}
 #playBtn:before{content:'▶';font-size:10px;margin-right:7px}
 #playBtn.is-playing:before{content:'Ⅱ'}
@@ -696,7 +701,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></deta
   <section class="preview-window dock-window" aria-label="预览窗口">
     <header class="window-head"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg>三维预览</span><span class="window-hint" id="previewModel">G1</span><button class="icon-button" id="resetView" title="重置视角" aria-label="重置视角"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></header>
     <main class="stage" id="stage"><div id="viewport"></div><div class="hint">左键旋转 · 右键平移 · 滚轮缩放 · 空格播放 · ←/→逐帧</div><div id="busy" class="busy" hidden></div></main>
-    <div class="previewbar"><button id="prevFrame" aria-label="上一帧">◀</button><button id="playBtn" aria-pressed="false">播放</button><button id="nextFrame" aria-label="下一帧">▶</button><span id="timecode">00:00.00 / 00:00.00</span><label class="camera-control">相机<select id="cameraMode" aria-label="相机模式"><option value="follow" selected>跟随机器人</option><option value="fixed">固定相机</option></select></label></div>
+    <div class="previewbar"><button id="prevFrame" aria-label="上一帧">◀</button><button id="playBtn" aria-pressed="false">播放</button><button id="nextFrame" aria-label="下一帧">▶</button><span id="timecode">00:00.00 / 00:00.00</span><span class="preview-settings"><label class="camera-control">相机<select id="cameraMode" aria-label="相机模式"><option value="follow" selected>跟随机器人</option><option value="fixed">固定相机</option></select></label><label class="playback-control">倍率<input id="playbackRate" type="number" min="0.25" step="0.25" value="1" inputmode="decimal" aria-label="播放速率" title="以 0.25× 为步长，仅影响预览播放"><span aria-hidden="true">×</span></label></span></div>
   </section>
   <div class="resize-handle" role="separator" tabindex="0" aria-orientation="vertical" data-resize="inspector" aria-label="调整参数窗口宽度" title="拖动调整参数窗口宽度"></div>
   <aside class="inspector dock-window" aria-label="参数窗口">
@@ -1217,7 +1222,7 @@ const qTmpA = new THREE.Quaternion(),qTmpB = new THREE.Quaternion();
 let scene,camera,renderer,orbit,transform,ground,grid,hemisphere,fill,gridCenters,rig=null,model=null,modelFiles=null;
 const cameraView={lastRoot:new THREE.Vector3(),hasRoot:false,autoFrame:true};
 let sourceFiles=[],clips=[],selectedClipId=null,selectedKeyId=null,selectedRegion='clip',layout={segments:[],total:0};
-let playFrame=0,playing=false,lastTick=0,frameCarry=0,loadCounter=0,pendingProject=null,libraryPage=0;
+let playFrame=0,playing=false,lastTick=0,frameCarry=0,playbackRate=1,loadCounter=0,pendingProject=null,libraryPage=0;
 const openFolders=new Set();
 const identityAlign=()=>({angle:0,dx:0,dy:0});
 const uid=()=>String(Date.now())+'-'+String(++loadCounter);
@@ -1394,11 +1399,7 @@ function sceneSetup(){
   new ResizeObserver(resize).observe(host);resize();
   const tick=now=>{
     requestAnimationFrame(tick);
-    if(playing&&layout.total){
-      frameCarry+=(now-lastTick)*fps()/1000;const advance=Math.floor(frameCarry);
-      if(advance){frameCarry-=advance;playFrame+=advance;if(playFrame>=layout.total){playFrame=layout.total-1;setPlay(false)}renderPose();updatePlayhead()}
-    }
-    lastTick=now;orbit.update();renderer.render(scene,camera);
+    advancePlayback(now);orbit.update();renderer.render(scene,camera);
   };requestAnimationFrame(tick);
 }
 // Camera modes move the view only; motion coordinates and exported poses stay intact.
@@ -1596,6 +1597,21 @@ function poseAt(frame){
   const segment=layout.segments.find(s=>frame>=s.start&&frame<s.start+s.count)||layout.segments.at(-1);
   if(segment.kind==='clip')return alignPose(localPose(segment.clip,frame-segment.start),segment.clip._align);
   return transitionPose(segment,frame-segment.start);
+}
+// Playback speed changes wall-clock preview timing without changing motion data or export FPS.
+function advancePlayback(now){
+  if(playing&&layout.total){
+    frameCarry+=(now-lastTick)*fps()*playbackRate/1000;const advance=Math.floor(frameCarry);
+    if(advance){frameCarry-=advance;playFrame+=advance;if(playFrame>=layout.total){playFrame=layout.total-1;setPlay(false)}renderPose();updatePlayhead()}
+  }
+  lastTick=now;
+}
+function setPlaybackRate(){
+  const quarters=Math.max(1,Math.round($('playbackRate').valueAsNumber*4));
+  // Account for elapsed time at the previous speed before switching rates.
+  advancePlayback(performance.now());
+  if(Number.isSafeInteger(quarters))playbackRate=quarters/4;
+  $('playbackRate').value=String(playbackRate);
 }
 function setPlay(value){playing=!!value&&layout.total>0;frameCarry=0;lastTick=performance.now();$('playBtn').textContent=playing?rvText("暂停"):rvText("播放");$('playBtn').classList.toggle('is-playing',playing);$('playBtn').setAttribute('aria-pressed',String(playing));if(playing)transform.detach();renderJointControls();syncRootInputs()}
 function renderPose(){
@@ -2304,6 +2320,7 @@ function bindUI(){
   $('saveProject').addEventListener('click',saveProject);
   $('exportKey').addEventListener('click',exportKeyframe);
   $('playBtn').addEventListener('click',()=>{if(playing){setPlay(false);return}if(playFrame>=layout.total-1)playFrame=0;setPlay(true)});
+  $('playbackRate').addEventListener('change',setPlaybackRate);
   $('prevFrame').addEventListener('click',()=>seek(playFrame-1));
   $('nextFrame').addEventListener('click',()=>seek(playFrame+1));
   $('splitBtn').addEventListener('click',splitClip);
