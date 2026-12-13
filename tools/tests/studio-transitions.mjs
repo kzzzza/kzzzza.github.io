@@ -91,4 +91,26 @@ for (const alignXY of [false, true]) for (const alignYaw of [false, true]) {
 clips[1].join.duration = 0;run('rebuildLayout()');
 assert.equal(run('transitionFor(clips[1])'), null);
 assert.equal(clips[1].join.keys.length, 2, 'Direct joining must retain guides for reuse');
-console.log('PASS combined XY/yaw alignment, timed/zero-time transitions, guide poses, curves, resizing/FPS, source preservation and legacy settings');
+// Reproduce a cut after inserting a neutral midpoint. It must not pull the
+// root back to the old seam, except when deliberately pinned in world space.
+clips[1].join={alignXY:true,alignYaw:true,duration:1,curve:'cubic',keys:[]};
+run('rebuildLayout()');
+const guide={id:'relative',at:6/11};
+context.guide=guide;
+run(`{
+  const s=transitionFor(clips[1]), p=transitionPose(s,5);
+  p.pos[2]+=.2;
+  s.clip.join.keys.push(guide);editGuide(s,guide,p);
+}`);
+clips[0].end=2;run('rebuildLayout()');gap=run('transitionFor(clips[1])');
+for(let i=0;i<gap.count;i++)near(pose(gap.start+i).pos.slice(0,2),[1,0]);
+near(pose(gap.start+5).pos,[1,0,1.2]);
+run(`{
+  const s=transitionFor(clips[1]);
+  editGuide(s,guide,transitionPose(s,5),true);
+}`);
+assert.equal(guide.anchor,null);
+clips[0].end=5;run('rebuildLayout()');gap=run('transitionFor(clips[1])');
+near(pose(gap.start+5).pos,[1,0,1.2]);
+assert.equal(gap.from.pos[0],4);
+console.log('PASS XY/yaw alignment, relative and pinned guides, curves, resizing/FPS, source preservation and legacy settings');

@@ -18,6 +18,104 @@
   }
   const language = pageLanguage();
   const english = {
+  "轨迹范围": "Trail range",
+  "跟随播放头": "Follow playhead",
+  "完整片段": "Entire clip",
+  "过渡及前后各 1 秒": "Transition ±1 s",
+  "前后各": "Each side",
+  "过去": "Past",
+  "未来": "Future",
+  "位移跳变": "Jump",
+  "全部手脚": "All limbs",
+  "平滑轨迹（仅显示）": "Smooth paths (preview only)",
+  "正在计算轨迹…": "Drawing trails…",
+  "定位过渡": "Go to transition",
+  "点击定位下一处位移跳变": "Go to the next position jump",
+  "位移跳变 {count} 处": "Jumps · {count}",
+  "左手": "Left hand",
+  "右手": "Right hand",
+  "左前脚": "Front left",
+  "右前脚": "Front right",
+  "左后脚": "Rear left",
+  "右后脚": "Rear right",
+  "保留转弯与折返，简化平直部分。": "Preserves turns and simplifies straight sections.",
+  "显示离播放头最近的过渡。": "Shows the nearest transition.",
+  "第 {frame} 帧 · 根节点位移 {distance} m": "Frame {frame} · Root displacement {distance} m",
+  "预览输出帧 {frame}": "Preview frame {frame}",
+  "已自动保存到此浏览器": "Autosaved in this browser",
+  "离地": "Airborne",
+  "接地": "Contact",
+  "穿地": "Below ground",
+  "疑似打滑": "Possible slip",
+  "左脚": "Left foot",
+  "右脚": "Right foot",
+  "估算": "Estimate",
+  "未识别足端": "No foot links detected",
+  "放大过渡": "Focus join",
+  "放大片段": "Focus clip",
+  "定位超出有效范围": "Position outside the available range",
+  "循环预览": "Loop",
+  "定位接缝": "Go to join",
+  "裁剪范围外保留 {count} 帧": "{count} keys outside the trim are retained",
+  "{count} 个关键帧共用输出帧 {frame}": "{count} keys share output frame {frame}",
+  "已停用，保留 {count} 个引导帧": "Disabled with {count} guides retained",
+  "水平最大偏移 {peak} m · 路程 {path} m · 峰速 {speed} m/s": "Peak XY offset {peak} m · Path {path} m · Peak speed {speed} m/s",
+  "最大关节跳变 {angle} rad · 超限 {count} 帧": "Peak joint step {angle} rad · {count} frames outside limits",
+  "使用 G1 关节顺序，按输出帧率重算线速度和角速度。": "G1 joint order. Linear and angular velocities are recomputed at the output frame rate.",
+  "无法保存本地草稿，仍要替换当前工程吗？": "Local draft unavailable. Replace your current project anyway?",
+  "已取消恢复": "Restore canceled",
+  "尚未保存到 ZIP": "Unsaved changes",
+  "已撤销": "Undone",
+  "已重做": "Redone",
+  "本地草稿未保存，请下载工程 ZIP": "Could not save a local draft. Download a project ZIP to keep your work.",
+  "暂无本地草稿": "No local drafts yet",
+  "删除草稿": "Delete draft",
+  "从此浏览器删除这份草稿？": "Delete this draft from this browser?",
+  "正在保存本地草稿…": "Saving local draft…",
+  "草稿": "Drafts",
+  "G1 · WXYZ 仅刚体位姿": "G1 · WXYZ poses only",
+  "G1 · WXYZ 位姿与速度": "G1 · WXYZ + velocities",
+  "导出字段": "Fields",
+  "关闭": "Close",
+  "本地草稿": "Local drafts",
+  "仅保存在此浏览器中。请另存工程 ZIP 以便长期保留。": "Drafts are local to this browser. Save a project ZIP for a permanent copy.",
+  "素材与模型": "Media & models",
+  "参数与关键帧": "Settings & keys",
+  "切换到内置 G1 并重试": "Switch to built-in G1 and retry",
+  "取消待恢复的工程": "Cancel pending restore",
+  "透视": "Perspective",
+  "正面": "Front",
+  "侧面": "Side",
+  "俯视": "Top",
+  "辅助显示": "Overlays",
+  "根节点轨迹": "Root path",
+  "手脚轨迹": "Hand and foot paths",
+  "前后姿态重影": "Ghost poses",
+  "足端接触估算": "Foot contact estimate",
+  "以模型足底和地面高度估算，仅供预览。": "Preview estimate based on foot and ground height.",
+  "停用过渡并保留引导帧": "Disable and keep guides",
+  "锁定世界坐标": "Pin in world space",
+  "插入关键帧": "Add key",
+  "关节曲线": "Joint curve",
+  "时间": "Time",
+  "序列帧": "Frame",
+  "源帧": "Source",
+  "关节位置": "Position",
+  "关节速度": "Velocity",
+  "编辑此点": "Edit point",
+  "撤销 (Ctrl/⌘ Z)": "Undo (Ctrl/⌘ Z)",
+  "撤销": "Undo",
+  "重做 (Ctrl/⌘ Shift Z)": "Redo (Ctrl/⌘ Shift Z)",
+  "重做": "Redo",
+  "本地自动保存的草稿": "Autosaved local drafts",
+  "视角": "View",
+  "上一关键帧": "Previous key",
+  "下一关键帧": "Next key",
+  "循环当前片段，过渡包含前后各 1 秒": "Loop the current clip or a transition with one second on each side",
+  "输入分:秒或秒数": "Enter mm:ss or seconds",
+  "关节": "Joint",
+  "曲线类型": "Curve type",
+  "点击定位，双击修改关节位置": "Click to seek. Double-click to edit a joint position.",
   "RobotVis Studio · 动作序列编辑器": "RobotVis Studio · Motion Sequence Editor",
   "0 个 NPZ": "0 NPZ files",
   "G1 · 刚体 WXYZ": "G1 · Rigid-body WXYZ",
@@ -594,6 +692,7 @@ input[type=range]{padding:0;cursor:pointer}
 @media(max-width:500px){.timeline-zoom{width:100%;margin-left:0}.timelinebar .timeline-zoom input[type=range]{width:auto}.timeline-zoom label{display:none}}
 
 </style>
+<link rel="stylesheet" href="/assets/studio/workspace.css">
 <script>
 // Embedded pages use the blog's live tokens; standalone pages use the same defaults.
 (function () {
@@ -643,17 +742,22 @@ input[type=range]{padding:0;cursor:pointer}
 </head>
 <body><div class="app">
 <header class="top">
-  <span class="brand">RobotVis Studio</span>
+  <span class="brand">RobotVis Studio</span><div class="toolbar-group history">
+    <button id="undo" title="撤销 (Ctrl/⌘ Z)" aria-label="撤销">↶</button><button id="redo" title="重做 (Ctrl/⌘ Shift Z)" aria-label="重做">↷</button>
+    <button id="drafts" title="本地自动保存的草稿">草稿</button></div>
   <div class="toolbar-group">
     <label class="filebtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg>打开工程 ZIP<input id="projectFile" type="file" accept=".zip"></label>
     <button id="saveProject">保存工程 ZIP</button>
     <button class="icon-button" id="resetLayout" title="重置窗口布局" aria-label="重置窗口布局"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 15h18M8 4v11M16 4v11"/></svg></button>
     <button class="icon-button" id="fullscreenBtn" title="全屏工作台" aria-label="全屏工作台" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg></button>
   </div>
-  <div class="toolbar-export"><select id="exportFormat" aria-label="导出格式"><option value="universal">通用序列 NPZ</option><option value="selected">G1 · AMASS selected</option><option value="wxyz">G1 · 刚体 WXYZ</option><option value="xyzw">G1 · 刚体 XYZW</option></select><button id="exportBtn" class="primary">导出序列</button></div>
+  <div class="toolbar-export"><select id="exportFormat" aria-label="导出格式"><option value="universal">通用序列 NPZ</option><option value="selected">G1 · AMASS selected</option><option value="wxyz">G1 · WXYZ 仅刚体位姿</option><option value="full">G1 · WXYZ 位姿与速度</option><option value="xyzw">G1 · 刚体 XYZW</option></select><button popovertarget="exportInfo">导出字段</button><section id="exportInfo" popover></section><button id="exportBtn" class="primary">导出序列</button></div>
 </header>
+<dialog id="draftDialog"><form method="dialog"><button>关闭</button></form><h2>本地草稿</h2>
+  <p class="muted">仅保存在此浏览器中。请另存工程 ZIP 以便长期保留。</p><div id="draftList"></div></dialog>
 <div id="workspaceNotice" class="workspace-notice" role="status" aria-live="polite" hidden></div>
 <div class="workspace" id="workspace">
+  <nav class="pane-tabs"><button data-pane-name="media">素材与模型</button><button data-pane-name="settings">参数与关键帧</button></nav>
   <aside class="side dock-window" aria-label="素材窗口">
     <header class="window-head"><div class="library-tabs" role="tablist" aria-label="素材分类">
       <button class="library-tab" id="motionsTab" role="tab" data-library-tab="motions" aria-controls="motionPanel" aria-selected="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg>素材</button>
@@ -662,12 +766,12 @@ input[type=range]{padding:0;cursor:pointer}
     <div class="library-panel" id="motionPanel" role="tabpanel" aria-labelledby="motionsTab">
       <div class="asset-actions"><label class="filebtn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg>导入动作<input id="motionFiles" type="file" accept=".npz" multiple></label><label class="filebtn">选择动作目录<input id="motionFolder" type="file" webkitdirectory multiple></label></div>
       <div class="library-search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="librarySearch" type="search" placeholder="搜索文件或路径" aria-label="搜索文件或路径"></div>
-      <div id="libraryCount" class="modelnote">0 个 NPZ</div>
+      <button id="retryG1" hidden>切换到内置 G1 并重试</button><div id="libraryCount" class="modelnote">0 个 NPZ</div>
       <button class="import-card" id="importEmpty"><span class="import-plus" aria-hidden="true">+</span><strong>导入动作素材</strong><small>选择 NPZ 文件，或将动作拖入窗口</small></button>
       <div id="library" class="library"></div>
       <div id="libraryPager" class="modelnote" hidden><button id="libraryPrev">上一页</button><span id="libraryPageText"></span><button id="libraryNext">下一页</button></div>
     </div>
-    <div class="library-panel" id="modelPanel" role="tabpanel" aria-labelledby="modelsTab" hidden><div class="modelbar"><button id="builtinBtn">G1</button><label class="filebtn">选择模型目录<input id="modelFolder" type="file" webkitdirectory multiple></label></div><select id="modelConfig" hidden aria-label="选择配置"></select><div id="modelInfo" class="modelnote">正在载入 G1</div><details class="license"><summary>Unitree 模型来源与 BSD 许可证</summary><pre id="unitreeLicense">BSD 3-Clause License
+    <div class="library-panel" id="modelPanel" role="tabpanel" aria-labelledby="modelsTab" hidden><div class="modelbar"><button id="builtinBtn">G1</button><label class="filebtn">选择模型目录<input id="modelFolder" type="file" webkitdirectory multiple></label></div><button id="cancelPending" hidden>取消待恢复的工程</button><select id="modelConfig" hidden aria-label="选择配置"></select><div id="modelInfo" class="modelnote">正在载入 G1</div><details class="license"><summary>Unitree 模型来源与 BSD 许可证</summary><pre id="unitreeLicense">BSD 3-Clause License
 
 Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. (&quot;Unitree Robotics&quot;)
 All rights reserved.
@@ -699,24 +803,66 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></deta
   </aside>
   <div class="resize-handle" role="separator" tabindex="0" aria-orientation="vertical" data-resize="library" aria-label="调整素材窗口宽度" title="拖动调整素材窗口宽度"></div>
   <section class="preview-window dock-window" aria-label="预览窗口">
-    <header class="window-head"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg>三维预览</span><span class="window-hint" id="previewModel">G1</span><button class="icon-button" id="resetView" title="重置视角" aria-label="重置视角"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></header>
-    <main class="stage" id="stage"><div id="viewport"></div><div class="hint">左键旋转 · 右键平移 · 滚轮缩放 · 空格播放 · ←/→逐帧</div><div id="busy" class="busy" hidden></div></main>
+    <header class="window-head"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg>三维预览</span><span class="window-hint" id="previewModel">G1</span>
+    <select id="viewPreset" aria-label="视角"><option value="home">透视</option><option value="front">正面</option><option value="side">侧面</option><option value="top">俯视</option></select>
+    <button popovertarget="viewOptions">辅助显示</button><section id="viewOptions" popover>
+      <div class="trail-heading">
+        <label for="trailMode">轨迹范围</label>
+        <select id="trailMode">
+          <option value="local" selected>跟随播放头</option>
+          <option value="clip">完整片段</option>
+          <option id="trailTransition" value="transition" disabled>过渡及前后各 1 秒</option>
+        </select>
+      </div>
+      <div id="trailWindowRow">
+        <label for="trailWindow">前后各</label>
+        <input type="range" id="trailWindow" min="0.5" max="10" step="0.5" value="2">
+        <output for="trailWindow" id="trailWindowReadout">2 s</output>
+      </div>
+      <small id="trailModeNote" hidden></small>
+      <div class="trail-legend"><span>过去</span><span>未来</span><span>位移跳变</span></div>
+      <div class="trail-parts">
+        <label><input type="checkbox" id="rootTrail" checked><i style="--part:#e6a125"></i>根节点轨迹</label>
+        <label><input type="checkbox" id="limbTrail">全部手脚</label>
+      </div>
+      <div class="trail-parts" id="trailParts"></div>
+      <label class="trail-smoothing"><input type="checkbox" id="smoothTrail">平滑轨迹（仅显示）</label>
+      <label><input type="checkbox" id="ghosts">前后姿态重影</label>
+      <label><input type="checkbox" id="showContact">足端接触估算</label>
+      <small>以模型足底和地面高度估算，仅供预览。</small>
+    </section><button class="icon-button" id="resetView" title="重置视角" aria-label="重置视角"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button></header>
+    <main class="stage" id="stage"><div id="viewport"></div><div class="stage-notes"><div id="contactInfo" hidden></div>
+      <div class="trail-status"><span id="trailLoading" hidden>正在计算轨迹…</span>
+        <button id="locateTransition" hidden>定位过渡</button>
+        <button id="trailGap" title="点击定位下一处位移跳变" hidden></button>
+      </div></div><div class="hint">左键旋转 · 右键平移 · 滚轮缩放 · 空格播放 · ←/→逐帧</div><div id="busy" class="busy" hidden></div></main>
     <div class="previewbar"><button id="prevFrame" aria-label="上一帧">◀</button><button id="playBtn" aria-pressed="false">播放</button><button id="nextFrame" aria-label="下一帧">▶</button><span id="timecode">00:00.00 / 00:00.00</span><span class="preview-settings"><label class="camera-control">相机<select id="cameraMode" aria-label="相机模式"><option value="follow" selected>跟随机器人</option><option value="fixed">固定相机</option></select></label><label class="playback-control">倍率<input id="playbackRate" type="number" min="0.25" step="0.25" value="1" inputmode="decimal" aria-label="播放速率" title="以 0.25× 为步长，仅影响预览播放"><span aria-hidden="true">×</span></label></span></div>
   </section>
   <div class="resize-handle" role="separator" tabindex="0" aria-orientation="vertical" data-resize="inspector" aria-label="调整参数窗口宽度" title="拖动调整参数窗口宽度"></div>
   <aside class="inspector dock-window" aria-label="参数窗口">
     <header class="window-head"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18M2 8h6M9 15h6M16 9h6"/></svg>参数</span><span class="window-hint">片段与关键帧</span></header>
     <div class="inspector-body">
-      <div class="panel"><h2>工程参数</h2><label class="project-field">输出 FPS<input id="outputFps" class="fps" type="number" min="1" max="240" value="50"></label><label class="project-field">工程打包模型<input id="packModel" type="checkbox" checked></label></div>
-      <div class="panel"><h2>片段</h2><div id="clipLabel" class="muted">从左侧动作素材点击“加入时间轴”</div><div class="field"><label>起始帧</label><input id="trimStart" type="number" min="0"></div><div class="field"><label>结束帧（不含）</label><input id="trimEnd" type="number" min="1"></div><div id="clipDuration" class="muted"></div></div>
- <div class="panel" id="transitionPanel"><h2>片段过渡</h2><label class="project-field"><span>对齐 XY 坐标</span><input id="joinAlignXY" type="checkbox" checked></label><label class="project-field"><span>对齐 yaw 朝向</span><input id="joinAlignYaw" type="checkbox" checked></label><div class="field"><label>过渡时间 / 秒</label><input id="joinDuration" type="number" min="0" max="60" step="0.01" value="0"></div><div class="field"><label>插值曲线</label><select id="joinCurve"><option value="linear">线性</option><option value="cubic">三次缓入缓出</option><option value="quintic">五次缓入缓出</option></select></div><div id="seamInfo" class="muted"></div><p class="muted transition-note">对齐、过渡时间和插值曲线可同时使用。</p><p class="muted transition-note">过渡时间为 0 时直接衔接；设置时长后可插值并添加关键帧。</p><button id="editTransition">编辑过渡关键帧</button><div id="transitionKeySlot"></div></div>
- <div id="clipKeySlot"><div class="panel" id="keyPanel"><h2 id="keyPanelTitle">片段关键帧</h2><div id="keyHint" class="muted"></div><button id="extractKey" style="width:100%">提取当前帧并编辑</button><div id="keyList" class="muted" style="margin:8px 0">尚无关键帧</div><div class="field" id="keyTimeField" hidden><label for="keyTime">过渡内时间 / 秒</label><input id="keyTime" type="number" min="0" step="0.02"></div><div class="field" id="keyRadiusField"><label>影响半径 / 秒</label><input id="keyRadius" type="number" min="0.01" max="10" step="0.01" value="0.25"></div><div class="pair"><button id="deleteKey">删除关键帧</button><button id="exportKey">导出单帧 NPZ</button></div></div>
- </div><div class="panel" id="pose-editor"><h2>单帧位姿编辑</h2><div class="pair"><button id="moveMode">平移手柄</button><button id="rotateMode">旋转手柄</button></div><div class="rootgrid" style="margin-top:8px"><label>X · m<input id="rootX" type="number" step="0.001"></label><label>Y · m<input id="rootY" type="number" step="0.001"></label><label>Z · m<input id="rootZ" type="number" step="0.001"></label><label>Roll · rad<input id="rootRoll" type="number" step="0.001"></label><label>Pitch · rad<input id="rootPitch" type="number" step="0.001"></label><label>Yaw · rad<input id="rootYaw" type="number" step="0.001"></label></div><input id="jointSearch" type="search" placeholder="搜索关节" style="width:100%;margin:9px 0"><div id="jointList" class="muted">选择关键帧后可编辑关节</div></div>
+      <details id="projectPanel" class="panel"><summary>工程参数</summary><label class="project-field">输出 FPS<input id="outputFps" class="fps" type="number" min="1" max="240" value="50"></label><label class="project-field">工程打包模型<input id="packModel" type="checkbox" checked></label></details>
+      <div class="panel" id="clipPanel"><h2>片段</h2><div id="clipLabel" class="muted">从左侧动作素材点击“加入时间轴”</div><div class="field"><label>起始帧</label><input id="trimStart" type="number" min="0"></div><div class="field"><label>结束帧（不含）</label><input id="trimEnd" type="number" min="1"></div><div id="clipDuration" class="muted"></div><div class="muted" id="samplingNote"></div></div>
+ <div class="panel" id="transitionPanel"><h2>片段过渡</h2><label class="project-field"><span>对齐 XY 坐标</span><input id="joinAlignXY" type="checkbox" checked></label><label class="project-field"><span>对齐 yaw 朝向</span><input id="joinAlignYaw" type="checkbox" checked></label><div class="field"><label>过渡时间 / 秒</label><input id="joinDuration" type="number" min="0" max="60" step="0.01" value="0"></div><div class="field"><label>插值曲线</label><select id="joinCurve"><option value="linear">线性</option><option value="cubic">三次缓入缓出</option><option value="quintic">五次缓入缓出</option></select></div><div id="seamInfo" class="muted"></div><p class="muted transition-note">对齐、过渡时间和插值曲线可同时使用。</p><p class="muted transition-note">过渡时间为 0 时直接衔接；设置时长后可插值并添加关键帧。</p><button id="suspendJoin" hidden>停用过渡并保留引导帧</button><button id="editTransition">编辑过渡关键帧</button><div id="transitionKeySlot"></div></div>
+ <div id="clipKeySlot"><div class="panel" id="keyPanel"><h2 id="keyPanelTitle">片段关键帧</h2><div id="keyHint" class="muted"></div><button id="extractKey" style="width:100%">提取当前帧并编辑</button><div id="keyList" class="muted" style="margin:8px 0">尚无关键帧</div><div class="field" id="keyTimeField" hidden><label for="keyTime">过渡内时间 / 秒</label><input id="keyTime" type="number" min="0" step="0.02"></div><div class="field" id="keyRadiusField"><label>影响半径 / 秒</label><input id="keyRadius" type="number" min="0.01" max="10" step="0.01" value="0.25"></div> <div class="pair"><button id="deleteKey">删除关键帧</button><button id="exportKey">导出单帧 NPZ</button></div></div>
+ </div><div class="panel" id="pose-editor"><h2>单帧位姿编辑</h2><div id="keyExtras"><div id="keyContext" class="muted"></div><label id="pinRow" class="project-field" hidden>锁定世界坐标<input type="checkbox" id="pinGuide"></label></div><div class="pair"><button id="moveMode">平移手柄</button><button id="rotateMode">旋转手柄</button></div><div class="rootgrid" style="margin-top:8px"><label>X · m<input id="rootX" type="number" step="0.001"></label><label>Y · m<input id="rootY" type="number" step="0.001"></label><label>Z · m<input id="rootZ" type="number" step="0.001"></label><label>Roll · rad<input id="rootRoll" type="number" step="0.001"></label><label>Pitch · rad<input id="rootPitch" type="number" step="0.001"></label><label>Yaw · rad<input id="rootYaw" type="number" step="0.001"></label></div><input id="jointSearch" type="search" placeholder="搜索关节" style="width:100%;margin:9px 0"><div id="jointList" class="muted">选择关键帧后可编辑关节</div></div>
     </div>
   </aside>
   <div class="resize-handle" role="separator" tabindex="0" aria-orientation="horizontal" data-resize="timeline" aria-label="调整时间轴高度" title="拖动调整时间轴高度"></div>
   <section class="timeline dock-window" aria-label="动作时间轴">
-    <div class="timelinebar"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM7 8h6M7 12h10M7 16h8"/></svg>时间轴 01</span><button id="splitBtn">分割</button><button id="removeBtn">删除片段</button><button id="addTransition">设置过渡</button><span class="spacer"></span><div class="timeline-zoom"><button id="zoomOut" title="缩小时间轴" aria-label="缩小时间轴">−</button><label for="timelineZoom">缩放</label><input id="timelineZoom" type="range" min="0" max="1000" step="1" value="500" aria-label="时间轴缩放"><button id="zoomIn" title="放大时间轴" aria-label="放大时间轴">+</button><output id="timelineZoomValue" for="timelineZoom">100%</output><button id="fitTimeline" title="完整显示所有动作片段" aria-pressed="true">适应全部</button></div></div>
+    <div class="timelinebar"><span class="window-title"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM7 8h6M7 12h10M7 16h8"/></svg>时间轴 01</span><button id="prevKey" title="上一关键帧">‹◆</button><button id="nextKey" title="下一关键帧">◆›</button><button id="quickKey">插入关键帧</button><button id="splitBtn">分割</button><button id="removeBtn">删除片段</button><button id="addTransition">设置过渡</button>
+    <button id="focusRange">放大片段</button><button id="loopBtn" aria-pressed="false" title="循环当前片段，过渡包含前后各 1 秒">循环预览</button><button id="curveBtn" aria-pressed="false">关节曲线</button><span class="spacer"></span><div class="timeline-zoom"><button id="zoomOut" title="缩小时间轴" aria-label="缩小时间轴">−</button><label for="timelineZoom">缩放</label><input id="timelineZoom" type="range" min="0" max="1000" step="1" value="500" aria-label="时间轴缩放"><button id="zoomIn" title="放大时间轴" aria-label="放大时间轴">+</button><output id="timelineZoomValue" for="timelineZoom">100%</output><button id="fitTimeline" title="完整显示所有动作片段" aria-pressed="true">适应全部</button></div></div>
+    <div class="positionbar">
+      <label>时间<input id="jumpTime" type="text" title="输入分:秒或秒数" value="00:00.00"></label>
+      <label>序列帧<input id="sequenceFrame" type="number" min="0"></label>
+      <label>源帧<input id="sourceFrame" type="number" min="0" step="any"></label><span id="currentName"></span>
+    </div>
+    <div id="curvePanel" hidden>
+      <div class="chart-tools"><select id="chartJoint" aria-label="关节"></select><select id="chartKind" aria-label="曲线类型"><option value="position">关节位置</option><option value="speed">关节速度</option></select>
+        <output id="chartValue"></output><button id="chartEdit">编辑此点</button></div>
+      <div class="plot"><canvas id="jointChart" title="点击定位，双击修改关节位置"></canvas><div id="chartCursor"></div></div>
+    </div>
     <div class="timeline-body"><div class="track-sidebar"><span class="track-number">01</span><span>动作序列</span></div><div id="trackWrap" class="trackwrap"><div class="timeline-ruler" id="timelineRuler" aria-hidden="true"></div><div id="track" class="track"></div><div id="emptyTrack" class="empty-track"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>从素材库选择动作，开始编辑</span></div></div></div>
   </section>
 </div>
@@ -737,6 +883,9 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
+import {derivative,angularVelocity,transitionMetrics} from '/assets/studio/motion.js';
+import {createOverlays} from '/assets/studio/overlays.js';
+import {listDrafts,storeDraft,readDraft,deleteDraft} from '/assets/studio/drafts.js';
 const rvText = window.StudioLocale.text;
 // Shared model, kinematics, asset and NumPy helpers embedded in both pages.
 const RV = (() => {
@@ -1029,10 +1178,18 @@ const RV = (() => {
     const source=files.get(path);if(!source)throw Error(rvText("找不到配置文件：")+path);
     return parseModel(new TextDecoder().decode(await bytes(source)),path);
   }
-  function modelConfigPaths(files){
-    const isHrdf=path=>path.split('/').at(-1)==='meta.yaml';
-    return [...files.keys()].filter(path=>/\.(urdf|xml)$/i.test(path)||isHrdf(path))
-      .sort((a,b)=>Number(isHrdf(b))-Number(isHrdf(a))||a.localeCompare(b));
+  async function modelConfigs(files){
+    const configs=[],errors=[];
+    for(const path of files.keys()){
+      if(!/\.(urdf|xml)$/i.test(path)&&path.split('/').at(-1)!=='meta.yaml')continue;
+      try{
+        const parsed=await loadModel(files,path);
+        configs.push({path,parsed});
+      }catch(e){
+        if(!/\.xml$/i.test(path)||e.message!==rvText("只支持 URDF <robot> 或 MuJoCo <mujoco> 文件"))errors.push(path+' · '+e.message);
+      }
+    }
+    return {configs,errors};
   }
   function builtinModel(meta){
     const links=new Map(meta.bodies.map(b=>[b.name,{name:b.name,visuals:meta.visuals.filter(v=>v.body===b.name).map(v=>({pos:v.pos,quat:quatW(v.quat),geometry:{kind:'mesh',file:v.mesh+'.stl',scale:[1,1,1]},rgba:v.rgba}))}]));
@@ -1174,7 +1331,7 @@ const RV = (() => {
         jointValues.set(name,adjusted);
         if(j.type==='slide')group.position.fromArray(j.axis).multiplyScalar(adjusted);
         else group.quaternion.setFromAxisAngle(new THREE.Vector3(...j.axis),adjusted);
-        rootGroup.updateMatrixWorld(true);return adjusted;
+        return adjusted;
       },
       setRoot(pos,quat){rootGroup.position.fromArray(pos);rootGroup.quaternion.fromArray(quat).normalize();rootGroup.updateMatrixWorld(true)},
       bodyPoses(){
@@ -1211,13 +1368,14 @@ const RV = (() => {
     const unit=event.deltaMode===1?3:event.deltaMode===2?1:100;
     return Math.max(-3,Math.min(3,delta/unit));
   };
-  return {parseModel,loadModel,modelConfigPaths,builtinModel,filesFromList,resolveAsset,createRig,encodeNpy,unicodeType,checksum,bytes,normalizePath,wheelStep};
+  return {parseModel,loadModel,modelConfigs,builtinModel,filesFromList,resolveAsset,createRig,encodeNpy,unicodeType,checksum,bytes,normalizePath,wheelStep};
 })();
 
 const $ = id => document.getElementById(id);
 const g1Meta = JSON.parse($('robotMeta').textContent);
 const g1Joints = g1Meta.bodies.map(b=>b.joint).filter(Boolean);
 const g1Bodies = g1Meta.bodies.map(b=>b.name);
+const g1Reference=RV.builtinModel(g1Meta);
 const qTmpA = new THREE.Quaternion(),qTmpB = new THREE.Quaternion();
 let scene,camera,renderer,orbit,transform,ground,grid,hemisphere,fill,gridCenters,rig=null,model=null,modelFiles=null;
 const cameraView={lastRoot:new THREE.Vector3(),hasRoot:false,autoFrame:true};
@@ -1225,12 +1383,27 @@ let sourceFiles=[],clips=[],selectedClipId=null,selectedKeyId=null,selectedRegio
 let playFrame=0,playing=false,lastTick=0,frameCarry=0,playbackRate=1,loadCounter=0,pendingProject=null,libraryPage=0;
 const openFolders=new Set();
 const identityAlign=()=>({angle:0,dx:0,dy:0});
-const uid=()=>String(Date.now())+'-'+String(++loadCounter);
-const status=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error)};
-const busy=msg=>{$('busy').textContent=msg||'';$('busy').hidden=!msg};
-const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0');
+const uid=()=>String(Date.now())+'-'+String(++loadCounter)+'-'+Math.random().toString(36).slice(2,10);
+let noticeTimer;
+function notice(message,error=false){
+  $('workspaceNotice').textContent=message;$('workspaceNotice').hidden=false;
+  $('workspaceNotice').classList.toggle('error',error);
+  clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('workspaceNotice').hidden=true,error?6500:3500);
+}
+const status=(msg,error=false)=>{
+  $('status').textContent=msg;$('status').classList.toggle('error',error);
+  if(error)notice(msg,true);
+  else if($('workspaceNotice').classList.contains('error'))$('workspaceNotice').hidden=true;
+};
+const busy=msg=>{
+  $('busy').textContent=msg||'';$('busy').hidden=!msg;
+  document.querySelector('.app').classList.toggle('loading',!!msg);
+  for(const el of document.querySelectorAll('.top,.side,.inspector,.timeline,.previewbar,.preview-window .window-head'))el.inert=!!msg;
+};
+const fmt=t=>{const cs=Math.round(t*100);return String(Math.floor(cs/6000)).padStart(2,'0')+':'+(cs%6000/100).toFixed(2).padStart(5,'0')};
 const nice=x=>Number(x).toFixed(4).replace(/\.?0+$/,'')||'0';
-const fps=()=>{const n=Number($('outputFps').value);return Number.isSafeInteger(n)&&n>=1&&n<=240?n:50};
+let outputRate=50;
+const fps=()=>outputRate;
 const sameNames=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x))&&new Set(a).size===a.length;
 const modelKey=m=>m.format==='builtin'?'builtin-g1-29dof':m.format+':'+m.configHash;
 const modelIdentity=m=>({type:m.format==='builtin'?'builtin':'external',format:m.format,name:m.name,configName:m.configPath.split('/').at(-1),configHash:m.configHash});
@@ -1412,7 +1585,7 @@ function robotViewBounds(){
 function focusModel(){
   if(!rig)return;
   const box=robotViewBounds(),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-  const direction=new THREE.Vector3(1,-1,.65).normalize();
+  const direction=new THREE.Vector3(...(cameraView.direction||[1,-1,.65])).normalize();
   const right=new THREE.Vector3().crossVectors(camera.up,direction).normalize(),up=new THREE.Vector3().crossVectors(direction,right);
   const tanY=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanX=tanY*camera.aspect;
   let distance=.05;
@@ -1445,49 +1618,93 @@ function setCameraMode(){
   }
   cameraView.lastRoot.copy(rig.rootGroup.position);cameraView.hasRoot=true;cameraView.autoFrame=false;
 }
+// Fixed accessories are allowed. Every moving link must have the same parent,
+// bind rotation, hinge and axis as its counterpart. Unitree's newer G1
+// distributes the torso height over four different local Z translations.
+const g1AlternateZ={waist_roll_link:.035,torso_link:.019,left_shoulder_pitch_link:.23778,right_shoulder_pitch_link:.23778};
+function isG1Compatible(m){
+  if(!m||m.root!==g1Reference.root||!sameNames(m.joints.map(j=>j.name),g1Joints))return false;
+  const close=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<1e-4);
+  const alternate=m.edges.find(e=>e.child==='torso_link')?.pos[2]>.01;
+  return g1Reference.edges.every(ref=>{
+    const edge=m.edges.find(e=>e.child===ref.child);
+    const pos=alternate&&Object.hasOwn(g1AlternateZ,ref.child)?[ref.pos[0],ref.pos[1],g1AlternateZ[ref.child]]:ref.pos;
+    if(!edge||edge.parent!==ref.parent||!close(edge.pos,pos)||edge.joints.length!==1)return false;
+    if(!close(edge.quat,ref.quat)&&!close(edge.quat,ref.quat.map(x=>-x)))return false;
+    const a=edge.joints[0],b=ref.joints[0];
+    return a.name===b.name&&a.type===b.type&&close(a.axis,b.axis)&&close(a.anchor,b.anchor);
+  });
+}
+function motionMatches(motion,target){
+  return motion.key===modelKey(target)||motion.key==='builtin-g1-29dof'&&isG1Compatible(target);
+}
 function activateModel(nextModel,nextRig,files){
-  if(clips.length&&modelKey(nextModel)!==clips[0].motion.key){nextRig.dispose();throw Error(rvText("现有时间轴属于其他机器人，请先清空片段或载入匹配模型"))}
+  clearAnalysis();
   transform.detach();if(rig){scene.remove(rig.rootGroup);rig.dispose()}
   model=nextModel;rig=nextRig;modelFiles=files;scene.add(rig.rootGroup);
   $('modelInfo').textContent=model.name+' · '+model.joints.length+rvText(" 个关节 · ")+model.links.size+rvText(" 个部位");
   const g1=isG1Compatible(model);for(const opt of $('exportFormat').options)if(opt.value!=='universal')opt.disabled=!g1;
   if(!g1)$('exportFormat').value='universal';
-  cameraView.hasRoot=false;renderPose();focusModel();renderInspector();
+  $('chartJoint').replaceChildren(...model.joints.map((j,i)=>new Option(j.name,i)));
+  const bounds=robotViewBounds();
+  rig.idleGround=model.format==='urdf'?Math.min(0,bounds.min.z):0;
+  initTrailParts();
+  cameraView.hasRoot=false;
+}
+async function switchModel(next,files){
+  if(clips.some(c=>!motionMatches(c.motion,next)||c.motion.jointNames.some((name,i)=>next.joints[i]?.name!==name)))
+    throw Error(rvText("现有时间轴属于其他机器人，请先清空片段或载入匹配模型"));
+  const view=await RV.createRig(next,files);
+  setPlay(false);
+  const changed=model&&modelKey(next)!==modelKey(model);
+  activateModel(next,view,files);
+  if(changed)startHistory(!!clips.length);
+  rebuild();focusModel();
+}
+async function builtinFiles(){
+  const zip=await JSZip.loadAsync(Uint8Array.from(atob($('meshArchive').textContent),c=>c.charCodeAt(0)));
+  const files=new Map();for(const path of Object.keys(zip.files))files.set(path,await zip.file(path).async('uint8array'));
+  return files;
 }
 async function loadBuiltin(){
   busy(rvText("正在读取内置 G1 网格…"));
   try{
-    const zip=await JSZip.loadAsync(Uint8Array.from(atob($('meshArchive').textContent),c=>c.charCodeAt(0)));
-    const files=new Map();for(const path of Object.keys(zip.files))files.set(path,await zip.file(path).async('uint8array'));
-    const nextModel=RV.builtinModel(g1Meta),nextRig=await RV.createRig(nextModel,files);
-    activateModel(nextModel,nextRig,files);status(rvText("G1 已加载"));
-  }catch(e){status(rvText("G1 模型加载失败：")+e.message,true)}finally{busy('')}
+    await switchModel(RV.builtinModel(g1Meta),await builtinFiles());
+    pendingProject=null;$('cancelPending').hidden=true;$('modelConfig').hidden=true;
+    status(rvText("G1 已加载"));return true;
+  }catch(e){status(rvText("G1 模型加载失败：")+e.message,true);return false}finally{busy('')}
 }
 async function loadModel(files,path){
   busy(rvText("正在解析模型和网格…"));
   try{
-    const nextModel=await RV.loadModel(files,path),nextRig=await RV.createRig(nextModel,files);
+    const nextModel=await RV.loadModel(files,path);
     if(pendingProject){
       const wanted=pendingProject.manifest.model;
-      if(modelKey(nextModel)!==wanted.format+':'+wanted.configHash){
-        nextRig.dispose();throw Error(rvText("所选配置与工程不匹配，请在配置列表中选择 ")+wanted.configName);
-      }
+      if(modelKey(nextModel)!==wanted.format+':'+wanted.configHash)
+        throw Error(rvText("所选配置与工程不匹配，请在配置列表中选择 ")+wanted.configName);
+      await restoreProject(pendingProject,{model:nextModel,files});return;
     }
-    activateModel(nextModel,nextRig,files);status(rvText("已加载模型 ")+nextModel.name);
-    if(pendingProject){const p=pendingProject;await restoreProject(p);pendingProject=null}
+    await switchModel(nextModel,files);status(rvText("已加载模型 ")+nextModel.name);
   }catch(e){status(rvText("模型加载失败：")+e.message,true)}finally{busy('')}
 }
-function chooseModelFolder(list){
-  const files=RV.filesFromList(list),paths=RV.modelConfigPaths(files),select=$('modelConfig');select.replaceChildren();
-  if(!paths.length){status(rvText("目录中没有 URDF、XML 或 HRDF meta.yaml"),true);return}
-  for(const path of paths){const option=document.createElement('option');option.value=path;option.textContent=path;select.append(option)}
-  const wanted=pendingProject?.manifest;
-  const match=wanted&&paths.find(p=>p===wanted.configPath)||wanted&&paths.find(p=>p.split('/').at(-1)===wanted.model.configName);
-  select.hidden=paths.length<2;select._files=files;select.value=match||paths[0];loadModel(files,select.value);
+async function chooseModelFolder(list){
+  const files=RV.filesFromList(list),select=$('modelConfig');select.replaceChildren();select.hidden=true;
+  busy(rvText("正在解析模型和网格…"));
+  const {configs,errors}=await RV.modelConfigs(files);
+  if(!configs.length){busy('');status(errors[0]||rvText("目录中没有 URDF、XML 或 HRDF meta.yaml"),true);return}
+  const wanted=pendingProject?.manifest.model;
+  const rank=m=>wanted&&modelKey(m)===wanted.format+':'+wanted.configHash?0:
+    clips.length&&modelKey(m)===modelKey(model)?1:isG1Compatible(m)?2:m.format==='hrdf'?3:4;
+  configs.sort((a,b)=>rank(a.parsed)-rank(b.parsed)||a.path.localeCompare(b.path));
+  for(const {path,parsed} of configs)select.add(new Option(parsed.format.toUpperCase()+' · '+parsed.joints.length+' DoF · '+path,path));
+  select.hidden=false;select._files=files;await loadModel(files,select.value);
 }
-function isG1Compatible(m){return !!m&&m.joints.length===29&&sameNames(m.joints.map(j=>j.name),g1Joints)&&sameNames([...m.links.keys()],g1Bodies)}
 function selectedClip(){return clips.find(c=>c.id===selectedClipId)||null}
-function selectedKey(){const clip=selectedClip();return (selectedRegion==='transition'?clip?.join.keys:clip?.keys)?.find(k=>k.id===selectedKeyId)||null}
+function visibleKeys(clip){return clip.keys.filter(k=>k.frame>=clip.start&&k.frame<clip.end)}
+function selectedKey(){const clip=selectedClip();return clip&&(selectedRegion==='transition'?clip.join.keys:visibleKeys(clip))?.find(k=>k.id===selectedKeyId)||null}
+function keyOutputFrame(clip,key){
+  return clip._start+Math.min(clip._frames-1,Math.max(0,Math.round((key.frame-clip.start)*fps()/clip.motion.fps)));
+}
 function transitionFor(clip){return layout.segments.find(s=>s.kind==='transition'&&s.clip===clip)||null}
 function segmentAt(frame){return layout.segments.find(s=>frame>=s.start&&frame<s.start+s.count)||null}
 function normalizeJoin(join={}){
@@ -1505,7 +1722,7 @@ function sampleMotion(motion,frame){
 }
 function smooth01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)}
 function applyKeys(clip,frame,base){
-  const keys=clip.keys;if(!keys.length)return base;
+  const keys=visibleKeys(clip);if(!keys.length)return base;
   let out={pos:[...base.pos],quat:[...base.quat],dof:Float32Array.from(base.dof)};
   const ordered=[...keys].sort((a,b)=>a.frame-b.frame);
   for(let i=0;i<ordered.length;i++){
@@ -1555,12 +1772,36 @@ function transitionKeyFrames(segment){
     previous=index;return {key,index,t:(index+1)/(segment.count+1)};
   });
 }
+// A guide stores the pose and the unguided reference at the time of the edit.
+// The correction moves with the new join. A null anchor deliberately pins it.
+function guideReference(segment,t){
+  const base=interpolatePose(segment.from,segment.to,curveValue(segment.curve,t));
+  return {...base,dof:Array.from(base.dof)};
+}
+function guidePose(segment,{key,t}){
+  const origin=key.anchor;
+  if(!origin)return key;
+  const base=guideReference(segment,t);
+  const angle=yaw(base.quat)-yaw(origin.quat),c=Math.cos(angle),s=Math.sin(angle);
+  const [x,y,z]=key.pos.map((v,i)=>v-origin.pos[i]);
+  const rotation=new THREE.Quaternion().fromArray(base.quat)
+    .multiply(new THREE.Quaternion().fromArray(origin.quat).invert())
+    .multiply(new THREE.Quaternion().fromArray(key.quat)).normalize();
+  return {pos:[base.pos[0]+c*x-s*y,base.pos[1]+s*x+c*y,base.pos[2]+z],
+    quat:rotation.toArray(),dof:base.dof.map((v,i)=>v+key.dof[i]-origin.dof[i])};
+}
+function editGuide(segment,key,pose,locked=key.anchor===null){
+  const {t}=transitionKeyFrames(segment).find(item=>item.key===key);
+  key.anchor=locked?null:guideReference(segment,t);
+  key.pos=[...pose.pos];key.quat=[...pose.quat];key.dof=Array.from(pose.dof);
+}
 function transitionPose(segment,index){
   const t=(index+1)/(segment.count+1);
   let left={t:0,pose:segment.from},right={t:1,pose:segment.to};
   for(const item of transitionKeyFrames(segment)){
-    if(item.t<=t)left={t:item.t,pose:item.key};
-    else{right={t:item.t,pose:item.key};break}
+    const point={t:item.t,pose:guidePose(segment,item)};
+    if(item.t<=t)left=point;
+    else{right=point;break}
   }
   return interpolatePose(left.pose,right.pose,curveValue(segment.curve,(t-left.t)/(right.t-left.t)));
 }
@@ -1581,7 +1822,13 @@ function rebuildLayout(){
       }
       if(join.duration>0){
         const frames=Math.max(1,clip.join.keys?.length||0,Math.round(clip.join.duration*fps()));
-        const end=alignPose(first,align);segments.push({kind:'transition',start:at,count:frames,from:previousEnd,to:end,curve:clip.join.curve,clip});
+        const end=alignPose(first,align);
+        const segment={kind:'transition',start:at,count:frames,from:previousEnd,to:end,curve:clip.join.curve,clip};
+        // Adopt legacy absolute guide poses without changing the restored motion.
+        for(const item of transitionKeyFrames(segment))if(item.key.legacyGuide){
+          item.key.anchor=guideReference(segment,item.t);delete item.key.legacyGuide;
+        }
+        segments.push(segment);
         at+=frames;
       }
     }
@@ -1599,10 +1846,16 @@ function poseAt(frame){
   return transitionPose(segment,frame-segment.start);
 }
 // Playback speed changes wall-clock preview timing without changing motion data or export FPS.
+let loopRange=null,followHead=true;
 function advancePlayback(now){
   if(playing&&layout.total){
     frameCarry+=(now-lastTick)*fps()*playbackRate/1000;const advance=Math.floor(frameCarry);
-    if(advance){frameCarry-=advance;playFrame+=advance;if(playFrame>=layout.total){playFrame=layout.total-1;setPlay(false)}renderPose();updatePlayhead()}
+    if(advance){
+      frameCarry-=advance;playFrame+=advance;
+      if(loopRange&&playFrame>=loopRange.end)playFrame=loopRange.start+(playFrame-loopRange.start)%(loopRange.end-loopRange.start);
+      else if(playFrame>=layout.total){playFrame=layout.total-1;setPlay(false)}
+      syncSelection();renderPose();updatePlayhead();
+    }
   }
   lastTick=now;
 }
@@ -1614,16 +1867,356 @@ function setPlaybackRate(){
   $('playbackRate').value=String(playbackRate);
 }
 function setPlay(value){playing=!!value&&layout.total>0;frameCarry=0;lastTick=performance.now();$('playBtn').textContent=playing?rvText("暂停"):rvText("播放");$('playBtn').classList.toggle('is-playing',playing);$('playBtn').setAttribute('aria-pressed',String(playing));if(playing)transform.detach();renderJointControls();syncRootInputs()}
+let overlays,chart;
+let trailOptions,trailInputs=[],trailBreaks=[],trailJoin=null;
+function updateTrailStatus(gaps,pending,range){
+  trailBreaks=gaps;trailJoin=range?.transition;
+  $('trailLoading').hidden=!pending;
+  $('locateTransition').hidden=!trailJoin||playFrame>=range.first&&playFrame<=range.last;
+  const button=$('trailGap');
+  button.hidden=!gaps.length;
+  if(!button.hidden){
+    const label=rvText("位移跳变 {count} 处",{count:gaps.length});
+    if(button.textContent!==label)button.textContent=label;
+  }
+}
+function initTrailParts(){
+  const previous=trailOptions?.enabled||[],all=$('limbTrail').checked;
+  overlays=createOverlays(THREE,scene,rig,updateTrailStatus);
+  const names={leftFoot:rvText("左脚"),rightFoot:rvText("右脚"),leftHand:rvText("左手"),rightHand:rvText("右手"),
+    FLFoot:rvText("左前脚"),FRFoot:rvText("右前脚"),RLFoot:rvText("左后脚"),RRFoot:rvText("右后脚")};
+  const host=$('trailParts');host.replaceChildren();trailInputs=[];
+  for(const [id,name] of Object.entries(names)){
+    const part=overlays.parts.find(p=>p.id===id);if(!part)continue;
+    const label=document.createElement('label'),input=document.createElement('input'),dot=document.createElement('i');
+    input.id=id+'Trail';input.type='checkbox';input.value=id;input.checked=all||previous.includes(id);
+    dot.style.setProperty('--part','#'+part.color.getHexString());
+    label.append(input,dot,name);host.append(label);trailInputs.push(input);
+  }
+  $('limbTrail').disabled=!trailInputs.length;
+  syncTrailControls();
+}
+function syncTrailControls(){
+  const enabled=trailInputs.filter(el=>el.checked).map(el=>el.value);
+  $('limbTrail').checked=!!enabled.length&&enabled.length===trailInputs.length;
+  $('limbTrail').indeterminate=!!enabled.length&&!$('limbTrail').checked;
+  if($('rootTrail').checked)enabled.unshift('root');
+  const mode=$('trailMode').value,seconds=Number($('trailWindow').value);
+  trailOptions={enabled,mode,seconds,smooth:$('smoothTrail').checked};
+  $('trailWindowReadout').textContent=seconds+' s';
+  $('trailWindow').setAttribute('aria-valuetext',seconds+' s');
+  $('trailWindowRow').hidden=mode!=='local';
+  $('trailModeNote').hidden=mode==='local';
+  $('trailModeNote').textContent=mode==='clip'?rvText("保留转弯与折返，简化平直部分。"):rvText("显示离播放头最近的过渡。");
+}
+function bindTrailControls(){
+  const update=()=>{syncTrailControls();renderPose()};
+  $('limbTrail').onchange=()=>{
+    for(const input of trailInputs)input.checked=$('limbTrail').checked;
+    update();
+  };
+  for(const id of ['rootTrail','trailParts','trailMode','smoothTrail'])$(id).onchange=update;
+  $('trailWindow').oninput=update;
+  $('trailGap').onclick=()=>{
+    const next=trailBreaks.find(gap=>gap.frame>playFrame)||trailBreaks[0];
+    if(!next)return;
+    seek(next.frame);revealFrame();
+    status(rvText("第 {frame} 帧 · 根节点位移 {distance} m",{frame:next.frame,distance:nice(next.meters)}));
+  };
+  $('locateTransition').onclick=()=>{
+    if(!trailJoin)return;
+    seek(trailJoin.start+Math.floor(trailJoin.count/2));revealFrame();
+  };
+  syncTrailControls();
+}
+function clearAnalysis(){
+  overlays?.dispose();overlays=chart=null;
+}
+function drawAnalysis(pose){
+  const info=$('contactInfo'),contact=$('showContact').checked;
+  info.hidden=!contact||!pose;
+  const segment=segmentAt(playFrame);
+  const transitionUnavailable=!layout.segments.some(s=>s.kind==='transition');
+  if($('trailTransition').disabled!==transitionUnavailable){
+    $('trailTransition').disabled=transitionUnavailable;
+    if(transitionUnavailable&&$('trailMode').value==='transition')$('trailMode').value='local';
+    syncTrailControls();
+  }
+  if(!pose||!segment){overlays?.draw({pose:null});return}
+  const records=overlays.draw({layout,segment,range:activeRange(segment),frame:playFrame,
+    pose,poseAt,rate:fps(),options:trailOptions,ghostsOn:$('ghosts').checked,contact});
+  if(contact){
+    const labels={air:rvText("离地"),ground:rvText("接地"),below:rvText("穿地"),slip:rvText("疑似打滑")};
+    const sides={left:rvText("左脚"),right:rvText("右脚")};
+    info.textContent=records.length?rvText("估算")+' · '+records.map(r=>(sides[r.side]||r.side)+' '+labels[r.state]).join(' · '):rvText("未识别足端");
+  }
+}
+function plotCurve(segment){
+  const canvas=$('jointChart'),rect=canvas.getBoundingClientRect(),ctx=canvas.getContext('2d');
+  const index=Number($('chartJoint').value),j=model.joints[index],velocity=$('chartKind').value==='speed';
+  if(!j||rect.width<1||rect.height<1)return;
+  const {start,end}=activeRange(segment,false),w=rect.width,h=rect.height,ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.scale(ratio,ratio);
+  const value=frame=>poseAt(frame).dof[index];
+  const read=frame=>{
+    if(!velocity)return value(frame);
+    const a=Math.max(0,frame-1),b=Math.min(layout.total-1,frame+1);
+    return b===a?0:(value(b)-value(a))*fps()/(b-a);
+  };
+  const n=Math.min(end-start-1,Math.max(1,Math.floor(w)));
+  const data=Array.from({length:n+1},(_,i)=>read(start+Math.round(i*(end-start-1)/(n||1))));
+  const min=Math.min(...data),max=Math.max(...data),pad=Math.max(.05,(max-min)*.12);
+  const low=min-pad,high=max+pad;
+  const y=v=>h*(high-v)/(high-low),x=f=>w*(f-start)/Math.max(1,end-start-1);
+  const colors=getComputedStyle(document.documentElement),muted=colors.getPropertyValue('--muted');
+  ctx.lineWidth=1;ctx.strokeStyle=colors.getPropertyValue('--line');
+  for(const line of [min,max,0]){
+    if(line<low||line>high)continue;
+    ctx.beginPath();ctx.moveTo(0,y(line));ctx.lineTo(w,y(line));ctx.stroke();
+  }
+  ctx.beginPath();ctx.lineWidth=1.6;ctx.strokeStyle=colors.getPropertyValue('--accent-ink').includes('color-mix')?'#d6971a':colors.getPropertyValue('--accent');
+  data.forEach((v,i)=>ctx.lineTo(w*i/(n||1),y(v)));ctx.stroke();
+  const keys=segment.kind==='clip'?visibleKeys(segment.clip).map(k=>keyOutputFrame(segment.clip,k)):
+    transitionKeyFrames(segment).map(k=>start+k.index);
+  for(const f of keys){
+    ctx.beginPath();ctx.fillStyle=colors.getPropertyValue('--ink');ctx.arc(x(f),y(read(f)),3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle=muted;ctx.font='10px monospace';ctx.fillText(nice(high),4,12);ctx.fillText(nice(low),4,h-5);
+  chart={segment,start,end,high,low,read,index,velocity,unit:(j.type==='slide'?'m':'rad')+(velocity?'/s':'')};
+}
+function updateChartCursor(){
+  if($('curvePanel').hidden)return;
+  const segment=segmentAt(playFrame);
+  if(!segment||!model?.joints.length){toggleChart(false);return}
+  if(chart?.segment!==segment)plotCurve(segment);
+  if(!chart)return;
+  $('chartCursor').style.left=100*(playFrame-chart.start)/Math.max(1,chart.end-chart.start-1)+'%';
+  $('chartValue').textContent=nice(chart.read(playFrame))+' '+chart.unit;
+  $('chartEdit').disabled=chart.velocity;
+}
+function toggleChart(show){
+  $('curvePanel').hidden=!show;$('curveBtn').setAttribute('aria-pressed',String(show));
+  document.querySelector('.timeline-body').hidden=show;chart=null;
+  if(show)updateChartCursor();
+}
+function setViewPreset(value){
+  $('viewPreset').value=value;
+  cameraView.direction={front:[1,0,0],side:[0,-1,0],top:[0,-.0001,1]}[value];focusModel();
+}
+function bindAnalysis(){
+  $('viewPreset').onchange=()=>setViewPreset($('viewPreset').value);
+  bindTrailControls();
+  for(const id of ['ghosts','showContact'])$(id).onchange=renderPose;
+  $('curveBtn').onclick=()=>toggleChart($('curvePanel').hidden);
+  for(const id of ['chartKind','chartJoint'])$(id).onchange=()=>{chart=null;updateChartCursor()};
+  new ResizeObserver(()=>{chart=null;updateChartCursor()}).observe($('jointChart'));
+  $('jointChart').onclick=e=>{
+    if(!chart)return;
+    const box=e.target.getBoundingClientRect(),x=(e.clientX-box.left)/box.width;
+    seek(chart.start+Math.round(x*(chart.end-chart.start-1)));
+  };
+  function editPoint(event){
+    if(!chart||chart.velocity)return;
+    const {index,high,low}=chart;
+    const value=event?high-(high-low)*event.offsetY/event.target.clientHeight:null;
+    $('jointSearch').value=model.joints[index].name;
+    // Inserting a point by double-clicking the curve is one undo step.
+    gesture=true;grouped=false;
+    try{
+      extractKey();
+      if(value!==null&&editingKey()){writeJoint(editingKey(),index,value);rebuild()}
+    }finally{gesture=grouped=false}
+    const row=$('jointList').querySelector('.jointrow');
+    if(row)row.scrollIntoView({block:'nearest'});
+  }
+  $('jointChart').ondblclick=editPoint;$('chartEdit').onclick=()=>editPoint();
+}
+function showPane(name){
+  $('workspace').dataset.pane=name;
+  for(const button of document.querySelectorAll('[data-pane-name]'))button.setAttribute('aria-pressed',String(button.dataset.paneName===name));
+}
+function activeRange(segment,context=true){
+  const pad=context&&segment.kind==='transition'?fps():0;
+  return {start:Math.max(0,segment.start-pad),end:Math.min(layout.total,segment.start+segment.count+pad)};
+}
+function revealFrame(){
+  const wrap=$('trackWrap'),x=timelineFrameX(playFrame)+10;
+  if(x<wrap.scrollLeft+6||x>wrap.scrollLeft+wrap.clientWidth-12)wrap.scrollLeft=Math.max(0,x-wrap.clientWidth*.25);
+}
+function frameSelection(){
+  const segment=segmentAt(playFrame);if(!segment)return;
+  const {start,end}=activeRange(segment);
+  const wrap=$('trackWrap');
+  setTimelineScale((wrap.clientWidth-64)*fps()/(end-start));
+  wrap.scrollLeft=Math.max(0,(timelineFrameX(start)+timelineFrameX(end))*.5-wrap.clientWidth*.5+10);
+}
+function drawLoop(){
+  $('loopBtn').setAttribute('aria-pressed',String(!!loopRange));
+  $('loopBar')?.remove();
+  if(!loopRange)return;
+  const bar=document.createElement('div');bar.id='loopBar';
+  bar.style.left=timelineFrameX(loopRange.start)+'px';
+  bar.style.width=Math.max(2,timelineFrameX(loopRange.end)-timelineFrameX(loopRange.start))+'px';
+  bar.title=fmt(loopRange.start/fps())+' – '+fmt(loopRange.end/fps());$('track').append(bar);
+}
+function jumpKey(direction){
+  const keys=[];
+  for(const s of layout.segments){
+    if(s.kind==='transition'){
+      for(const {index,key} of transitionKeyFrames(s))keys.push({frame:s.start+index,s,key});
+    }else{
+      for(const key of visibleKeys(s.clip))keys.push({frame:keyOutputFrame(s.clip,key),s,key});
+    }
+  }
+  if(!keys.length){status(rvText("尚无关键帧"));return}
+  keys.sort((a,b)=>a.frame-b.frame||(a.key.frame||0)-(b.key.frame||0));
+  const i=keys.findIndex(k=>k.key===selectedKey());
+  const target=i<0?(direction>0?keys.find(k=>k.frame>playFrame)||keys[0]:keys.findLast(k=>k.frame<playFrame)||keys.at(-1)):
+    keys[(i+direction+keys.length)%keys.length];
+  selectKey(target.s.clip.id,target.key.id,target.s.kind);
+}
+function showPosition(){
+  const segment=segmentAt(playFrame),c=segment?.clip;
+  const source=segment?.kind==='clip'?(selectedKey()?.frame??Math.min(c.end-1,c.start+(playFrame-c._start)*c.motion.fps/fps())):null;
+  const path=c?sourceFiles.find(s=>s.id===c.sourceId)?.path.split('/').at(-1):'';
+  const label=(segment?.kind==='transition'?rvText("过渡区")+' → ':'')+path;
+  if($('currentName').textContent!==label){$('currentName').textContent=label;$('currentName').title=path}
+  for(const [id,value] of [['sequenceFrame',playFrame],['sourceFrame',source===null?'':nice(source)],['jumpTime',fmt(playFrame/fps())]]){
+    if(document.activeElement!==$(id))$(id).value=value;
+    $(id).disabled=!c||id==='sourceFrame'&&source===null;
+  }
+  for(const id of ['loopBtn','focusRange','prevKey','nextKey','quickKey'])$(id).disabled=!c;
+  $('curveBtn').disabled=!c||!model?.joints.length;
+  const action=segment?.kind==='transition'?rvText("放大过渡"):rvText("放大片段");
+  if($('focusRange').textContent!==action)$('focusRange').textContent=action;
+  if(currentEdit)currentEdit.cursor=cursor();
+  if(playing&&followHead)revealFrame();
+  updateChartCursor();
+}
+function jumpTo(input){
+  const value=input.value.trim(),clip=selectedClip();
+  let frame=Number(value);
+  if(input.id==='jumpTime'){
+    const parts=value.split(':').map(Number);
+    frame=parts.length>2||parts.some(v=>v<0)?NaN:Math.round(fps()*(parts.at(-1)+(parts.length>1?60*parts[0]:0)));
+  }else if(input.id==='sourceFrame'){
+    frame=frame<clip.start||frame>=clip.end?NaN:keyOutputFrame(clip,{frame});
+  }
+  if(value&&Number.isSafeInteger(frame)&&frame>=0&&frame<layout.total){seek(frame);revealFrame()}
+  else status(rvText("定位超出有效范围"),true);
+  input.blur();showPosition();
+}
+function bindNavigation(){
+  $('prevKey').onclick=()=>jumpKey(-1);$('nextKey').onclick=()=>jumpKey(1);
+  $('focusRange').onclick=frameSelection;$('quickKey').onclick=extractKey;
+  $('loopBtn').onclick=()=>{
+    const segment=segmentAt(playFrame);if(!segment)return;
+    if(loopRange)loopRange=null;
+    else{
+      loopRange=activeRange(segment);seek(loopRange.start);
+      status(rvText("循环预览")+' · '+fmt(loopRange.start/fps())+' – '+fmt(loopRange.end/fps()));
+      togglePlay();
+    }
+    drawLoop();
+  };
+  let rulerUpdate=0;
+  $('trackWrap').addEventListener('scroll',()=>{
+    if(!rulerUpdate)rulerUpdate=requestAnimationFrame(()=>{rulerUpdate=0;renderTimelineRuler()});
+  });
+  $('trackWrap').addEventListener('wheel',()=>{followHead=false},{passive:true});
+  $('trackWrap').addEventListener('pointerdown',()=>{followHead=false},true);
+  for(const id of ['sequenceFrame','sourceFrame','jumpTime']){
+    const input=$(id);
+    input.onchange=()=>jumpTo(input);
+    input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+  }
+  for(const button of document.querySelectorAll('[data-pane-name]'))button.onclick=()=>showPane(button.dataset.paneName);
+  showPane('media');
+  $('exportFormat').onchange=showExportInfo;
+}
+function togglePlay(){
+  if(playing){setPlay(false);return}
+  if(!layout.total)return;
+  if(loopRange&&(playFrame<loopRange.start||playFrame>=loopRange.end-1))playFrame=loopRange.start;
+  else if(playFrame>=layout.total-1)playFrame=0;
+  followHead=true;setPlay(true);syncSelection();renderPose();updatePlayhead();
+}
+function syncSelection(){
+  const segment=segmentAt(playFrame);
+  if(!segment)return;
+  const changed=selectedClipId!==segment.clip.id||selectedRegion!==segment.kind;
+  if(!changed&&!selectedKeyId)return;
+  selectedClipId=segment.clip.id;selectedRegion=segment.kind;selectedKeyId=null;
+  markSelection();renderInspector();
+}
+function markSelection(){
+  for(const node of $('track').querySelectorAll('.clip,.seam.transition'))node.classList.toggle('selected',node.dataset.clipId===selectedClipId&&(node.classList.contains('transition')?'transition':'clip')===selectedRegion);
+  for(const marker of $('track').querySelectorAll('.keymark'))marker.classList.toggle('selected',marker.dataset.keyId===selectedKeyId);
+}
+function showJoin(){
+  showPane('settings');
+  const panel=$('transitionPanel');panel.closest('.inspector-body').scrollTop=panel.offsetTop;
+}
+function seamTarget(host,segment,x){
+  const btn=document.createElement('button');btn.className='seam-target';btn.style.left=Math.max(1,x-11)+'px';
+  btn.title=rvText("定位接缝")+' · '+fmt(segment.start/fps());btn.setAttribute('aria-label',btn.title);
+  btn.textContent=segment.kind==='transition'?'◆':'↳';
+  btn.onclick=()=>{
+    if(segment.kind==='transition')seek(segment.start+Math.floor(segment.count/2));
+    else seek(segment.start);
+    showJoin();
+  };
+  host.append(btn);
+}
+function inspectorContext(clip,key,inTransition){
+  const body=document.querySelector('.inspector-body');
+  const mode=key?'key':inTransition?'join':clip?'clip':'project';
+  if(body.dataset.mode!==mode){
+    body.dataset.mode=mode;body.scrollTop=0;
+    if(!clip)$('projectPanel').open=true;
+    else if(key)$('projectPanel').open=false;
+    if(!playing&&(key||inTransition))showPane('settings');
+  }
+  $('pose-editor').hidden=!key;
+  $('keyExtras').hidden=!key;
+  $('keyContext').textContent=key?(inTransition?rvText("过渡关键帧"):rvText("◆ 源帧 ")+nice(key.frame)):'';
+  $('samplingNote').textContent='';
+  if(!clip)return;
+  const visible=visibleKeys(clip),notes=[];
+  const hidden=clip.keys.length-visible.length;
+  if(hidden)notes.push(rvText("裁剪范围外保留 {count} 帧",{count:hidden}));
+  const counts=new Map();
+  for(const k of visible){
+    const frame=keyOutputFrame(clip,k);
+    counts.set(frame,(counts.get(frame)||0)+1);
+  }
+  const conflicts=[...counts].filter(([,n])=>n>1);
+  for(const [frame,n] of conflicts)notes.push(rvText("{count} 个关键帧共用输出帧 {frame}",{count:n,frame}));
+  if(clip.join.keys.length&&!clip.join.duration)notes.push(rvText("已停用，保留 {count} 个引导帧",{count:clip.join.keys.length}));
+  $('samplingNote').textContent=notes.join(' · ');
+  for(const [frame] of conflicts){
+    const button=document.createElement('button');
+    button.textContent=rvText("预览输出帧 {frame}",{frame});
+    button.onclick=()=>{seek(frame);revealFrame()};$('samplingNote').append(button);
+  }
+}
 function renderPose(){
   if(!rig)return;
-  const pose=poseAt(playFrame);
+  const active=editingKey();
+  const pose=active?.kind==='clip'?alignPose(active.key,active.clip._align):poseAt(playFrame);
   if(pose){rig.setRoot(pose.pos,pose.quat);for(let i=0;i<model.joints.length;i++)rig.setJoint(model.joints[i].name,pose.dof[i])}
   else{rig.setRoot(model.rootPose.pos,model.rootPose.quat);for(const j of model.joints)rig.setJoint(j.name,0)}
-  updateCameraFollow();
+  rig.rootGroup.updateMatrixWorld(true);
+  const floor=pose?0:rig.idleGround;
+  // Snap to whole grid cells so the floor stays visible on long walks.
+  const {x,y}=rig.rootGroup.position;
+  ground.position.set(x,y,floor-.015);
+  grid.position.set(Math.round(x/6)*6,Math.round(y/6)*6,floor+.001);
+  updateCameraFollow();drawAnalysis(pose);
   if(editingKey())transform.attach(rig.rootGroup);else transform.detach();
   syncRootInputs();
 }
-function rebuild(){rebuildLayout();renderTrack();renderInspector();renderPose();updatePlayhead()}
+function rebuild(){rebuildLayout();recordEdit();renderTrack();renderInspector();renderPose();updatePlayhead()}
 function renderLibrary(){
   const host=$('library');host.replaceChildren();const query=$('librarySearch').value.trim().toLowerCase();
   $('importEmpty').hidden=sourceFiles.length>0;$('library').hidden=sourceFiles.length===0;
@@ -1673,27 +2266,32 @@ function importFiles(list,auto=false){
   renderLibrary();status(rvText("已索引 ")+items.length+rvText(" 个 NPZ；点击文件加入时间轴"));
   if(auto&&items.length===1)addSource(sourceFiles.at(-1));
 }
-function validateAndOrder(motion){
-  if(!model)throw Error(rvText("请先选择机器人模型"));
-  if(motion.key!==modelKey(model))throw Error(rvText("模型不匹配：动作需要 ")+motion.key+rvText("，当前模型是 ")+modelKey(model));
-  const target=model.joints.map(j=>j.name),body=[...model.links.keys()];
+function validateAndOrder(motion,targetModel=model){
+  if(!targetModel)throw Error(rvText("请先选择机器人模型"));
+  if(!motionMatches(motion,targetModel))throw Error(rvText("模型不匹配：动作需要 ")+motion.key+rvText("，当前模型是 ")+modelKey(targetModel));
+  const target=targetModel.joints.map(j=>j.name),body=[...targetModel.links.keys()];
   if(!sameNames(motion.jointNames,target))throw Error(rvText("动作关节名称与当前模型不匹配"));
-  if(!sameNames(motion.bodyNames,body))throw Error(rvText("动作部位名称与当前模型不匹配"));
+  const canonical=motion.key==='builtin-g1-29dof'&&sameNames(motion.bodyNames,g1Bodies)&&isG1Compatible(targetModel);
+  if(!canonical&&!sameNames(motion.bodyNames,body))throw Error(rvText("动作部位名称与当前模型不匹配"));
   if(motion.jointNames.some((x,i)=>x!==target[i]))motion.dof=reorder(motion.dof,motion.frames,1,motion.jointNames,target);
-  motion.jointNames=target;motion.bodyNames=body;
+  motion.jointNames=target;
 }
 async function addSource(s){
   busy(rvText("正在读取 ")+s.path+'…');
   try{
     if(!s.motion){s.motion=await decodeMotion(s.file);validateAndOrder(s.motion)}
     else validateAndOrder(s.motion);
-    if(clips.length&&s.motion.key!==clips[0].motion.key)throw Error(rvText("不能拼接不同机器人模型的动作"));
+    $('retryG1').hidden=true;setPlay(false);
     const clip={id:uid(),sourceId:s.id,motion:s.motion,start:0,end:s.motion.frames,keys:[],
       join:normalizeJoin()};
     const firstClip=!clips.length;
-    clips.push(clip);selectedClipId=clip.id;selectedKeyId=null;selectedRegion='clip';rebuild();playFrame=clip._start;renderPose();if(firstClip)focusModel();updatePlayhead();
+    clips.push(clip);selectedClipId=clip.id;selectedKeyId=null;selectedRegion='clip';rebuild();seek(clip._start);if(firstClip)focusModel();revealFrame();
     status(rvText("已加入 ")+s.path+' · '+s.motion.frames+rvText(" 帧"));
-  }catch(e){status(rvText("导入失败：")+e.message,true)}finally{busy('')}
+  }catch(e){
+    status(rvText("导入失败：")+e.message,true);
+    const retry=$('retryG1');retry.hidden=s.motion?.key!=='builtin-g1-29dof'||!!clips.length||isG1Compatible(model);
+    retry.onclick=async()=>{if(await loadBuiltin())await addSource(s)};
+  }finally{busy('')}
 }
 // A view scale only: no changes to motion frames, trim ranges or export FPS.
 const timelineView={scale:100,fit:true,cacheKey:'',cached:null};
@@ -1794,11 +2392,12 @@ function renderTrack(){
   host.style.setProperty('--timeline-gap',spacing.gap+'px');
   for(const segment of layout.segments){
     if(segment.kind==='transition'){
+      seamTarget(host,segment,x+visualWidth(segment,zoom)/2);
       const seam=document.createElement('div');seam.className='seam transition'+(segment.clip.id===selectedClipId&&selectedRegion==='transition'?' selected':'');seam.dataset.clipId=segment.clip.id;seam.style.width=visualWidth(segment,zoom)+'px';seam.title=rvText("过渡 · 点击定位，双击插入关键帧");
       const name=document.createElement('span');name.className='transition-name';name.textContent=rvText("过渡区");
       const time=document.createElement('span');time.className='transition-time';time.textContent=nice(segment.count/fps())+' s · '+rvText("引导帧：{count}",{count:segment.clip.join.keys?.length||0});seam.append(name,time);
       for(const item of transitionKeyFrames(segment)){
-        const marker=document.createElement('div');marker.className='keymark'+(item.key.id===selectedKeyId?' selected':'');marker.style.left=(100*item.index/segment.count)+'%';marker.title=rvText("过渡 ")+nice(item.index/fps())+' s';
+        const marker=document.createElement('div');marker.dataset.keyId=item.key.id;marker.className='keymark'+(item.key.id===selectedKeyId?' selected':'');marker.style.left=(100*item.index/segment.count)+'%';marker.title=rvText("过渡 ")+nice(item.index/fps())+' s';
         marker.addEventListener('click',e=>{e.stopPropagation();selectKey(segment.clip.id,item.key.id,'transition')});marker.addEventListener('dblclick',e=>e.stopPropagation());seam.append(marker);
       }
       const position=e=>{const rect=seam.getBoundingClientRect();return segment.start+Math.max(0,Math.min(segment.count-1,Math.floor((e.clientX-rect.left)/rect.width*segment.count)))};
@@ -1808,8 +2407,9 @@ function renderTrack(){
     }else{
       const clip=segment.clip;
       if(clips.indexOf(clip)>0&&clip.join.duration===0){
+        seamTarget(host,segment,x+spacing.join/2);
         const seam=document.createElement('div');seam.className='seam';seam.style.width=spacing.join+'px';seam.title=rvText("过渡设置 · 点击编辑");seam.textContent=clip.join.alignXY||clip.join.alignYaw?'↳':'⋯';
-        seam.addEventListener('click',e=>{e.stopPropagation();selectClip(clip.id);seek(clip._start);$('transitionPanel').scrollIntoView({block:'nearest'})});host.append(seam);x+=spacing.join+spacing.gap;
+        seam.addEventListener('click',e=>{e.stopPropagation();seek(clip._start);showJoin()});host.append(seam);x+=spacing.join+spacing.gap;
       }
       const div=document.createElement('div');div.className='clip'+(clip.id===selectedClipId&&selectedRegion==='clip'?' selected':'');
       div.dataset.clipId=clip.id;
@@ -1821,14 +2421,14 @@ function renderTrack(){
         handle.addEventListener('pointerdown',e=>startClipZoom(e,segment,side,visualWidth(segment,zoom)));
         handle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});div.append(handle);
       }
-      for(const key of clip.keys.filter(k=>k.frame>=clip.start&&k.frame<clip.end)){
-        const marker=document.createElement('div');marker.className='keymark';
+      for(const key of visibleKeys(clip)){
+        const marker=document.createElement('div');marker.dataset.keyId=key.id;marker.className='keymark'+(key.id===selectedKeyId?' selected':'');
         marker.style.left=(100*(key.frame-clip.start)/(clip.end-clip.start))+'%';marker.title=rvText("关键帧 ")+key.frame.toFixed(2);
         marker.addEventListener('click',e=>{e.stopPropagation();selectKey(clip.id,key.id)});div.append(marker);
       }
       div.addEventListener('click',e=>{
         const rect=div.getBoundingClientRect(),target=segment.start+Math.floor((e.clientX-rect.left)/rect.width*segment.count);
-        selectClip(clip.id);seek(target);
+        seek(Math.min(segment.start+segment.count-1,target));
       });
       div.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',clip.id);e.dataTransfer.effectAllowed='move'});
       div.addEventListener('dragover',e=>e.preventDefault());
@@ -1839,41 +2439,44 @@ function renderTrack(){
   }
   const playhead=document.createElement('div');playhead.className='playhead';host.append(playhead);
   host.style.minWidth=Math.max(x-(visual.length?spacing.gap:0),$('trackWrap').clientWidth-20)+'px';layout.visual=visual;layout.playhead=playhead;
-  syncTimelineZoom();renderTimelineRuler();
+  syncTimelineZoom();renderTimelineRuler();drawLoop();showExportInfo();
 }
 function updatePlayhead(){
+  showPosition();
   const total=layout.total;$('timecode').textContent=fmt(total?playFrame/fps():0)+' / '+fmt(total/fps());
   if(!layout.playhead)return;
   const v=layout.visual?.find(x=>playFrame>=x.segment.start&&playFrame<x.segment.start+x.segment.count);
   layout.playhead.style.left=(v?v.start+(playFrame-v.segment.start)/v.segment.count*v.width:0)+'px';
 }
-function selectClip(id){selectedClipId=id;selectedKeyId=null;selectedRegion='clip';setPlay(false);renderTrack();renderInspector();renderPose()}
 function startTransitionResize(e,segment,width){
   e.preventDefault();e.stopPropagation();setPlay(false);timelineView.fit=false;
   const initialX=e.clientX,duration=segment.count/fps(),clip=segment.clip;
-  selectedClipId=clip.id;selectedRegion='transition';
+  if(segmentAt(playFrame)!==segment||selectedKeyId)seek(segment.start+Math.floor(segment.count/2));
   const move=ev=>{
     const frames=Math.max(1,clip.join.keys?.length||0,Math.round(Math.max(.02,Math.min(60,duration+(ev.clientX-initialX)*duration/width))*fps()));
-    clip.join.duration=frames/fps();rebuild();
+    clip.join.duration=frames/fps();playFrame=segment.start+Math.floor(frames/2);rebuild();
   };
   const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);rebuild();status(rvText("过渡时长已更新"))};
   window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});
 }
 function moveClip(id,beforeId){
   if(!id||id===beforeId)return;const from=clips.findIndex(c=>c.id===id),to=clips.findIndex(c=>c.id===beforeId);
-  if(from<0||to<0)return;const [clip]=clips.splice(from,1);clips.splice(to,0,clip);rebuild();status(rvText("片段顺序已更新"));
+  if(from<0||to<0)return;const [clip]=clips.splice(from,1);clips.splice(to,0,clip);rebuild();seek(clip._start);revealFrame();status(rvText("片段顺序已更新"));
 }
 function renderInspector(){
   const clip=selectedClip(),transition=clip&&transitionFor(clip);
   if(selectedRegion==='transition'&&!transition){selectedRegion='clip';selectedKeyId=null}
   const inTransition=selectedRegion==='transition',key=selectedKey(),enabled=!!clip;
+  inspectorContext(clip,key,inTransition);
   $('clipLabel').textContent=clip?(sourceFiles.find(s=>s.id===clip.sourceId)?.path||rvText("片段")):rvText("从左侧动作素材点击文件加入时间轴");
   for(const id of ['trimStart','trimEnd','joinAlignXY','joinAlignYaw','joinDuration','joinCurve','extractKey','splitBtn','removeBtn'])$(id).disabled=!enabled;
   const keySlot=$(inTransition?'transitionKeySlot':'clipKeySlot');
   if($('keyPanel').parentElement!==keySlot)keySlot.append($('keyPanel'));
+  $('pinRow').hidden=!key||!inTransition;$('pinGuide').checked=key?.anchor===null;
+  $('suspendJoin').hidden=!transition;
   $('editTransition').disabled=!transition;$('editTransition').hidden=inTransition;
   $('addTransition').disabled=clips.length<2;$('splitBtn').disabled=!enabled||inTransition;
-  $('removeBtn').textContent=inTransition?rvText("删除过渡"):rvText("删除片段");
+  $('removeBtn').textContent=key?rvText("删除关键帧"):inTransition?rvText("删除过渡"):rvText("删除片段");
   $('keyPanelTitle').textContent=inTransition?rvText("过渡关键帧"):rvText("片段关键帧");
   $('extractKey').textContent=inTransition?rvText("插入过渡关键帧"):rvText("提取当前帧并编辑");
   $('keyHint').textContent=inTransition?rvText("双击过渡区插入关键帧，也可定位后点击下方按钮。")+' '+rvText("端点自动取自相邻片段；关键帧按时间顺序引导插值。"):'';
@@ -1895,8 +2498,13 @@ function renderInspector(){
     let joint=0;for(let i=0;i<a.dof.length;i++)joint+=Math.pow(a.dof[i]-b.dof[i],2);
     const effective=transition?rvText(" · 实际过渡 ")+nice(transition.count/fps())+' s':'';
     $('seamInfo').textContent=rvText("端点位移 ")+nice(distance)+rvText(" m · 关节 RMS ")+nice(Math.sqrt(joint/Math.max(1,a.dof.length)))+' rad'+effective;
+    const start=transition?transition.start-1:clip._start-1;
+    const segment=transition||segmentAt(clip._start);
+    const stats=segment.stats??=transitionMetrics(start,clip._start,poseAt,model.joints,fps());
+    $('seamInfo').textContent+='\n'+rvText("水平最大偏移 {peak} m · 路程 {path} m · 峰速 {speed} m/s",{peak:nice(stats.peak),path:nice(stats.path),speed:nice(stats.speed)})+
+      '\n'+rvText("最大关节跳变 {angle} rad · 超限 {count} 帧",{angle:nice(stats.angle),count:stats.violations});
   }else $('seamInfo').textContent=rvText("第一个片段没有前接缝");
-  const items=inTransition?transitionKeyFrames(transition):clip.keys.map(key=>({key}));
+  const items=inTransition?transitionKeyFrames(transition):visibleKeys(clip).map(key=>({key}));
   if(!items.length)list.textContent=rvText("尚无关键帧");
   else for(const item of [...items].sort((a,b)=>inTransition?a.index-b.index:a.key.frame-b.key.frame)){
     const k=item.key,btn=document.createElement('button');
@@ -1914,7 +2522,7 @@ function editingKey(){
   const clip=selectedClip(),key=selectedKey();if(!clip||!key)return null;
   const segment=selectedRegion==='transition'?transitionFor(clip):null;
   const at=segment?segment.start+transitionKeyFrames(segment).find(item=>item.key===key)?.index:
-    selectedRegion==='clip'?clip._start+Math.round((key.frame-clip.start)*fps()/clip.motion.fps):NaN;
+    selectedRegion==='clip'?keyOutputFrame(clip,key):NaN;
   return Math.abs(playFrame-at)<=.5?{clip,key,kind:selectedRegion,segment}:null;
 }
 function selectKey(clipId,keyId,region='clip'){
@@ -1924,18 +2532,19 @@ function selectKey(clipId,keyId,region='clip'){
   if(region==='transition'){
     const segment=transitionFor(clip);if(!segment)return;
     playFrame=segment.start+transitionKeyFrames(segment).find(item=>item.key===key).index;
-  }else playFrame=Math.max(clip._start,Math.min(clip._start+clip._frames-1,clip._start+Math.round((key.frame-clip.start)*fps()/clip.motion.fps)));
-  renderTrack();renderInspector();renderPose();updatePlayhead();
+  }else playFrame=keyOutputFrame(clip,key);
+  rebuild();revealFrame();
 }
 function extractKey(){
   if(!layout.total)return;
+  if(playing)setPlay(false);
   const segment=segmentAt(playFrame);if(!segment)return;
   const clip=segment.clip;
   if(segment.kind==='transition'){
     const index=playFrame-segment.start,existing=transitionKeyFrames(segment).find(item=>item.index===index);
     if(existing){selectKey(clip.id,existing.key.id,'transition');return}
     const pose=poseAt(playFrame),key={id:uid(),at:(index+1)/(segment.count+1),pos:[...pose.pos],quat:[...pose.quat],dof:Array.from(pose.dof)};
-    (clip.join.keys||=[]).push(key);selectKey(clip.id,key.id,'transition');status(rvText("已插入过渡关键帧，可以调整 root 和关节"));return;
+    (clip.join.keys||=[]).push(key);editGuide(segment,key,pose);selectKey(clip.id,key.id,'transition');status(rvText("已插入过渡关键帧，可以调整 root 和关节"));return;
   }
   const sourceFrame=Math.min(clip.end-1,clip.start+(playFrame-segment.start)*clip.motion.fps/fps());
   const existing=clip.keys.find(k=>Math.abs(k.frame-sourceFrame)<1e-5);
@@ -1961,7 +2570,23 @@ function syncRootInputs(){
 function saveRootFromRig(active){
   const pos=rig.rootGroup.position.toArray(),quat=rig.rootGroup.quaternion.toArray();
   const local=active.kind==='transition'?{pos,quat}:unalignRoot(pos,quat,active.clip._align);
-  active.key.pos=local.pos;active.key.quat=local.quat;
+  writeRoot(active,local);
+}
+function activePose(active){
+  if(active.kind==='clip')return active.key;
+  return guidePose(active.segment,transitionKeyFrames(active.segment).find(item=>item.key===active.key));
+}
+function writeRoot(active,local){
+  if(active.kind==='transition')editGuide(active.segment,active.key,{...activePose(active),...local});
+  else Object.assign(active.key,local);
+}
+function writeJoint(active,i,value){
+  const j=model.joints[i],pose=activePose(active);
+  const adjusted=j.limited?Math.max(j.lower,Math.min(j.upper,value)):value;
+  const dof=Array.from(pose.dof);dof[i]=adjusted;
+  if(active.kind==='transition')editGuide(active.segment,active.key,{...pose,dof});
+  else active.key.dof=dof;
+  return adjusted;
 }
 function applyRootInputs(){
   const active=editingKey();if(!active)return;
@@ -1969,44 +2594,52 @@ function applyRootInputs(){
   if(v.some(x=>!Number.isFinite(x))){status(rvText("root 位姿数值无效"),true);return}
   const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(v[3],v[4],v[5],'ZYX'));
   const local=active.kind==='transition'?{pos:v.slice(0,3),quat:q.toArray()}:unalignRoot(v.slice(0,3),q.toArray(),active.clip._align);
-  active.key.pos=local.pos;active.key.quat=local.quat;rebuild();
+  writeRoot(active,local);rebuild();
 }
 function renderJointControls(){
   const host=$('jointList');host.replaceChildren();const active=editingKey();
   if(!active||!model){host.textContent=rvText("提取并选中关键帧后可编辑关节");return}
-  const query=$('jointSearch').value.trim().toLowerCase();
+  const query=$('jointSearch').value.trim().toLowerCase(),pose=activePose(active);
   for(let i=0;i<model.joints.length;i++){
     const j=model.joints[i];if(query&&!j.name.toLowerCase().includes(query))continue;
     const row=document.createElement('div');row.className='jointrow';
     const head=document.createElement('div');head.className='head';
     const label=document.createElement('span');label.textContent=j.name;label.title=j.name;
-    const number=document.createElement('input');number.type='number';number.step='.001';number.value=nice(active.key.dof[i]);number.setAttribute('aria-label',j.name+rvText(" 数值"));
+    const number=document.createElement('input');number.type='number';number.step='.001';number.value=nice(pose.dof[i]);number.setAttribute('aria-label',j.name+rvText(" 数值"));
     if(j.limited){number.min=String(j.lower);number.max=String(j.upper)}
     head.append(label,number);
     const slider=document.createElement('input');slider.type='range';slider.min=String(j.lower);slider.max=String(j.upper);slider.step='.001';
-    slider.value=String(Math.max(j.lower,Math.min(j.upper,active.key.dof[i])));slider.setAttribute('aria-label',j.name+rvText(" 滑块"));
+    slider.value=String(Math.max(j.lower,Math.min(j.upper,pose.dof[i])));slider.setAttribute('aria-label',j.name+rvText(" 滑块"));
     const apply=value=>{
       if(!Number.isFinite(value))return;
-      active.key.dof[i]=j.limited?Math.max(j.lower,Math.min(j.upper,value)):value;
-      number.value=nice(active.key.dof[i]);slider.value=String(Math.max(j.lower,Math.min(j.upper,active.key.dof[i])));
-      rebuildLayout();renderPose();renderTrack();updatePlayhead();
+      const adjusted=writeJoint(active,i,value);
+      number.value=nice(adjusted);slider.value=String(adjusted);
+      rebuildLayout();recordEdit();renderPose();renderTrack();updatePlayhead();
     };
     slider.addEventListener('input',()=>apply(Number(slider.value)));
-    number.addEventListener('change',()=>apply(Number(number.value)));
+    number.addEventListener('change',()=>{if(number.value==='')number.value=nice(activePose(active).dof[i]);else apply(Number(number.value))});
     row.append(head,slider);host.append(row);
   }
   if(!host.children.length)host.textContent=rvText("没有匹配的关节");
 }
 function updateTrim(){
+  setPlay(false);
   const clip=selectedClip();if(!clip)return;
   const start=Math.round(Number($('trimStart').value)),end=Math.round(Number($('trimEnd').value));
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end>clip.motion.frames||start>=end){status(rvText("裁剪范围无效"),true);renderInspector();return}
-  clip.start=start;clip.end=end;clip.keys=clip.keys.filter(k=>k.frame>=start&&k.frame<end);
-  if(!clip.keys.some(k=>k.id===selectedKeyId))selectedKeyId=null;rebuild();status(rvText("裁剪已更新"));
+  clip.start=start;clip.end=end;
+  if(!selectedKey())selectedKeyId=null;
+  const localIndex=playFrame-clip._start;
+  rebuild();
+  if(selectedKey())selectKey(clip.id,selectedKeyId,selectedRegion);
+  else if(selectedRegion==='clip')seek(clip._start+Math.min(clip._frames-1,Math.max(0,localIndex)));
+  else if(transitionFor(clip))seek(transitionFor(clip).start+Math.floor(transitionFor(clip).count/2));
+  revealFrame();status(rvText("裁剪已更新"));
 }
 function splitClip(){
-  const clip=selectedClip();if(!clip)return;
-  const segment=layout.segments.find(s=>s.kind==='clip'&&s.clip===clip);
+  setPlay(false);
+  const segment=segmentAt(playFrame);if(segment?.kind!=='clip')return;
+  const clip=segment.clip;
   if(playFrame<=segment.start||playFrame>=segment.start+segment.count-1){status(rvText("请把播放头移到片段内部再分割"),true);return}
   const cut=Math.round(clip.start+(playFrame-segment.start)*clip.motion.fps/fps());
   if(cut<=clip.start||cut>=clip.end){status(rvText("当前播放头太靠近片段边界"),true);return}
@@ -2016,12 +2649,13 @@ function splitClip(){
   clips.splice(clips.indexOf(clip)+1,0,other);selectedClipId=other.id;selectedKeyId=null;selectedRegion='clip';rebuild();status(rvText("片段已分割"));
 }
 function removeClip(){
+  setPlay(false);
   const clip=selectedClip();if(!clip)return;
   if(selectedRegion==='transition'){
-    clip.join.duration=0;selectedRegion='clip';selectedKeyId=null;rebuild();seek(clip._start);status(rvText("过渡已删除"));return;
+    clip.join.duration=0;clip.join.keys=[];selectedRegion='clip';selectedKeyId=null;rebuild();seek(clip._start);status(rvText("过渡已删除"));return;
   }
   const i=clips.indexOf(clip);clips.splice(i,1);
-  selectedClipId=clips[Math.min(i,clips.length-1)]?.id||null;selectedKeyId=null;selectedRegion='clip';rebuild();status(rvText("片段已删除"));
+  selectedClipId=clips[Math.min(i,clips.length-1)]?.id||null;selectedKeyId=null;selectedRegion='clip';rebuild();seek(selectedClip()?._start||0);status(rvText("片段已删除"));
 }
 function deleteKey(){
   const clip=selectedClip(),key=selectedKey();if(!clip||!key)return;
@@ -2029,15 +2663,16 @@ function deleteKey(){
   selectedKeyId=null;rebuild();status(rvText("关键帧已删除"));
 }
 function insertTransition(){
+  setPlay(false);
   const selected=selectedClip(),index=clips.indexOf(selected),clip=index>0?selected:clips[1];
   if(!clip){status(rvText("请先加入两个动作片段"),true);return}
   clip.join={...clip.join,duration:clip.join.duration>0?clip.join.duration:1,keys:clip.join.keys||[]};
   selectedClipId=clip.id;selectedKeyId=null;selectedRegion='transition';rebuild();
-  const segment=transitionFor(clip);seek(segment.start+Math.floor(segment.count/2));$('transitionPanel').scrollIntoView({block:'nearest'});status(rvText("已插入过渡，可双击过渡区添加关键帧"));
+  const segment=transitionFor(clip);seek(segment.start+Math.floor(segment.count/2));showJoin();revealFrame();status(rvText("已插入过渡，可双击过渡区添加关键帧"));
 }
 function openTransitionKeys(){
   const clip=selectedClip(),segment=clip&&transitionFor(clip);if(!segment)return;
-  seek(segment.start+Math.floor(segment.count/2));$('transitionPanel').scrollIntoView({block:'nearest'});
+  seek(segment.start+Math.floor(segment.count/2));showJoin();revealFrame();
 }
 function setJoin(){
   const clip=selectedClip();if(!clip)return;
@@ -2052,19 +2687,24 @@ function setJoin(){
   status(rvText("过渡设置已更新"));
 }
 function seek(frame){
-  setPlay(false);playFrame=Math.max(0,Math.min(layout.total-1,Math.round(frame)));
+  if(playing)setPlay(false);
+  playFrame=Math.max(0,Math.min(layout.total-1,Math.round(frame)));
   const segment=segmentAt(playFrame);
-  if(segment&&(selectedClipId!==segment.clip.id||selectedRegion!==segment.kind)){
-    selectedClipId=segment.clip.id;selectedRegion=segment.kind;selectedKeyId=null;
-  }
-  // Keep the transition DOM alive so a native double-click can insert a guide.
-  for(const node of $('track').querySelectorAll('.clip,.seam.transition'))node.classList.toggle('selected',node.dataset.clipId===selectedClipId&&(node.classList.contains('transition')?'transition':'clip')===selectedRegion);
+  if(segment){selectedClipId=segment.clip.id;selectedRegion=segment.kind}
+  selectedKeyId=null;
+  if(loopRange&&(playFrame<loopRange.start||playFrame>=loopRange.end)){loopRange=null;drawLoop()}
+  // Do not replace the target between clicks of a native double-click.
+  markSelection();
   renderInspector();renderPose();updatePlayhead();
 }
 function frameFromClientX(clientX){
   const x=clientX-$('track').getBoundingClientRect().left,v=layout.visual||[];
-  for(const item of v)if(x>=item.start&&x<item.start+item.width)
-    return item.segment.start+Math.min(item.segment.count-1,Math.floor((x-item.start)/item.width*item.segment.count));
+  let previous=0;
+  for(const item of v){
+    if(x<item.start)return Math.max(0,item.segment.start-(x-previous<item.start-x?1:0));
+    if(x<item.start+item.width)return item.segment.start+Math.min(item.segment.count-1,Math.floor((x-item.start)/item.width*item.segment.count));
+    previous=item.start+item.width;
+  }
   return x<0?0:Math.max(0,layout.total-1);
 }
 function download(blob,name){
@@ -2072,13 +2712,26 @@ function download(blob,name){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function exportName(kind){return (model?.name||'robot').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,45)+'_'+kind}
-async function collectFrames(frameNumbers){
+function showExportInfo(){
+  const kind=$('exportFormat').value;
+  const fields={
+    universal:'root_pos, root_quat, dof_pos, joint_names, body_names, body_pos_w, body_quat_xyzw, robotvis.json',
+    selected:'root_pos, root_quat, dof_pos, joint_names',
+    wxyz:'body_pos_w, body_quat_w',
+    full:'joint_pos, joint_vel, body_pos_w, body_quat_w, body_lin_vel_w, body_ang_vel_w',
+    xyzw:'body_pos_w, body_quat_xyzw, body_names'
+  };
+  const order=kind==='wxyz'||kind==='full'?'WXYZ':'XYZW';
+  $('exportInfo').textContent=layout.total+rvText(" 帧")+' · '+fps()+' FPS · '+order+'\n\nfps, '+fields[kind]+
+    (kind==='full'?'\n\n'+rvText("使用 G1 关节顺序，按输出帧率重算线速度和角速度。"):'');
+}
+async function collectFrames(frameNumbers,selectedPose=null){
   const T=frameNumbers.length,J=model.joints.length,B=model.links.size;
   const rootPos=new Float32Array(T*3),rootQuat=new Float32Array(T*4),dof=new Float32Array(T*J);
   const bodyPos=new Float32Array(T*B*3),bodyQuat=new Float32Array(T*B*4);
   const bodyNames=[...model.links.keys()];
   for(let f=0;f<T;f++){
-    const pose=poseAt(frameNumbers[f]);if(!pose)throw Error(rvText("时间轴为空"));
+    const pose=selectedPose||poseAt(frameNumbers[f]);if(!pose)throw Error(rvText("时间轴为空"));
     rootPos.set(pose.pos,f*3);rootQuat.set(pose.quat,f*4);dof.set(pose.dof,f*J);
     rig.setRoot(pose.pos,pose.quat);
     for(let i=0;i<J;i++)rig.setJoint(model.joints[i].name,pose.dof[i]);
@@ -2103,24 +2756,35 @@ function universalZip(data,schema){
 }
 function legacyZip(data,kind){
   const zip=new JSZip(),add=(name,descr,shape,values)=>zip.file(name+'.npy',RV.encodeNpy(descr,shape,values));
-  add('fps',kind==='wxyz'?'<i8':'<f4',kind==='xyzw'?[]:[1],[fps()]);
+  const wxyz=kind==='wxyz'||kind==='full';
+  add('fps',wxyz?'<i8':'<f4',kind==='xyzw'?[]:[1],[fps()]);
   const jmap=g1Joints.map(name=>data.jointNames.indexOf(name));
-  if(kind==='selected'){
+  if(kind==='selected'||kind==='full'){
     const ordered=new Float32Array(data.T*29);
     for(let f=0;f<data.T;f++)for(let i=0;i<29;i++)ordered[f*29+i]=data.dof[f*data.J+jmap[i]];
-    add('root_pos','<f4',[data.T,3],data.rootPos);add('root_quat','<f4',[data.T,4],data.rootQuat);
-    add('dof_pos','<f4',[data.T,29],ordered);add('joint_names',RV.unicodeType(g1Joints),[29],g1Joints);
-  }else{
+    if(kind==='selected'){
+      add('root_pos','<f4',[data.T,3],data.rootPos);add('root_quat','<f4',[data.T,4],data.rootQuat);
+      add('dof_pos','<f4',[data.T,29],ordered);add('joint_names',RV.unicodeType(g1Joints),[29],g1Joints);
+      return zip;
+    }
+    add('joint_pos','<f4',[data.T,29],ordered);
+    add('joint_vel','<f4',[data.T,29],derivative(ordered,29,fps()));
+  }
+  {
     const bmap=g1Bodies.map(name=>data.bodyNames.indexOf(name));
     const pos=new Float32Array(data.T*90),quat=new Float32Array(data.T*120);
     for(let f=0;f<data.T;f++)for(let i=0;i<30;i++){
       const from=(f*data.B+bmap[i])*3,to=(f*30+i)*3;pos.set(data.bodyPos.subarray(from,from+3),to);
       const qi=(f*data.B+bmap[i])*4,qo=(f*30+i)*4;
-      if(kind==='wxyz'){quat[qo]=data.bodyQuat[qi+3];quat[qo+1]=data.bodyQuat[qi];quat[qo+2]=data.bodyQuat[qi+1];quat[qo+3]=data.bodyQuat[qi+2]}
+      if(wxyz){quat[qo]=data.bodyQuat[qi+3];quat[qo+1]=data.bodyQuat[qi];quat[qo+2]=data.bodyQuat[qi+1];quat[qo+3]=data.bodyQuat[qi+2]}
       else quat.set(data.bodyQuat.subarray(qi,qi+4),qo);
     }
     add('body_pos_w','<f4',[data.T,30,3],pos);
-    add(kind==='wxyz'?'body_quat_w':'body_quat_xyzw','<f4',[data.T,30,4],quat);
+    if(kind==='full'){
+      add('body_lin_vel_w','<f4',[data.T,30,3],derivative(pos,90,fps()));
+      add('body_ang_vel_w','<f4',[data.T,30,3],angularVelocity(quat,30,fps()));
+    }
+    add(wxyz?'body_quat_w':'body_quat_xyzw','<f4',[data.T,30,4],quat);
     if(kind==='xyzw')add('body_names',RV.unicodeType(g1Bodies),[30],g1Bodies);
   }
   return zip;
@@ -2128,7 +2792,7 @@ function legacyZip(data,kind){
 async function exportSequence(){
   if(!layout.total||!model){status(rvText("请先加入动作片段"),true);return}
   const kind=$('exportFormat').value;if(kind!=='universal'&&!isG1Compatible(model)){status(rvText("该导出格式只适用于 G1"),true);return}
-  busy(rvText("正在计算序列…"));
+  setPlay(false);busy(rvText("正在计算序列…"));
   try{
     const frames=Array.from({length:layout.total},(_,i)=>i),data=await collectFrames(frames);
     const zip=kind==='universal'?universalZip(data,'robotvis.sequence.v1'):legacyZip(data,kind);
@@ -2140,13 +2804,16 @@ async function exportKeyframe(){
   const active=editingKey();if(!active){status(rvText("请先选中关键帧"),true);return}
   busy(rvText("正在导出单帧…"));
   try{
-    const data=await collectFrames([playFrame]),zip=universalZip(data,'robotvis.pose.v1');
+    const pose=active.kind==='clip'?alignPose(active.key,active.clip._align):activePose(active);
+    const data=await collectFrames([playFrame],pose),zip=universalZip(data,'robotvis.pose.v1');
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
     const name=exportName('keyframe')+'.npz';download(blob,name);status(rvText("已导出 ")+name);
   }catch(e){status(rvText("关键帧导出失败：")+e.message,true)}finally{busy('')}
 }
 async function modelAssetsForProject(){
-  if(!$('packModel').checked)return new Map();
+  return $('packModel').checked?collectAssets(model,modelFiles):new Map();
+}
+async function collectAssets(model,modelFiles){
   if(model.format==='builtin'){
     const assets=new Map(),encode=value=>new TextEncoder().encode(value);
     const descriptor={schema:'robotvis.builtin-model.v1',id:'builtin-g1-29dof',meta:g1Meta,checksum:RV.checksum(JSON.stringify(g1Meta))};
@@ -2191,7 +2858,7 @@ async function modelAssetsForProject(){
 }
 async function saveProject(){
   if(!model||!clips.length){status(rvText("时间轴为空，无法保存工程"),true);return}
-  busy(rvText("正在打包工程…"));
+  setPlay(false);busy(rvText("正在打包工程…"));
   try{
     const zip=new JSZip(),used=[...new Set(clips.map(c=>c.sourceId))];
     const sourceManifest=[];
@@ -2204,12 +2871,11 @@ async function saveProject(){
     for(const [path,file] of assets)zip.file('model/'+path,await RV.bytes(file));
     const manifest={schema:'robotvis.project.v1',outputFps:fps(),model:modelIdentity(model),
       modelAssets:assetPaths,configPath:model.configPath,sources:sourceManifest,
-      clips:clips.map(c=>({id:c.id,sourceId:c.sourceId,start:c.start,end:c.end,join:c.join,
-        keys:c.keys.map(k=>({id:k.id,frame:k.frame,radius:k.radius,pos:k.pos,quat:k.quat,dof:k.dof}))}))};
+      clips:clipRecords()};
     zip.file('project.json',JSON.stringify(manifest));
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}},
       progress=>busy(rvText("正在打包工程：")+Math.round(progress.percent)+'%'));
-    download(blob,exportName('project')+'.zip');status(assetPaths.length?rvText("工程 ZIP 已保存 · 模型文件 {count} 个",{count:assetPaths.length}):rvText("工程 ZIP 已保存 · 未打包模型"));
+    download(blob,exportName('project')+'.zip');savedState=currentEdit.state;updateHistoryUI();scheduleDraft();status(assetPaths.length?rvText("工程 ZIP 已保存 · 模型文件 {count} 个",{count:assetPaths.length}):rvText("工程 ZIP 已保存 · 未打包模型"));
   }catch(e){status(rvText("工程保存失败：")+e.message,true)}finally{busy('')}
 }
 async function projectModelFiles(manifest,zip){
@@ -2221,49 +2887,58 @@ async function projectModelFiles(manifest,zip){
   }
   return files;
 }
-async function restoreProject(packageData){
+async function restoreProject(packageData,candidate){
+  let next=candidate?.model||model,files=candidate?.files||modelFiles;
+  const validPose=k=>k&&Array.isArray(k.pos)&&k.pos.length===3&&Array.isArray(k.quat)&&k.quat.length===4&&
+    Array.isArray(k.dof)&&k.dof.length===next.joints.length&&[...k.pos,...k.quat,...k.dof].every(Number.isFinite)&&Math.hypot(...k.quat)>1e-8;
+  const validId=k=>typeof k?.id==='string'&&k.id.length>0;
   const {manifest,zip}=packageData;
   if(manifest.schema!=='robotvis.project.v1'||!manifest.model||!Array.isArray(manifest.sources)||!Array.isArray(manifest.clips))throw Error(rvText("工程清单格式无效"));
   if(!['builtin','external'].includes(manifest.model.type)||!Array.isArray(manifest.modelAssets)||
-    new Set(manifest.sources.map(s=>s.id)).size!==manifest.sources.length||
+    (!packageData.draft&&!manifest.clips.length)||
+    !manifest.sources.every(validId)||!manifest.clips.every(validId)||new Set(manifest.sources.map(s=>s.id)).size!==manifest.sources.length||
     new Set(manifest.clips.map(c=>c.id)).size!==manifest.clips.length)throw Error(rvText("工程模型或片段清单无效"));
   if(!Number.isSafeInteger(manifest.outputFps)||manifest.outputFps<1||manifest.outputFps>240)throw Error(rvText("工程 FPS 无效"));
   if(manifest.model.type==='external'){
     if(typeof manifest.configPath!=='string'||!manifest.model.format||!manifest.model.configHash)throw Error(rvText("工程模型标识无效"));
-    if(manifest.modelAssets?.length){
-      const files=await projectModelFiles(manifest,zip);
-      const nextModel=await RV.loadModel(files,manifest.configPath);
-      if(modelKey(nextModel)!==manifest.model.format+':'+manifest.model.configHash)throw Error(rvText("工程模型校验失败"));
-      const nextRig=await RV.createRig(nextModel,files);clips=[];rebuildLayout();activateModel(nextModel,nextRig,files);
-    }else if(!model||modelKey(model)!==manifest.model.format+':'+manifest.model.configHash){
-      clips=[];selectedClipId=null;selectedKeyId=null;rebuild();
-      pendingProject=packageData;status(rvText("工程动作已读取；请选择匹配的机器人模型目录以恢复编辑"));busy('');return;
+    if(manifest.modelAssets.length){
+      files=await projectModelFiles(manifest,zip);
+      next=await RV.loadModel(files,manifest.configPath);
+    }else if(!next||modelKey(next)!==manifest.model.format+':'+manifest.model.configHash){
+      pendingProject=packageData;$('cancelPending').hidden=false;$('modelsTab').click();showPane('media');
+      status(rvText("工程动作已读取；请选择匹配的机器人模型目录以恢复编辑"));return;
     }
+    if(modelKey(next)!==manifest.model.format+':'+manifest.model.configHash)throw Error(rvText("工程模型校验失败"));
   }else if(manifest.modelAssets.length){
-    const files=await projectModelFiles(manifest,zip),config=files.get(manifest.configPath);
+    files=await projectModelFiles(manifest,zip);
+    const config=files.get(manifest.configPath);
     if(!config)throw Error(rvText("工程缺少模型资源：")+manifest.configPath);
     const descriptor=JSON.parse(new TextDecoder().decode(config));
     if(descriptor.schema!=='robotvis.builtin-model.v1'||descriptor.id!=='builtin-g1-29dof'||!descriptor.meta||
       descriptor.checksum!==RV.checksum(JSON.stringify(descriptor.meta)))throw Error(rvText("工程内置模型描述无效"));
-    const nextModel=RV.builtinModel(descriptor.meta);nextModel.configPath=manifest.configPath;
-    if(!sameNames(nextModel.joints.map(j=>j.name),g1Joints)||!sameNames([...nextModel.links.keys()],g1Bodies))throw Error(rvText("工程内置模型描述无效"));
-    const nextRig=await RV.createRig(nextModel,files);clips=[];rebuildLayout();activateModel(nextModel,nextRig,files);
-  }else if(!model||model.format!=='builtin'){clips=[];rebuildLayout();await loadBuiltin()}
-  if(modelKey(model)!==(manifest.model.type==='builtin'?'builtin-g1-29dof':manifest.model.format+':'+manifest.model.configHash))throw Error(rvText("当前模型与工程不匹配"));
+    next=RV.builtinModel(descriptor.meta);next.configPath=manifest.configPath;
+    if(!isG1Compatible(next)||!sameNames([...next.links.keys()],g1Bodies))throw Error(rvText("工程内置模型描述无效"));
+  }else if(next?.format!=='builtin'){next=RV.builtinModel(g1Meta);files=await builtinFiles()}
   busy(rvText("正在恢复动作和关键帧…"));
   const restored=[];
+  const necessary=new Set(manifest.clips.map(c=>c.sourceId));
+  for(const edit of packageData.draft?.history?.edits||[]){
+    for(const clip of JSON.parse(edit.state).clips)necessary.add(clip.sourceId);
+  }
   for(const item of manifest.sources){
-    if(!item.id||!item.path||!/^motions\/\d+\.npz$/.test(item.entry))throw Error(rvText("工程素材路径无效"));
+    if(!item.id||typeof item.path!=='string'||!item.path||!/^motions\/\d+\.npz$/.test(item.entry))throw Error(rvText("工程素材路径无效"));
     const e=zip.file(item.entry);if(!e)throw Error(rvText("工程缺少动作：")+item.path);
     const file=new File([await e.async('uint8array')],item.path.split('/').at(-1),{type:'application/octet-stream'});
-    const motion=await decodeMotion(file);validateAndOrder(motion);
+    const used=!packageData.draft||necessary.has(item.id);
+    const motion=used?await decodeMotion(file):null;
+    if(used)validateAndOrder(motion,next);
     restored.push({id:item.id,path:item.path,file,motion});
   }
   const restoredClips=[];
   for(const item of manifest.clips){
     const source=restored.find(s=>s.id===item.sourceId);
     if(!source||!Number.isSafeInteger(item.start)||!Number.isSafeInteger(item.end)||item.start<0||item.end>source.motion.frames||item.start>=item.end)throw Error(rvText("工程片段范围无效"));
-    if(!Array.isArray(item.keys))throw Error(rvText("工程关键帧清单无效"));
+    if(!Array.isArray(item.keys)||!item.keys.every(validId)||new Set(item.keys.map(k=>k.id)).size!==item.keys.length)throw Error(rvText("工程关键帧清单无效"));
     const legacyJoin=['align','transition'].includes(item.join?.mode);
     const unifiedJoin=typeof item.join?.alignXY==='boolean'&&typeof item.join?.alignYaw==='boolean';
     if((!legacyJoin&&!unifiedJoin)||!['linear','cubic','quintic'].includes(item.join?.curve)||
@@ -2271,24 +2946,63 @@ async function restoreProject(packageData){
       !Number.isFinite(item.join.duration)||item.join.duration<0||item.join.duration>60)throw Error(rvText("工程接缝设置无效"));
     const transitionKeys=item.join.keys??[];
     if(!Array.isArray(transitionKeys)||new Set(transitionKeys.map(k=>k?.id)).size!==transitionKeys.length||transitionKeys.some(k=>
-      !k||typeof k.id!=='string'||!k.id||!Number.isFinite(k.at)||k.at<=0||k.at>=1||
-      !Array.isArray(k.pos)||k.pos.length!==3||!Array.isArray(k.quat)||k.quat.length!==4||
-      !Array.isArray(k.dof)||k.dof.length!==model.joints.length||[...k.pos,...k.quat,...k.dof].some(x=>!Number.isFinite(x))||Math.hypot(...k.quat)<1e-8))throw Error(rvText("工程过渡关键帧无效"));
+      !validId(k)||!Number.isFinite(k.at)||k.at<=0||k.at>=1||!validPose(k)||
+      (k.anchor!=null&&!validPose(k.anchor))))throw Error(rvText("工程过渡关键帧无效"));
+    for(const k of transitionKeys){
+      if(k.anchor===undefined)k.legacyGuide=true;
+      else delete k.legacyGuide;
+    }
     const keys=[];
     for(const k of item.keys){
-      if(!Number.isFinite(k.frame)||k.frame<item.start||k.frame>=item.end||!Number.isFinite(k.radius)||k.radius<=0||
-        !Array.isArray(k.pos)||k.pos.length!==3||!Array.isArray(k.quat)||k.quat.length!==4||
-        !Array.isArray(k.dof)||k.dof.length!==model.joints.length||[...k.pos,...k.quat,...k.dof].some(x=>!Number.isFinite(x)))throw Error(rvText("工程关键帧无效"));
+      if(!Number.isFinite(k.frame)||k.frame<0||k.frame>=source.motion.frames||!Number.isFinite(k.radius)||k.radius<=0||!validPose(k))
+        throw Error(rvText("工程关键帧无效"));
       keys.push(k);
     }
     restoredClips.push({id:item.id,sourceId:item.sourceId,motion:source.motion,start:item.start,end:item.end,join:normalizeJoin({...item.join,keys:transitionKeys}),keys});
   }
-  sourceFiles=restored;clips=restoredClips;$('outputFps').value=manifest.outputFps;
-  selectedClipId=clips[0]?.id||null;selectedKeyId=null;selectedRegion='clip';playFrame=0;setPlay(false);renderLibrary();rebuild();focusModel();
+  // Do not touch the working document until all inputs and the new rig are ready.
+  const nextRig=next!==model?await RV.createRig(next,files):null;
+  if(isDirty()){
+    try{await persistDraft()}catch{
+      if(!confirm(rvText("无法保存本地草稿，仍要替换当前工程吗？"))){nextRig?.dispose();return}
+    }
+  }
+  setPlay(false);pendingProject=null;$('cancelPending').hidden=true;$('retryG1').hidden=true;
+  if(nextRig){activateModel(next,nextRig,files);$('modelConfig').hidden=true}
+  sourceFiles=restored;clips=restoredClips;$('outputFps').value=outputRate=manifest.outputFps;
+  selectedClipId=clips[0]?.id||null;selectedKeyId=null;selectedRegion='clip';playFrame=0;
+  $('librarySearch').value='';openFolders.clear();libraryPage=0;
+  timelineView.fit=true;loopRange=null;
+  rebuildLayout();
+  const draft=packageData.draft;
+  if(draft){
+    restoreCursor(draft.cursor);
+    $('cameraMode').value=draft.cameraMode;
+    $('playbackRate').value=playbackRate=draft.playbackRate;
+    $('packModel').checked=draft.packModel;
+    $('exportFormat').value=draft.exportFormat;
+  }
+  startHistory(draft?.dirty||false,draft);
+  renderLibrary();rebuild();focusModel();
+  if(draft?.view){
+    const view=draft.view;
+    for(const [id,on] of view.overlays)$(id).checked=on;
+    const trails=view.trails;
+    if(trails){
+      $('trailMode').value=trails.mode;$('trailWindow').value=trails.seconds;
+      $('smoothTrail').checked=trails.smooth;
+    }
+    for(const part of trailInputs)part.checked=trails?trails.enabled.includes(part.value):$('limbTrail').checked;
+    syncTrailControls();
+    setViewPreset(view.preset);
+    camera.position.fromArray(view.camera);orbit.target.fromArray(view.target);orbit.update();
+    cameraView.autoFrame=view.auto;showPane(view.pane);
+    setTimelineScale(view.scale,view.fit);$('trackWrap').scrollLeft=view.left;renderPose();
+  }
   status(rvText("工程已恢复 · ")+clips.length+rvText(" 个片段"));
 }
 async function openProject(file){
-  busy(rvText("正在读取工程 ZIP…"));
+  busy(rvText("正在读取工程 ZIP…"));pendingProject=null;$('cancelPending').hidden=true;
   try{
     const zip=await JSZip.loadAsync(await file.arrayBuffer(),{checkCRC32:true});
     const e=zip.file('project.json');if(!e)throw Error(rvText("ZIP 中没有 project.json"));
@@ -2301,30 +3015,33 @@ function bindUI(){
   $('motionFolder').addEventListener('change',e=>{if(e.target.files.length)importFiles(e.target.files);e.target.value=''});
   $('projectFile').addEventListener('change',e=>{if(e.target.files[0])openProject(e.target.files[0]);e.target.value=''});
   $('builtinBtn').addEventListener('click',loadBuiltin);
+  $('cancelPending').onclick=()=>{pendingProject=null;$('cancelPending').hidden=true;status(rvText("已取消恢复"))};
   $('modelFolder').addEventListener('change',e=>{if(e.target.files.length)chooseModelFolder(e.target.files);e.target.value=''});
   $('modelConfig').addEventListener('change',e=>loadModel(e.target._files,e.target.value));
   $('librarySearch').addEventListener('input',()=>{libraryPage=0;renderLibrary()});
   $('libraryPrev').addEventListener('click',()=>{if(libraryPage>0){libraryPage--;renderLibrary()}});
   $('libraryNext').addEventListener('click',()=>{libraryPage++;renderLibrary()});
   $('outputFps').addEventListener('change',()=>{
-    const rate=Number($('outputFps').value);if(!Number.isSafeInteger(rate)||rate<1||rate>240){$('outputFps').value=50;status(rvText("输出 FPS 应为 1 至 240 的整数"),true);return}
-    for(const clip of clips)for(const key of clip.keys){
-      const snapped=clip.start+Math.round((key.frame-clip.start)*rate/clip.motion.fps)*clip.motion.fps/rate;
-      key.frame=Math.max(clip.start,Math.min(clip.end-1,snapped));
-    }
-    for(const clip of clips)clip.keys=[...new Map(clip.keys.map(k=>[k.frame.toFixed(6),k])).values()];
-    if(!selectedKey())selectedKeyId=null;
-    rebuild();if(selectedKey())selectKey(selectedClipId,selectedKeyId,selectedRegion);status(rvText("输出 FPS 已更新为 ")+rate);
+    const rate=Number($('outputFps').value);
+    if(!Number.isSafeInteger(rate)||rate<1||rate>240){$('outputFps').value=fps();status(rvText("输出 FPS 应为 1 至 240 的整数"),true);return}
+    const time=playFrame/fps();outputRate=rate;playFrame=Math.round(time*rate);
+    rebuild();if(selectedKey())selectKey(selectedClipId,selectedKeyId,selectedRegion);else seek(playFrame);
+    status(rvText("输出 FPS 已更新为 ")+rate);
   });
   $('exportBtn').addEventListener('click',exportSequence);
   $('saveProject').addEventListener('click',saveProject);
   $('exportKey').addEventListener('click',exportKeyframe);
-  $('playBtn').addEventListener('click',()=>{if(playing){setPlay(false);return}if(playFrame>=layout.total-1)playFrame=0;setPlay(true)});
+  $('playBtn').addEventListener('click',togglePlay);
   $('playbackRate').addEventListener('change',setPlaybackRate);
   $('prevFrame').addEventListener('click',()=>seek(playFrame-1));
   $('nextFrame').addEventListener('click',()=>seek(playFrame+1));
   $('splitBtn').addEventListener('click',splitClip);
-  $('removeBtn').addEventListener('click',removeClip);
+  $('removeBtn').addEventListener('click',()=>selectedKey()?deleteKey():removeClip());
+  $('suspendJoin').onclick=()=>{$('joinDuration').value=0;setJoin()};
+  $('pinGuide').onchange=()=>{
+    const active=editingKey();if(active?.kind!=='transition')return;
+    editGuide(active.segment,active.key,activePose(active),$('pinGuide').checked);rebuild();
+  };
   $('addTransition').addEventListener('click',insertTransition);
   $('editTransition').addEventListener('click',openTransitionKeys);
   $('keyTime').addEventListener('change',updateTransitionKeyTime);
@@ -2349,17 +3066,21 @@ function bindUI(){
   $('jointSearch').addEventListener('input',renderJointControls);
   $('track').addEventListener('dragover',e=>e.preventDefault());
   $('track').addEventListener('drop',e=>{
-    if(!e.dataTransfer.files.length){e.preventDefault();const id=e.dataTransfer.getData('text/plain');const from=clips.findIndex(c=>c.id===id);if(from>=0){const [clip]=clips.splice(from,1);clips.push(clip);rebuild()}}
+    if(!e.dataTransfer.files.length){e.preventDefault();const id=e.dataTransfer.getData('text/plain');const from=clips.findIndex(c=>c.id===id);if(from>=0){const [clip]=clips.splice(from,1);clips.push(clip);rebuild();seek(clip._start);revealFrame()}}
   });
   document.addEventListener('keydown',e=>{
-    if(e.target.matches('input,select,button'))return;
-    if(e.code==='Space'){e.preventDefault();setPlay(!playing)}
-    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(playFrame+(e.code==='ArrowRight'?1:-1))}
-    if(e.code==='Delete'&&selectedClip()){e.preventDefault();removeClip()}
+    if(!$('busy').hidden||$('draftDialog').open||e.isComposing||e.target.matches('input:not([type=range]):not([type=checkbox]),textarea,[contenteditable]'))return;
+    if((e.metaKey||e.ctrlKey)&&['KeyZ','KeyY'].includes(e.code)){
+      e.preventDefault();$(e.shiftKey||e.code==='KeyY'?'redo':'undo').click();return;
+    }
+    if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,select'))return;
+    if(e.code==='Space'&&(!e.target.matches('button')||e.target===$('playBtn'))){e.preventDefault();if(!e.repeat)togglePlay()}
+    if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(playFrame+(e.code==='ArrowRight'?1:-1));revealFrame()}
+    if((e.code==='Delete'||e.code==='Backspace')&&!e.repeat&&selectedClip()){e.preventDefault();$('removeBtn').click()}
   });
   document.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()});
   document.addEventListener('drop',e=>{
-    if(!e.dataTransfer.files.length)return;e.preventDefault();
+    if(!e.dataTransfer.files.length)return;e.preventDefault();if(!$('busy').hidden)return;
     const files=[...e.dataTransfer.files],project=files.find(f=>f.name.toLowerCase().endsWith('.zip'));
     if(project)openProject(project);else importFiles(files,files.length===1);
   });
@@ -2372,9 +3093,13 @@ function renderTimelineRuler(){
   ruler.style.width=width+'px';ruler.replaceChildren();
   $('emptyTrack').hidden=layout.total>0;
   const zoom=timelineView.scale,seconds=layout.total?layout.total/fps():width/zoom;
-  const steps=[.1,.2,.5,1,2,5,10,30,60,120,300,600];
-  const step=Math.max(steps.find(value=>value*zoom>=65)||600,Math.ceil(seconds/200));
-  for(let time=0;time<=seconds+.0001;time+=step){
+  const steps=[.05,.1,.2,.5,1,2,5,10,30,60,120,300,600];
+  const step=steps.find(value=>value*zoom>=65)||Math.ceil(65/zoom);
+  const rect=$('trackWrap').getBoundingClientRect();
+  const first=layout.total?Math.floor(frameFromClientX(rect.left)/fps()/step):0;
+  const last=layout.total?Math.ceil(frameFromClientX(rect.right)/fps()/step):Math.floor(seconds/step);
+  for(let i=first;i<=last;i++){
+    const time=i*step;if(time>seconds+.0001)break;
     const frame=time*fps();
     const item=layout.visual?.find(v=>frame>=v.segment.start&&frame<v.segment.start+v.segment.count)||layout.visual?.at(-1);
     const x=item?item.start+(frame-item.segment.start)/item.segment.count*item.width:time*zoom;
@@ -2386,11 +3111,6 @@ function renderTimelineRuler(){
 
 function bindWorkspace(){
   const workspace=$('workspace'),app=document.querySelector('.app');
-  let noticeTimer=0;
-  const notice=message=>{
-    $('workspaceNotice').textContent=message;$('workspaceNotice').hidden=false;
-    clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('workspaceNotice').hidden=true,4000);
-  };
   const desktop=window.matchMedia('(min-width:1001px)');
   const storageKey='studio-workspace-layout';
   let preferred=null;
@@ -2460,7 +3180,7 @@ function bindWorkspace(){
     });
   }
   $('importEmpty').addEventListener('click',()=>$('motionFiles').click());
-  $('resetView').addEventListener('click',focusModel);
+  $('resetView').addEventListener('click',()=>setViewPreset('home'));
   $('cameraMode').addEventListener('change',setCameraMode);
   const modelLabel=()=>{$('previewModel').textContent=$('modelInfo').textContent.split(' · ').slice(0,2).join(' · ')};
   new MutationObserver(modelLabel).observe($('modelInfo'),{childList:true,characterData:true,subtree:true});modelLabel();
@@ -2502,9 +3222,182 @@ function bindWorkspace(){
   });
 }
 
+// History keeps source references. Binary assets and decoded frames never enter
+// the undo stack. A gesture can generate many preview updates but one undo step.
+const undoStack=[],redoStack=[];
+let currentEdit,savedState,gesture=false,grouped=false,draftTimer,draftSession,leaving=false;
+function clipRecords(){
+  return clips.map(({id,sourceId,start,end,join,keys})=>({id,sourceId,start,end,join,keys}));
+}
+const editState=()=>JSON.stringify({rate:fps(),clips:clipRecords()});
+const cursor=()=>({playFrame,selectedClipId,selectedKeyId,selectedRegion});
+function restoreCursor(c){
+  playFrame=Math.min(Math.max(0,c.playFrame),Math.max(0,layout.total-1));
+  selectedClipId=c.selectedClipId;selectedKeyId=c.selectedKeyId;selectedRegion=c.selectedRegion;
+}
+const isDirty=()=>!!currentEdit&&currentEdit.state!==savedState;
+function updateHistoryUI(){
+  $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length;
+  $('saveProject').classList.toggle('unsaved',isDirty());
+  $('saveProject').title=isDirty()?rvText("尚未保存到 ZIP"):rvText("保存工程 ZIP");
+}
+function startHistory(dirty=false,previous){
+  clearTimeout(draftTimer);
+  undoStack.length=redoStack.length=0;grouped=false;
+  currentEdit={state:editState(),cursor:cursor()};
+  savedState=dirty?null:currentEdit.state;
+  if(previous?.history){
+    const {edits,undoCount,saved}=previous.history;
+    undoStack.push(...edits.slice(0,undoCount));redoStack.push(...edits.slice(undoCount));
+    savedState=saved;
+  }
+  draftSession={id:previous?.id||uid(),stored:new Set(previous?.inputKeys),queue:Promise.resolve()};
+  $('drafts').dataset.state=previous?'saved':'';
+  $('drafts').title=previous?rvText("已自动保存到此浏览器"):rvText("本地自动保存的草稿");
+  updateHistoryUI();if(dirty)scheduleDraft();
+}
+function recordEdit(){
+  if(!currentEdit)return;
+  const state=editState();
+  if(currentEdit.state===state)return;
+  if(!gesture||!grouped){
+    undoStack.push(currentEdit);
+    if(undoStack.length>100)undoStack.shift();
+    grouped=gesture;
+  }
+  loopRange=null;redoStack.length=0;currentEdit={state,cursor:cursor()};
+  updateHistoryUI();scheduleDraft();
+}
+function replay(from,to){
+  if(!from.length)return;
+  setPlay(false);
+  to.push(currentEdit);currentEdit=from.pop();
+  const doc=JSON.parse(currentEdit.state);
+  $('outputFps').value=outputRate=doc.rate;
+  clips=doc.clips.map(c=>({...c,motion:sourceFiles.find(s=>s.id===c.sourceId).motion}));
+  rebuildLayout();restoreCursor(currentEdit.cursor);loopRange=null;
+  rebuild();updateHistoryUI();scheduleDraft();revealFrame();
+  status(from===undoStack?rvText("已撤销"):rvText("已重做"));
+}
+function scheduleDraft(){
+  clearTimeout(draftTimer);
+  if(!model||!sourceFiles.length&&!clips.length&&model.format==='builtin')return;
+  $('drafts').dataset.state='pending';
+  $('drafts').title=rvText("正在保存本地草稿…");
+  draftTimer=setTimeout(()=>persistDraft().catch(draftError),500);
+}
+function draftError(){
+  $('drafts').dataset.state='failed';$('drafts').title=rvText("本地草稿未保存，请下载工程 ZIP");
+  status(rvText("本地草稿未保存，请下载工程 ZIP"),true);
+}
+function persistDraft(handoff=false){
+  clearTimeout(draftTimer);
+  const session=draftSession;
+  // A language change keeps the complete undo/redo session. When the last
+  // clip is deleted, retain at least its undo step in the recovery draft.
+  const edits=handoff?[...undoStack,...redoStack]:clips.length?[]:undoStack.slice(-1);
+  const needed=new Set(clips.map(c=>c.sourceId));
+  for(const edit of edits)for(const clip of JSON.parse(edit.state).clips)needed.add(clip.sourceId);
+  const sources=sourceFiles.filter(s=>handoff||needed.has(s.id));
+  const inputs=new Map(sources.map(s=>['motions/'+s.id,s.file]));
+  const manifest={schema:'robotvis.project.v1',outputFps:fps(),model:modelIdentity(model),
+    configPath:model.configPath,sources:sources.map((s,i)=>({id:s.id,path:s.path,entry:'motions/'+i+'.npz'})),
+    clips:JSON.parse(currentEdit.state).clips};
+  const entry={id:session.id,manifest,modified:Date.now(),dirty:isDirty(),cursor:cursor(),
+    cameraMode:$('cameraMode').value,playbackRate,packModel:$('packModel').checked,exportFormat:$('exportFormat').value};
+  if(edits.length)entry.history={edits,undoCount:handoff?undoStack.length:edits.length,saved:savedState};
+  if(handoff)entry.view={fit:timelineView.fit,scale:timelineView.scale,left:$('trackWrap').scrollLeft,
+    camera:camera.position.toArray(),target:orbit.target.toArray(),auto:cameraView.autoFrame,
+    preset:$('viewPreset').value,pane:$('workspace').dataset.pane,trails:trailOptions,
+    overlays:['rootTrail','limbTrail','showContact','ghosts'].map(id=>[id,$(id).checked])};
+  const target=model,files=modelFiles;
+  session.queue=session.queue.catch(()=>{}).then(async()=>{
+    if(target.format!=='builtin'){
+      session.assets??=await collectAssets(target,files);
+      for(const [path,file] of session.assets)inputs.set('model/'+path,file);
+    }
+    manifest.modelAssets=[...(session.assets?.keys()||[])];
+    entry.inputKeys=[...inputs.keys()];
+    const changes=new Map();
+    for(const [key,file] of inputs)if(!session.stored.has(key))changes.set(key,file);
+    await storeDraft(entry,changes);
+    session.stored=new Set([...session.stored,...entry.inputKeys]);
+    if(session===draftSession){
+      $('drafts').dataset.state='saved';$('drafts').title=rvText("已自动保存到此浏览器");
+    }
+  });
+  return session.queue;
+}
+async function recover(id){
+  busy(rvText("正在恢复动作和关键帧…"));
+  try{
+    const {entry,inputs}=await readDraft(id),zip=new JSZip();
+    for(const item of entry.manifest.sources)zip.file(item.entry,inputs.get('motions/'+item.id));
+    for(const path of entry.manifest.modelAssets)zip.file('model/'+path,inputs.get('model/'+path));
+    await restoreProject({manifest:entry.manifest,zip,draft:entry});
+  }catch(e){status(rvText("工程恢复失败：")+e.message,true)}finally{busy('')}
+}
+async function showDrafts(){
+  const host=$('draftList');host.replaceChildren();
+  try{
+    if($('drafts').dataset.state==='pending')await persistDraft();
+    const drafts=await listDrafts();
+    if(!drafts.length)host.textContent=rvText("暂无本地草稿");
+    for(const entry of drafts){
+      const row=document.createElement('div'),open=document.createElement('button'),discard=document.createElement('button');
+      open.textContent=new Date(entry.modified).toLocaleString()+' · '+(entry.manifest.sources[0]?.path||entry.manifest.model.name)+' · '+entry.manifest.clips.length+rvText(" 个片段");
+      open.onclick=()=>{$('draftDialog').close();recover(entry.id)};
+      discard.textContent=rvText("删除草稿");
+      discard.onclick=async()=>{
+        if(!confirm(rvText("从此浏览器删除这份草稿？")))return;
+        if(entry.id===draftSession.id){
+          clearTimeout(draftTimer);await draftSession.queue.catch(()=>{});
+          draftSession.stored.clear();$('drafts').dataset.state='';
+        }
+        try{await deleteDraft(entry.id);showDrafts()}catch{draftError()}
+      };
+      row.append(open,discard);host.append(row);
+    }
+    if(!$('draftDialog').open)$('draftDialog').showModal();
+  }catch{draftError()}
+}
+function bindHistory(){
+  startHistory();
+  $('undo').onclick=()=>replay(undoStack,redoStack);
+  $('redo').onclick=()=>replay(redoStack,undoStack);
+  $('drafts').onclick=showDrafts;
+  document.addEventListener('pointerdown',e=>{
+    gesture=e.target.matches('input[type=range],.transition-resize,#viewport canvas');grouped=false;
+  },true);
+  for(const evt of ['pointerup','pointercancel','blur'])window.addEventListener(evt,()=>{gesture=grouped=false});
+  window.addEventListener('beforeunload',e=>{
+    if(isDirty()&&!leaving){e.preventDefault();e.returnValue=true}
+  });
+  window.addEventListener('pageshow',()=>{leaving=false});
+  if(window.parent!==window){
+    let link;
+    try{link=window.parent.document.querySelector('.lang-toggle')}catch{return}
+    link?.addEventListener('click',async e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!model||!sourceFiles.length&&model.format==='builtin')return;
+      e.preventDefault();setPlay(false);busy(rvText("正在保存本地草稿…"));
+      try{
+        await persistDraft(true);
+        sessionStorage.setItem('studio-switch',draftSession.id);
+        leaving=true;window.parent.location.assign(link.href);
+      }catch{leaving=false;draftError()}finally{busy('')}
+    });
+  }
+}
+async function initializeProject(){
+  let id;
+  try{id=sessionStorage.getItem('studio-switch');sessionStorage.removeItem('studio-switch')}catch{}
+  if(id)await recover(id);
+  if(!model)await loadBuiltin();
+}
+
 try{
   if(!window.JSZip)throw Error(rvText("JSZip 未加载，请检查网络连接"));
-  sceneSetup();bindUI();bindWorkspace();renderLibrary();rebuild();loadBuiltin();
+  sceneSetup();bindUI();bindWorkspace();bindHistory();bindNavigation();bindAnalysis();renderLibrary();rebuild();initializeProject();
 }catch(e){busy('');status(rvText("初始化失败：")+e.message,true)}
 
 </script></body></html>

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const html = await fs.readFile(new URL('../../source/_widgets/tools/studio.html', import.meta.url), 'utf8');
 const start = html.indexOf('// Playback speed changes wall-clock');
-const end = html.indexOf('function renderPose()', start);
+const end = html.indexOf('let overlays,chart;', start);
 assert.ok(start >= 0 && end > start);
 
 function setup({ rate = 1, fps = 50, total = 10000, playing = true } = {}) {
@@ -14,7 +14,7 @@ function setup({ rate = 1, fps = 50, total = 10000, playing = true } = {}) {
     playbackRate: rate, playFrame: 0, frameCarry: 0, lastTick: 0, playing,
     layout: { total }, fps: () => fps, now: 0,
     $: id => id === 'playbackRate' ? input : button,
-    renderPose() {}, updatePlayhead() {}, renderJointControls() {}, syncRootInputs() {},
+    renderPose() {}, syncSelection() {}, updatePlayhead() {}, renderJointControls() {}, syncRootInputs() {},
     transform: { detach() {} }, rvText: text => text
   });
   context.performance = { now: () => context.now };
@@ -50,6 +50,14 @@ for (const [entered, expected] of [[1.37, 1.25], [1.375, 1.5], [0, 0.25], [-2, 0
 paused.context.playing = true;
 paused.tick(2000);
 assert.equal(paused.context.playFrame, 3212, 'A valid custom speed is used after resuming');
+
+const looping = setup({ fps: 50, total: 300 });
+vm.runInContext('loopRange={start:50,end:200};playFrame=190',looping.context);
+looping.tick(500);
+assert.equal(looping.context.playFrame,65);
+looping.tick(7500);
+assert.equal(looping.context.playFrame,115);
+assert.equal(looping.context.playing,true);
 
 const ending = setup({ rate: 4, total: 100 });
 ending.tick(1000);
