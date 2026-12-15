@@ -150,6 +150,20 @@ albums:
         watermark: true
       - src: /img/gallery/2026101/18.jpg
         watermark: true
+  - name: 科研趣事
+    description: 感觉我们都是蒸汽时代的纺织工人
+    id: album-20261215-160726-rcio
+    cover: /img/gallery/album-20261215-160726-rcio/ce7b5c193f37a40fd3e269e9e4c7339b.png
+    photos:
+      - src: /img/gallery/album-20261215-160726-rcio/ce7b5c193f37a40fd3e269e9e4c7339b.png
+        caption: 爆了
+        watermark: true
+      - src: /img/gallery/album-20261215-160726-rcio/2874168c0265328d9cd2604e4fd0998e.jpg
+        caption: 不知道怎么描述
+        watermark: true
+      - src: /img/gallery/album-20261215-160726-rcio/a732a5c7425be3bafc96040efbd4b870.jpg
+        caption: 我只是怕了
+        watermark: true
 
 watermark:
   text: Kzzzza
