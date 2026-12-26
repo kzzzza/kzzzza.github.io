@@ -6,6 +6,7 @@
 nav:
   notes: 笔记
   thoughts: 随想
+  projects: 项目
   categories: 分类
   gallery: 相册
   tools: 工具
@@ -19,6 +20,9 @@ page:
   links: 导航
   entries: '%d 篇'
   tag_count: '%d 个标签'
+
+projects:
+  open: 查看项目
 
 tools:
   open: 打开工具

@@ -25,3 +25,5 @@ Feed HTML is copied through an element/attribute allowlist, scripts/embeds are d
 ## Verification
 
 `node --test core.test.js network.test.js` verifies URL/path handling, deduplication and retention, OPML escaping, imported Markdown, response bounds, redirect and cancellation. `browser.test.js` exports an additional DOM test suite intended to run with `feed.js` exports, Node's assert and the Obsidian document. It covers RSS, Atom, OPML, malformed XML and safe rendering. A temporary local fixture can be used for end-to-end verification without subscribing to real accounts.
+
+Article titles, metadata, body text and code blocks support native text selection and copying. This overrides the non-selectable UI inherited by Obsidian custom views only within the article content.

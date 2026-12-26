@@ -6,6 +6,7 @@
 nav:
   notes: notes
   thoughts: thoughts
+  projects: Projects
   categories: categories
   gallery: gallery
   tools: Tools
@@ -19,6 +20,9 @@ page:
   links: links
   entries: '%d entries'
   tag_count: '%d tags'
+
+projects:
+  open: View project
 
 tools:
   open: Open tool

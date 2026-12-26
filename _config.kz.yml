@@ -18,10 +18,20 @@ profile:
 nav:
   - { text: 'notes', url: /notes/ }
   - { text: 'thoughts', url: /thoughts/ }
+  - { text: 'projects', url: /projects/ }
   - { text: 'gallery', url: /gallery/ }
   - { text: 'tools', url: /tools/ }
   - { text: 'links', url: /links/ }
   - { text: 'about', url: /about/ }
+
+# 独立项目按这里的顺序展示。把完整页面及资源放到 source/projects/<slug>/。
+projects:
+  - title: G1 Odometry 2.0
+    url: /projects/g1-odometry/
+    url_en: /projects/g1-odometry/?lang=en
+    cover: /projects/g1-odometry/g1.svg
+    intro: 结合接触信息、惯性测量和激光雷达数据，估计宇树 G1 的位姿。回放室内与开阔地的仿真轨迹，对比五种方法的定位误差。
+    intro_en: Estimate the pose of a Unitree G1 using contact, inertial and LiDAR data. Replay simulated motion indoors and on open ground to compare five estimators.
 
 # 自制工具。添加条目后，在 source/tools/<slug>/index.md 声明 layout: tool
 # 和 tool: <slug>；HTML 放入 source/_widgets/，widget 填相对路径（不带 .html）。

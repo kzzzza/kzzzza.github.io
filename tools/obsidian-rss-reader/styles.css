@@ -17,3 +17,10 @@
 @container (max-width: 650px) {.ar-list-pane {grid-column:1/-1}.ar-article-pane {display:none}.ar-show-article .ar-list-pane {display:none}.ar-show-article .ar-article-pane {display:block;grid-column:1/-1}.ar-mobile-back {display:inline-flex}.ar-prose {padding:22px 20px 60px}}
 .workspace-leaf-content[data-type="amber-rss-reader"] > .view-header {display:none}
 .ar-brand {display:block}
+
+/* Custom views inherit Obsidian's non-selectable UI; article text is reading content. */
+.ar-reader .ar-prose,
+.ar-reader .ar-prose * {
+  -webkit-user-select:text;
+  user-select:text;
+}

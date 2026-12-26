@@ -387,6 +387,24 @@ git push origin master
 
 ## 其他常用操作
 
+### 添加个人项目
+
+首页和站内导航的「项目」指向 `/projects/`，英文目录在 `/en/projects/`。两个目录都按 `_config.kz.yml` 中 `projects` 的顺序展示。笔记中的 `kind: project` 只用于文章分类。
+
+将独立网页和所需资源放在 `source/projects/<slug>/`，以 `index.html` 为入口。Hexo 会原样复制这个子目录。然后在 `projects` 下追加一项。
+
+```yaml
+  - title: Example
+    url: /projects/example/
+    cover: /projects/example/cover.webp
+    intro: 项目简介。
+    intro_en: A short project description.
+```
+
+`cover` 可省略。英文目录支持 `title_en`、`intro_en` 和 `url_en`，缺省时沿用中文目录的值。修改配置后重启 `npm run server` 预览。
+
+G1 Odometry 2.0 使用同一份页面，英文入口带 `?lang=en`。回放按动作和场景读取 `data/` 中的压缩数据，预览时请通过本地服务器访问 `/projects/g1-odometry/`。
+
 ### 添加自制 HTML 工具
 
 工具目录位于 `/tools/`，清单集中在 `_config.kz.yml` 的 `tools:` 下。每个工具在博客详情页中嵌入运行，支持跟随博客切换明亮和夜间主题。
@@ -627,6 +645,7 @@ source/img/        图片；gallery/ 是相册，thumb/ 是生成的
 source/_data/      gallery.yml
 source/fonts/      verse 用的子集字体，提交进仓库
 source/about/      关于页
+source/projects/   项目目录与各项目的独立网页
 i18n/en/           英文译文，提交进仓库
 public/           构建产物，不提交（含 atom.xml / en/atom.xml）
 _config.yml        Hexo 本体

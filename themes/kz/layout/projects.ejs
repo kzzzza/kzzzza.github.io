@@ -1,0 +1,26 @@
+<section class="post is-wide">
+  <div class="wrap">
+    <header class="post-head">
+      <div class="post-head-rule" aria-hidden="true"></div>
+      <h1 class="post-title"><%= page.title %></h1>
+    </header>
+    <div class="post-body">
+      <ul class="project-list">
+        <% (theme.projects || []).forEach(function(project) { %>
+          <li>
+            <a class="project-entry" href="<%= url_for(kz_l10n(project, 'url')) %>">
+              <div class="project-info">
+                <h2><%= kz_l10n(project, 'title') %></h2>
+                <p><%= kz_l10n(project, 'intro') %></p>
+                <span class="project-link"><%= t('projects.open') %> <span aria-hidden="true">→</span></span>
+              </div>
+              <% if (project.cover) { %>
+                <img class="project-cover" src="<%= url_for(project.cover) %>" alt="" loading="lazy" decoding="async">
+              <% } %>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</section>
